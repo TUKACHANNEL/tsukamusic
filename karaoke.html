@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0f0f0f">
+<meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TSUKA カラオケ">
 <link rel="manifest" href="./manifest.json">
-<title>TSUKA カラオケ採点</title>
+<title>TSUKA カラオケ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -16,332 +16,738 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; max-width: 100%; min-height: 100vh;
-    background: #ffffff; color: #0f0f0f;
+    background: #ffffff; color: #0f172a;
     font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden; -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
   }
 
-  .top-nav {
+  .net-bar {
+    display: none; background: #b45309; color: #ffffff;
+    font-size: 11px; font-weight: 800; text-align: center;
+    padding: 5px 10px;
+  }
+  .net-bar.offline { display: block; }
+
+  .js-header {
     position: sticky; top: 0; z-index: 100;
-    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
-    border-bottom: 1px solid #f1f5f9;
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+    color: #ffffff;
     padding: 10px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 2px 10px rgba(30, 58, 138, 0.22);
   }
-  .nav-brand {
-    font-size: 14px; font-weight: 900; color: #0f0f0f; text-decoration: none;
+  .js-brand {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 14px; font-weight: 900; letter-spacing: 0.03em;
+    color: #ffffff; text-decoration: none;
   }
-  .nav-links { display: flex; align-items: center; gap: 6px; }
-  .nav-pill {
-    display: inline-flex; align-items: center;
-    background: #f2f2f2; color: #0f0f0f; text-decoration: none;
-    font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 14px;
+  .js-brand-badge {
+    background: #facc15; color: #0f172a;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
   }
-  .nav-pill:active { background: #e5e5e5; }
+  .js-back-btn {
+    background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    text-decoration: none; font-size: 11px; font-weight: 700;
+    padding: 6px 11px; border-radius: 14px; white-space: nowrap;
+  }
 
-  .karaoke-widget {
+  .js-container {
     width: 100%; max-width: 540px; margin: 0 auto;
-    padding: 18px 14px 32px 14px;
+    padding: 12px 12px 36px 12px;
   }
-  .widget-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 14px; gap: 8px;
-  }
-  .widget-title-group { display: flex; align-items: center; gap: 7px; }
-  .accent-bar { width: 4px; height: 18px; background: #e11d48; border-radius: 2px; }
-  .widget-title { font-size: 17px; font-weight: 900; color: #0f0f0f; }
 
-  .best-pill {
-    display: none; align-items: center; gap: 4px;
-    background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
-    font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 12px;
-    font-variant-numeric: tabular-nums;
-  }
-  .best-pill.visible { display: inline-flex; }
-
-  .song-select-box { margin-bottom: 14px; }
   .song-select {
-    width: 100%; padding: 11px 12px; border: 1px solid #e2e8f0;
-    border-radius: 12px; background: #f8fafc; color: #0f0f0f;
+    width: 100%; padding: 11px 12px;
+    border: 2px solid #bfdbfe; border-radius: 12px;
+    background: #f8fafc; color: #0f172a;
     font-size: 13px; font-weight: 700;
-    font-family: 'Roboto', 'Noto Sans JP', sans-serif; outline: none;
+    font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+    outline: none; margin-bottom: 10px;
+  }
+  .song-select:focus { border-color: #2563eb; background: #ffffff; }
+
+  .action-strip {
+    display: grid; grid-template-columns: 1fr auto auto; gap: 6px;
+    margin-bottom: 8px;
+  }
+  .btn-play {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: #2563eb; color: #ffffff; border: none; border-radius: 12px;
+    padding: 11px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    font-family: 'Roboto', 'Noto Sans JP', sans-serif; white-space: nowrap;
+  }
+  .btn-play.playing { background: #0284c7; }
+  .btn-play:disabled { opacity: 0.35; cursor: default; }
+
+  .btn-stop {
+    background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
+    border-radius: 12px; padding: 11px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .btn-stop:disabled { opacity: 0.35; cursor: default; }
+
+  .btn-score-main {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: #e11d48; color: #ffffff; border: none; border-radius: 12px;
+    padding: 11px 14px; font-size: 12px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25); white-space: nowrap;
+  }
+  .btn-score-main.scoring { background: #0f172a; color: #facc15; }
+
+  .sub-audio-strip {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    margin-bottom: 12px;
+  }
+  .toggle-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1;
+    border-radius: 11px; padding: 8px 10px; font-size: 11px; font-weight: 800;
+    cursor: pointer; font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+  }
+  .toggle-chip.on-cut {
+    background: #dbeafe; color: #1e3a8a; border-color: #2563eb;
+  }
+  .toggle-chip.on-guide {
+    background: #fef9c3; color: #854d0e; border-color: #eab308;
   }
 
-  .monitor-card {
-    background: #0f0f0f; color: #ffffff;
-    border-radius: 16px; padding: 16px; margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  .pitch-monitor {
+    background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+    border: 2px solid #93c5fd; border-radius: 16px;
+    padding: 12px 14px; margin-bottom: 12px;
   }
-  .monitor-top {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 800; margin-bottom: 8px;
+  .pitch-top-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; gap: 8px;
   }
-  .status-indicator { display: inline-flex; align-items: center; gap: 6px; color: #a1a1aa; }
-  .status-indicator.live { color: #fb7185; }
-  .status-indicator.live::before {
-    content: ""; width: 8px; height: 8px; border-radius: 50%; background: #e11d48;
+  .pitch-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #1d4ed8; color: #ffffff;
+    font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 6px;
+    letter-spacing: 0.04em;
   }
-  .pitch-readout {
-    font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 900; color: #fbbf24;
+  .pitch-tag.live { background: #e11d48; }
+  .pitch-note-box {
+    font-family: 'Roboto', sans-serif; font-size: 15px; font-weight: 900; color: #1e3a8a;
   }
 
-  .meter-track {
-    width: 100%; height: 10px; background: #27272a;
-    border-radius: 6px; overflow: hidden; margin-bottom: 10px;
+  .pitch-lane {
+    position: relative; width: 100%; height: 44px;
+    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
+    overflow: hidden; margin-bottom: 8px;
   }
-  .meter-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
-    transition: width 0.08s linear;
+  .pitch-guide-line {
+    position: absolute; left: 0; right: 0; height: 1px;
+    background: repeating-linear-gradient(90deg, #cbd5e1 0 4px, transparent 4px 8px);
   }
-  .monitor-stats {
-    display: flex; justify-content: space-between;
-    font-size: 11px; color: #a1a1aa; font-weight: 600;
+  .pitch-guide-line.high { top: 25%; }
+  .pitch-guide-line.mid { top: 50%; }
+  .pitch-guide-line.low { top: 75%; }
+  .pitch-bar {
+    position: absolute; top: 8px; bottom: 8px; left: 0;
+    width: 0%; border-radius: 7px;
+    background: linear-gradient(90deg, #38bdf8, #2563eb, #f43f5e);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+    transition: width 0.06s linear, opacity 0.1s;
+    opacity: 0;
+  }
+  .pitch-bar.visible { opacity: 1; }
+
+  .pitch-meta-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 700; color: #475569;
     font-variant-numeric: tabular-nums;
   }
-
-  .action-row { display: flex; gap: 8px; margin-bottom: 12px; }
-  .btn-main-score {
-    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    background: #0f0f0f; color: #ffffff; border: none; border-radius: 22px;
-    padding: 12px 18px; font-size: 14px; font-weight: 800; cursor: pointer;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-    font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+  .best-chip {
+    display: none; background: #fef9c3; color: #854d0e;
+    border: 1px solid #fde047; font-size: 11px; font-weight: 900;
+    padding: 2px 8px; border-radius: 10px;
   }
-  .btn-main-score.scoring { background: #e11d48; }
-  .btn-main-score svg { width: 18px; height: 18px; fill: currentColor; }
+  .best-chip.visible { display: inline-block; }
 
-  .btn-bgm {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #f2f2f2; color: #0f0f0f; border: none; border-radius: 22px;
-    padding: 12px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
-    white-space: nowrap; font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+  .lyrics-panel {
+    border: 2px solid #e2e8f0; border-radius: 16px;
+    background: #ffffff; overflow: hidden; margin-bottom: 12px;
   }
-  .btn-bgm:disabled { opacity: 0.4; cursor: default; }
+  .lyrics-panel-head {
+    background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+    padding: 8px 14px; font-size: 11px; font-weight: 900; color: #1e3a8a;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .lyrics-scroll {
+    padding: 16px 14px 36px 14px;
+    min-height: 220px; max-height: 46vh; overflow-y: auto;
+  }
+  .lyric-line {
+    padding: 8px 10px; margin: 2px 0; border-radius: 8px;
+    font-size: 16px; line-height: 1.55; color: #94a3b8; font-weight: 700;
+    cursor: pointer;
+  }
+  .lyric-line.current {
+    color: #0f172a; font-size: 19px; font-weight: 900;
+    background: #eff6ff; border-left: 4px solid #2563eb;
+  }
+  .lyric-plain {
+    font-size: 15px; line-height: 1.9; color: #1e293b;
+    white-space: pre-wrap; font-weight: 500;
+  }
 
-  .hint-text {
+  .earphone-note {
     font-size: 11px; color: #64748b; text-align: center; line-height: 1.5;
   }
 
-  .result-card {
-    display: none; margin-top: 16px;
-    border: 1px solid #e2e8f0; border-radius: 16px;
-    padding: 18px 16px; background: #f8fafc; text-align: center;
+  .result-box {
+    display: none; margin-top: 14px;
+    border: 2px solid #2563eb; border-radius: 18px;
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%);
+    padding: 18px 16px; text-align: center;
+    box-shadow: 0 10px 26px rgba(37, 99, 235, 0.14);
   }
-  .result-card.visible { display: block; }
-  .result-badges {
+  .result-box.visible { display: block; }
+  .result-top-badges {
     display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px;
   }
-  .rank-tag {
-    background: #0f0f0f; color: #fbbf24; font-size: 12px; font-weight: 900;
-    padding: 3px 10px; border-radius: 10px;
+  .rank-pill {
+    background: #1d4ed8; color: #facc15;
+    font-size: 13px; font-weight: 900; padding: 3px 12px; border-radius: 12px;
   }
-  .new-best-tag {
+  .new-best-badge {
     display: none; background: #e11d48; color: #ffffff;
-    font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 12px;
   }
-  .new-best-tag.visible { display: inline-block; }
-  .final-score {
-    font-size: 48px; font-weight: 900; color: #0f0f0f;
-    line-height: 1.1; font-family: 'Roboto', sans-serif;
+  .new-best-badge.visible { display: inline-block; }
+  .score-number {
+    font-size: 54px; font-weight: 900; color: #0f172a;
+    line-height: 1.05; font-family: 'Roboto', sans-serif;
   }
-  .final-unit { font-size: 16px; font-weight: 700; margin-left: 2px; }
-
-  .breakdown-grid {
-    margin-top: 12px; background: #ffffff; border: 1px solid #e2e8f0;
-    border-radius: 12px; padding: 10px 12px; text-align: left; font-size: 12px;
+  .score-kanji { font-size: 16px; font-weight: 800; margin-left: 2px; }
+  .score-comment {
+    font-size: 13px; font-weight: 800; color: #1d4ed8; margin-top: 4px; margin-bottom: 12px;
   }
-  .bd-item {
+  .score-details {
+    background: #ffffff; border: 1px solid #dbeafe; border-radius: 12px;
+    padding: 10px 12px; text-align: left; font-size: 12px;
+  }
+  .detail-row {
     display: flex; justify-content: space-between; padding: 5px 0;
-    border-bottom: 1px dashed #f1f5f9; color: #334155; font-weight: 600;
+    border-bottom: 1px dashed #e2e8f0; color: #334155; font-weight: 700;
   }
-  .bd-item:last-child { border-bottom: none; }
-  .bd-val { font-weight: 900; color: #0f0f0f; font-family: 'Roboto', sans-serif; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-val { font-weight: 900; color: #1e3a8a; font-family: 'Roboto', sans-serif; }
 </style>
 </head>
 <body>
 
-<header class="top-nav">
-  <a class="nav-brand" href="./karaoke.html">🎤 TSUKA カラオケ</a>
-  <div class="nav-links">
-    <a class="nav-pill" href="./index.html">プレイヤー</a>
-    <a class="nav-pill" href="https://sites.google.com/view/TSUKAmusic" target="_blank" rel="noopener">TOP</a>
-  </div>
+<div id="netBar" class="net-bar">オフラインモード（保存済みの楽曲・歌詞を再生できます）</div>
+
+<header class="js-header">
+  <a class="js-brand" href="./karaoke.html">
+    <span class="js-brand-badge">JOY-STYLE</span>
+    <span>TSUKA カラオケ</span>
+  </a>
+  <a class="js-back-btn" href="./index.html">プレイヤーへ戻る</a>
 </header>
 
-<div class="karaoke-widget">
-  <div class="widget-header">
-    <div class="widget-title-group">
-      <span class="accent-bar"></span>
-      <h1 class="widget-title">カラオケ採点</h1>
-    </div>
-    <span id="bestBadge" class="best-pill">🏆 BEST <span id="bestScoreVal">0</span>点</span>
+<main class="js-container">
+  <select id="songSelect" class="song-select">
+    <option value="">曲を選択してください（フリー歌唱でも採点可能）</option>
+  </select>
+
+  <div class="action-strip">
+    <button type="button" id="playBtn" class="btn-play" disabled>▶ カラオケ再生</button>
+    <button type="button" id="stopBtn" class="btn-stop" disabled>■ 停止</button>
+    <button type="button" id="scoreBtn" class="btn-score-main">🎤 採点開始</button>
   </div>
 
-  <div class="song-select-box">
-    <select id="songSelect" class="song-select">
-      <option value="">楽曲を読み込み中...（フリー歌唱でも採点可能）</option>
-    </select>
+  <div class="sub-audio-strip">
+    <button type="button" id="vocalCutBtn" class="toggle-chip on-cut">🔇 原曲ボーカルカット：ON</button>
+    <button type="button" id="guideVoiceBtn" class="toggle-chip">🎧 自分ガイド声：OFF</button>
   </div>
 
-  <div class="monitor-card">
-    <div class="monitor-top">
-      <span id="statusIndicator" class="status-indicator">STANDBY</span>
-      <span id="pitchReadout" class="pitch-readout">--</span>
+  <section class="pitch-monitor">
+    <div class="pitch-top-row">
+      <span id="pitchTag" class="pitch-tag">PITCH BAR</span>
+      <span id="pitchNote" class="pitch-note-box">--</span>
     </div>
-    <div class="meter-track">
-      <div id="volumeBar" class="meter-fill"></div>
+    <div class="pitch-lane">
+      <div class="pitch-guide-line high"></div>
+      <div class="pitch-guide-line mid"></div>
+      <div class="pitch-guide-line low"></div>
+      <div id="pitchBar" class="pitch-bar"></div>
     </div>
-    <div class="monitor-stats">
-      <span id="stabilityStat">音程安定: --%</span>
-      <span id="sampleStat">計測: 0回</span>
+    <div class="pitch-meta-row">
+      <span id="pitchStatus">イヤホン推奨・採点またはガイド声ONで開始</span>
+      <span id="bestChip" class="best-chip">🏆 BEST <span id="bestVal">0</span>点</span>
     </div>
-  </div>
+  </section>
 
-  <div class="action-row">
-    <button type="button" id="toggleScoreBtn" class="btn-main-score">
-      <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
-      <span id="scoreBtnLabel">採点を開始する</span>
-    </button>
-    <button type="button" id="bgmPlayBtn" class="btn-bgm" disabled>▶ 伴奏再生</button>
-  </div>
-
-  <p class="hint-text">※伴奏の回り込みを防ぐため、イヤホン・ヘッドホン装着での歌唱をおすすめします。</p>
-
-  <div id="resultCard" class="result-card">
-    <div class="result-badges">
-      <span id="rankTag" class="rank-tag">RANK A</span>
-      <span id="newBestTag" class="new-best-tag">NEW BEST!</span>
+  <section class="lyrics-panel">
+    <div class="lyrics-panel-head">
+      <span>LYRICS / 歌詞画面</span>
+      <span id="lyricsTrackSub" style="color:#64748b;font-weight:700;">未選択</span>
     </div>
-    <div><span id="finalScoreNum" class="final-score">0</span><span class="final-unit">点</span></div>
-    <div class="breakdown-grid">
-      <div class="bd-item"><span>音程安定度（ピッチ）</span><span id="bdStab" class="bd-val">0点</span></div>
-      <div class="bd-item"><span>声量・発声バランス</span><span id="bdVol" class="bd-val">0点</span></div>
-      <div class="bd-item"><span>表現力（ビブラート・揺らぎ）</span><span id="bdExpr" class="bd-val">0点</span></div>
-      <div class="bd-item"><span>計測回数</span><span id="bdCount" class="bd-val">0回</span></div>
+    <div id="lyricsScroll" class="lyrics-scroll">
+      <div id="lyricsBody" class="lyric-plain" style="color:#94a3b8;">曲を選ぶと歌詞が表示されます。</div>
     </div>
-  </div>
+  </section>
 
-  <audio id="bgmPlayer" playsinline style="display:none;"></audio>
-</div>
+  <p class="earphone-note">※ハウリング防止のため、自分のガイド声を聴くときは必ずイヤホン・ヘッドホンを装着してください。</p>
+
+  <section id="resultBox" class="result-box">
+    <div class="result-top-badges">
+      <span id="rankPill" class="rank-pill">RANK A</span>
+      <span id="newBestBadge" class="new-best-badge">NEW BEST!</span>
+    </div>
+    <div><span id="scoreNumber" class="score-number">0</span><span class="score-kanji">点</span></div>
+    <div id="scoreComment" class="score-comment">ナイス歌唱！</div>
+    <div class="score-details">
+      <div class="detail-row"><span>音程安定度</span><span id="dStab" class="detail-val">0点</span></div>
+      <div class="detail-row"><span>声量・発声バランス</span><span id="dVol" class="detail-val">0点</span></div>
+      <div class="detail-row"><span>表現力（揺らぎ・抑揚）</span><span id="dExpr" class="detail-val">0点</span></div>
+      <div class="detail-row"><span>計測フレーム数</span><span id="dCnt" class="detail-val">0回</span></div>
+    </div>
+  </section>
+
+  <audio id="bgmAudio" playsinline crossorigin="anonymous" style="display:none;"></audio>
+</main>
 
 <script>
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
-  const BEST_SCORE_STORAGE_KEY = "tsukamusic_karaoke_best_v1";
+  const DB_NAME = "TSUKAmusicOfflineDB";
+  const DB_VERSION = 1;
   const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+  let dbInstance = null;
+  function openOfflineDB() {
+    return new Promise((resolve, reject) => {
+      if (dbInstance) return resolve(dbInstance);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("audioStore")) db.createObjectStore("audioStore");
+        if (!db.objectStoreNames.contains("metaStore")) db.createObjectStore("metaStore");
+      };
+      req.onsuccess = (e) => { dbInstance = e.target.result; resolve(dbInstance); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+  async function dbPut(storeName, key, val) {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readwrite");
+        tx.objectStore(storeName).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      });
+    } catch (e) { return false; }
+  }
+  async function dbGet(storeName, key) {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    } catch (e) { return null; }
+  }
+  async function dbGetAllKeys(storeName) {
+    try {
+      const db = await openOfflineDB();
+      return new Promise((resolve) => {
+        const tx = db.transaction(storeName, "readonly");
+        const req = tx.objectStore(storeName).getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    } catch (e) { return []; }
+  }
 
   let tracks = [];
   let selectedTrack = null;
-  let highScores = loadHighScores();
+  let bestScores = {};
+  let cachedAudioIds = new Set();
   const audioCache = {};
 
-  let isScoring = false;
-  let micStream = null;
+  let parsedLyrics = [];
+  let activeLineIndex = -1;
+
   let audioCtx = null;
-  let analyserNode = null;
+  let bgmSourceNode = null;
+  let normalGain = null;
+  let cancelSumGain = null;
+  let vocalCutEnabled = true;
+
+  let micStream = null;
+  let micSourceNode = null;
+  let guideGainNode = null;
+  let guideVoiceEnabled = false;
+  let analyser = null;
+
+  let isScoring = false;
   let rafId = null;
   let samples = [];
 
+  const netBar = document.getElementById('netBar');
   const songSelect = document.getElementById('songSelect');
-  const bestBadge = document.getElementById('bestBadge');
-  const bestScoreVal = document.getElementById('bestScoreVal');
-  const statusIndicator = document.getElementById('statusIndicator');
-  const pitchReadout = document.getElementById('pitchReadout');
-  const volumeBar = document.getElementById('volumeBar');
-  const stabilityStat = document.getElementById('stabilityStat');
-  const sampleStat = document.getElementById('sampleStat');
-  const toggleScoreBtn = document.getElementById('toggleScoreBtn');
-  const scoreBtnLabel = document.getElementById('scoreBtnLabel');
-  const bgmPlayBtn = document.getElementById('bgmPlayBtn');
-  const bgmPlayer = document.getElementById('bgmPlayer');
-  const resultCard = document.getElementById('resultCard');
-  const rankTag = document.getElementById('rankTag');
-  const newBestTag = document.getElementById('newBestTag');
-  const finalScoreNum = document.getElementById('finalScoreNum');
-  const bdStab = document.getElementById('bdStab');
-  const bdVol = document.getElementById('bdVol');
-  const bdExpr = document.getElementById('bdExpr');
-  const bdCount = document.getElementById('bdCount');
+  const playBtn = document.getElementById('playBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const bgmAudio = document.getElementById('bgmAudio');
+  const scoreBtn = document.getElementById('scoreBtn');
+  const vocalCutBtn = document.getElementById('vocalCutBtn');
+  const guideVoiceBtn = document.getElementById('guideVoiceBtn');
 
-  function loadHighScores() {
-    try {
-      const raw = localStorage.getItem(BEST_SCORE_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch (e) { return {}; }
+  const pitchTag = document.getElementById('pitchTag');
+  const pitchNote = document.getElementById('pitchNote');
+  const pitchBar = document.getElementById('pitchBar');
+  const pitchStatus = document.getElementById('pitchStatus');
+  const bestChip = document.getElementById('bestChip');
+  const bestVal = document.getElementById('bestVal');
+
+  const lyricsTrackSub = document.getElementById('lyricsTrackSub');
+  const lyricsScroll = document.getElementById('lyricsScroll');
+  const lyricsBody = document.getElementById('lyricsBody');
+
+  const resultBox = document.getElementById('resultBox');
+  const rankPill = document.getElementById('rankPill');
+  const newBestBadge = document.getElementById('newBestBadge');
+  const scoreNumber = document.getElementById('scoreNumber');
+  const scoreComment = document.getElementById('scoreComment');
+  const dStab = document.getElementById('dStab');
+  const dVol = document.getElementById('dVol');
+  const dExpr = document.getElementById('dExpr');
+  const dCnt = document.getElementById('dCnt');
+
+  function updateNetUI() {
+    netBar.classList.toggle('offline', !navigator.onLine);
   }
-  function saveHighScores() {
-    try { localStorage.setItem(BEST_SCORE_STORAGE_KEY, JSON.stringify(highScores)); } catch (e) {}
-  }
+  window.addEventListener('online', updateNetUI);
+  window.addEventListener('offline', updateNetUI);
+
   function getTrackKey(track) {
     return track ? (track.audioId || `${track.title}_${track.artist}`) : "__FREE__";
   }
-  function refreshBestBadge() {
-    const key = getTrackKey(selectedTrack);
-    const val = highScores[key];
+  function refreshBestUI() {
+    const val = bestScores[getTrackKey(selectedTrack)];
     if (typeof val === "number" && val > 0) {
-      bestScoreVal.textContent = val;
-      bestBadge.classList.add('visible');
+      bestVal.textContent = val;
+      bestChip.classList.add('visible');
     } else {
-      bestBadge.classList.remove('visible');
+      bestChip.classList.remove('visible');
     }
   }
 
-  songSelect.addEventListener('change', () => {
-    const idx = Number(songSelect.value);
-    bgmPlayer.pause();
-    bgmPlayBtn.textContent = "▶ 伴奏再生";
-    if (!isNaN(idx) && tracks[idx]) {
-      selectedTrack = tracks[idx];
-      bgmPlayBtn.disabled = !selectedTrack.audioId;
+  function rebuildSongSelect(preserveTrackKey = null) {
+    const list = !navigator.onLine
+      ? tracks.filter(t => t.audioId && cachedAudioIds.has(t.audioId))
+      : tracks;
+
+    songSelect.innerHTML = list.length > 0
+      ? `<option value="">${!navigator.onLine ? "オフライン保存済みの曲を選択..." : "曲を選択してください（フリー歌唱でも採点可能）"}</option>`
+      : `<option value="">${!navigator.onLine ? "オフライン保存済みの曲がありません（フリー採点可）" : "曲リストを読み込めませんでした"}</option>`;
+
+    let matchedIndex = "";
+    list.forEach((t, i) => {
+      const opt = document.createElement('option');
+      const fullIdx = tracks.indexOf(t);
+      opt.value = String(fullIdx);
+      const savedMark = t.audioId && cachedAudioIds.has(t.audioId) ? " [保存済]" : "";
+      opt.textContent = `${t.title}${t.artist ? ` - ${t.artist}` : ""}${savedMark}`;
+      if (preserveTrackKey && getTrackKey(t) === preserveTrackKey) {
+        matchedIndex = String(fullIdx);
+      }
+      songSelect.appendChild(opt);
+    });
+
+    if (matchedIndex !== "") {
+      songSelect.value = matchedIndex;
     } else {
       selectedTrack = null;
-      bgmPlayBtn.disabled = true;
+      playBtn.disabled = true;
+      stopBtn.disabled = true;
+      lyricsTrackSub.textContent = "未選択";
+      renderLyrics("");
+      refreshBestUI();
     }
-    refreshBestBadge();
+  }
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function setupBgmVocalCutGraph() {
+    const ctx = ensureAudioContext();
+    if (bgmSourceNode) return;
+
+    bgmSourceNode = ctx.createMediaElementSource(bgmAudio);
+    const splitter = ctx.createChannelSplitter(2);
+    const merger = ctx.createChannelMerger(2);
+
+    normalGain = ctx.createGain();
+    cancelSumGain = ctx.createGain();
+
+    bgmSourceNode.connect(normalGain);
+    normalGain.connect(ctx.destination);
+
+    bgmSourceNode.connect(splitter);
+    const invRightGain = ctx.createGain();
+    invRightGain.gain.value = -1.0;
+
+    splitter.connect(cancelSumGain, 0);
+    splitter.connect(invRightGain, 1);
+    invRightGain.connect(cancelSumGain);
+
+    const notch = ctx.createBiquadFilter();
+    notch.type = "peaking";
+    notch.frequency.value = 1100;
+    notch.Q.value = 1.1;
+    notch.gain.value = -9;
+
+    cancelSumGain.connect(notch);
+    notch.connect(merger, 0, 0);
+    notch.connect(merger, 0, 1);
+    merger.connect(ctx.destination);
+
+    applyVocalCutGain();
+  }
+
+  function applyVocalCutGain() {
+    if (!normalGain || !cancelSumGain) return;
+    if (vocalCutEnabled) {
+      normalGain.gain.value = 0.0;
+      cancelSumGain.gain.value = 1.0;
+    } else {
+      normalGain.gain.value = 1.0;
+      cancelSumGain.gain.value = 0.0;
+    }
+  }
+
+  vocalCutBtn.addEventListener('click', () => {
+    vocalCutEnabled = !vocalCutEnabled;
+    vocalCutBtn.classList.toggle('on-cut', vocalCutEnabled);
+    vocalCutBtn.textContent = vocalCutEnabled ? "🔇 原曲ボーカルカット：ON" : "🔊 原曲ボーカルカット：OFF";
+    setupBgmVocalCutGraph();
+    applyVocalCutGain();
   });
 
-  bgmPlayBtn.addEventListener('click', async () => {
+  async function ensureMicAndGraph() {
+    if (micStream && analyser && guideGainNode) return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("お使いのブラウザはマイク入力に対応していません。");
+      return false;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
+      const ctx = ensureAudioContext();
+      micSourceNode = ctx.createMediaStreamSource(micStream);
+
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      micSourceNode.connect(analyser);
+
+      guideGainNode = ctx.createGain();
+      guideGainNode.gain.value = guideVoiceEnabled ? 0.85 : 0.0;
+      micSourceNode.connect(guideGainNode);
+      guideGainNode.connect(ctx.destination);
+
+      return true;
+    } catch (e) {
+      alert("マイクの使用が許可されませんでした。");
+      return false;
+    }
+  }
+
+  guideVoiceBtn.addEventListener('click', async () => {
+    const nextState = !guideVoiceEnabled;
+    if (nextState) {
+      const ok = await ensureMicAndGraph();
+      if (!ok) return;
+    }
+    guideVoiceEnabled = nextState;
+    guideVoiceBtn.classList.toggle('on-guide', guideVoiceEnabled);
+    guideVoiceBtn.textContent = guideVoiceEnabled ? "🎧 自分ガイド声：ON" : "🎧 自分ガイド声：OFF";
+    if (guideGainNode) {
+      guideGainNode.gain.value = guideVoiceEnabled ? 0.85 : 0.0;
+    }
+    if (guideVoiceEnabled && !rafId) {
+      monitorLoop();
+    }
+  });
+
+  function parseLrc(raw) {
+    if (!raw || !raw.trim()) return [];
+    const list = [];
+    const re = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\]/;
+    raw.split('\n').forEach(line => {
+      const m = line.match(re);
+      if (m) {
+        const t = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseInt(m[3].padEnd(3, '0'), 10) / 1000 : 0);
+        const text = line.replace(re, '').trim();
+        if (text) list.push({ time: t, text });
+      }
+    });
+    return list.sort((a, b) => a.time - b.time);
+  }
+
+  function renderLyrics(rawLyrics) {
+    lyricsBody.innerHTML = "";
+    activeLineIndex = -1;
+    parsedLyrics = parseLrc(rawLyrics);
+    if (parsedLyrics.length > 0) {
+      parsedLyrics.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'lyric-line';
+        div.textContent = item.text;
+        div.onclick = () => {
+          if (isFinite(bgmAudio.duration)) {
+            bgmAudio.currentTime = item.time;
+            if (bgmAudio.paused && bgmAudio.src) bgmAudio.play().catch(() => {});
+          }
+        };
+        lyricsBody.appendChild(div);
+      });
+    } else if (rawLyrics && rawLyrics.trim()) {
+      const div = document.createElement('div');
+      div.className = 'lyric-plain';
+      div.textContent = rawLyrics;
+      lyricsBody.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'lyric-plain';
+      div.style.color = '#94a3b8';
+      div.textContent = "この曲の歌詞は登録されていません。";
+      lyricsBody.appendChild(div);
+    }
+    lyricsScroll.scrollTop = 0;
+  }
+
+  bgmAudio.addEventListener('timeupdate', () => {
+    if (parsedLyrics.length === 0) return;
+    const ct = bgmAudio.currentTime;
+    let idx = -1;
+    for (let i = 0; i < parsedLyrics.length; i++) {
+      if (ct >= parsedLyrics[i].time) idx = i;
+      else break;
+    }
+    if (idx !== activeLineIndex) {
+      activeLineIndex = idx;
+      const els = lyricsBody.querySelectorAll('.lyric-line');
+      els.forEach((el, i) => el.classList.toggle('current', i === activeLineIndex));
+      if (activeLineIndex >= 0 && els[activeLineIndex]) {
+        const target = els[activeLineIndex];
+        lyricsScroll.scrollTo({
+          top: Math.max(0, target.offsetTop - (lyricsScroll.clientHeight / 2) + (target.clientHeight / 2)),
+          behavior: 'smooth'
+        });
+      }
+    }
+  });
+
+  function syncPlayButtons(playing) {
+    playBtn.classList.toggle('playing', playing);
+    playBtn.textContent = playing ? "⏸ 一時停止" : "▶ カラオケ再生";
+    stopBtn.disabled = !selectedTrack || !selectedTrack.audioId;
+  }
+
+  bgmAudio.addEventListener('play', () => syncPlayButtons(true));
+  bgmAudio.addEventListener('pause', () => syncPlayButtons(false));
+  bgmAudio.addEventListener('ended', () => syncPlayButtons(false));
+
+  songSelect.addEventListener('change', () => {
+    bgmAudio.pause();
+    bgmAudio.currentTime = 0;
+    syncPlayButtons(false);
+    const idx = Number(songSelect.value);
+    if (!isNaN(idx) && tracks[idx]) {
+      selectedTrack = tracks[idx];
+      playBtn.disabled = !selectedTrack.audioId;
+      stopBtn.disabled = !selectedTrack.audioId;
+      lyricsTrackSub.textContent = selectedTrack.title;
+      renderLyrics(selectedTrack.lyrics);
+    } else {
+      selectedTrack = null;
+      playBtn.disabled = true;
+      stopBtn.disabled = true;
+      lyricsTrackSub.textContent = "フリー歌唱";
+      renderLyrics("");
+    }
+    refreshBestUI();
+  });
+
+  playBtn.addEventListener('click', async () => {
     if (!selectedTrack || !selectedTrack.audioId) return;
-    if (!bgmPlayer.paused) {
-      bgmPlayer.pause();
-      bgmPlayBtn.textContent = "▶ 伴奏再生";
+    setupBgmVocalCutGraph();
+    if (!bgmAudio.paused) {
+      bgmAudio.pause();
       return;
     }
+
     if (audioCache[selectedTrack.audioId]) {
-      bgmPlayer.src = audioCache[selectedTrack.audioId];
-      bgmPlayer.play().catch(() => {});
-      bgmPlayBtn.textContent = "⏸ 伴奏停止";
+      bgmAudio.src = audioCache[selectedTrack.audioId];
+      bgmAudio.play().catch(() => {});
       return;
     }
-    bgmPlayBtn.textContent = "読込中...";
+
+    const savedDataUrl = await dbGet("audioStore", selectedTrack.audioId);
+    if (savedDataUrl) {
+      audioCache[selectedTrack.audioId] = savedDataUrl;
+      cachedAudioIds.add(selectedTrack.audioId);
+      bgmAudio.src = savedDataUrl;
+      bgmAudio.play().catch(() => {});
+      return;
+    }
+
+    if (!navigator.onLine) {
+      alert("この曲はオフライン保存されていません。");
+      return;
+    }
+
+    playBtn.textContent = "読込中...";
     try {
       const res = await fetch(`${GAS_API_URL.trim()}?play=${encodeURIComponent(selectedTrack.audioId)}`);
       const json = await res.json();
       if (json.status === "ok" && json.dataUrl) {
         audioCache[selectedTrack.audioId] = json.dataUrl;
-        bgmPlayer.src = json.dataUrl;
-        bgmPlayer.play().catch(() => {});
-        bgmPlayBtn.textContent = "⏸ 伴奏停止";
+        await dbPut("audioStore", selectedTrack.audioId, json.dataUrl);
+        cachedAudioIds.add(selectedTrack.audioId);
+        bgmAudio.src = json.dataUrl;
+        bgmAudio.play().catch(() => {});
       } else {
-        bgmPlayBtn.textContent = "▶ 伴奏再生";
+        syncPlayButtons(false);
       }
     } catch (e) {
-      bgmPlayBtn.textContent = "▶ 伴奏再生";
+      syncPlayButtons(false);
     }
   });
 
-  function autoCorrelatePitch(buf, sampleRate) {
+  stopBtn.addEventListener('click', () => {
+    bgmAudio.pause();
+    bgmAudio.currentTime = 0;
+    syncPlayButtons(false);
+  });
+
+  function detectPitch(buf, sr) {
     let rms = 0;
     for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / buf.length);
     if (rms < 0.015) return { freq: null, midi: null, note: "--", rms };
 
-    const minLag = Math.floor(sampleRate / 1050);
-    const maxLag = Math.floor(sampleRate / 75);
-    let bestLag = -1;
-    let bestCorr = -1;
-
+    const minLag = Math.floor(sr / 1050);
+    const maxLag = Math.floor(sr / 75);
+    let bestLag = -1, bestCorr = -1;
     for (let lag = minLag; lag <= maxLag; lag++) {
       let corr = 0;
       for (let i = 0; i < buf.length - lag; i++) corr += buf[i] * buf[i + lag];
@@ -349,133 +755,139 @@
     }
     if (bestLag <= 0) return { freq: null, midi: null, note: "--", rms };
 
-    const freq = sampleRate / bestLag;
+    const freq = sr / bestLag;
     const midi = 69 + 12 * Math.log2(freq / 440);
     const rounded = Math.round(midi);
     const note = NOTE_NAMES[((rounded % 12) + 12) % 12] + (Math.floor(rounded / 12) - 1);
     return { freq, midi, note, rms };
   }
 
-  function computeResult() {
+  function computeScore() {
     const voiced = samples.filter(s => s.midi !== null);
     const count = samples.length;
     if (count === 0 || voiced.length < 5) {
-      return { total: 50, rank: "C", stability: 50, volume: 50, expression: 50, count };
+      return { total: 55, rank: "C", stab: 55, vol: 55, expr: 55, count, comment: "もう少し歌うとより正確に採点できます！" };
     }
-    let smallDiff = 0;
-    let vibDiff = 0;
+    let smallDiff = 0, vibDiff = 0;
     for (let i = 1; i < voiced.length; i++) {
-      const diff = Math.abs(voiced[i].midi - voiced[i - 1].midi);
-      if (diff <= 0.35) smallDiff++;
-      if (diff > 0.15 && diff <= 1.2) vibDiff++;
+      const d = Math.abs(voiced[i].midi - voiced[i - 1].midi);
+      if (d <= 0.35) smallDiff++;
+      if (d > 0.15 && d <= 1.2) vibDiff++;
     }
-    const stability = Math.min(100, Math.max(55, Math.round(65 + (smallDiff / Math.max(1, voiced.length - 1)) * 35)));
+    const stab = Math.min(100, Math.max(60, Math.round(68 + (smallDiff / Math.max(1, voiced.length - 1)) * 32)));
     const voiceRatio = voiced.length / count;
     const avgRms = voiced.reduce((a, b) => a + b.rms, 0) / voiced.length;
-    const volume = Math.min(100, Math.max(55, Math.round(Math.min(1, voiceRatio * 1.25) * 70 + Math.min(1, avgRms / 0.12) * 30)));
+    const vol = Math.min(100, Math.max(60, Math.round(Math.min(1, voiceRatio * 1.25) * 70 + Math.min(1, avgRms / 0.12) * 30)));
     const vibRatio = vibDiff / Math.max(1, voiced.length - 1);
-    const expression = Math.min(100, Math.max(55, Math.round(68 + Math.min(1, vibRatio * 2.2) * 32)));
-    const total = Math.min(100, Math.round(stability * 0.45 + volume * 0.30 + expression * 0.25));
+    const expr = Math.min(100, Math.max(60, Math.round(70 + Math.min(1, vibRatio * 2.2) * 30)));
+    const total = Math.min(100, Math.round(stab * 0.45 + vol * 0.30 + expr * 0.25));
     const rank = total >= 95 ? "SS" : total >= 90 ? "S" : total >= 82 ? "A" : total >= 72 ? "B" : "C";
-    return { total, rank, stability, volume, expression, count };
+    const comment = total >= 90 ? "素晴らしい歌声！高得点です！" : total >= 80 ? "音程も安定していてとても良い感じです！" : "リズムに乗って気持ちよく歌えました！";
+    return { total, rank, stab, vol, expr, count, comment };
   }
 
-  function loop() {
-    if (!isScoring || !analyserNode || !audioCtx) return;
-    const buf = new Float32Array(analyserNode.fftSize);
-    analyserNode.getFloatTimeDomainData(buf);
-    const p = autoCorrelatePitch(buf, audioCtx.sampleRate);
-    samples.push({ midi: p.midi, rms: p.rms });
-
-    volumeBar.style.width = `${Math.min(100, Math.round(p.rms * 650))}%`;
-    pitchReadout.textContent = p.midi !== null ? `${p.note} (${Math.round(p.freq)}Hz)` : "歌声を待機中...";
-
-    const voiced = samples.filter(s => s.midi !== null);
-    let stableSteps = 0;
-    for (let i = 1; i < voiced.length; i++) {
-      if (Math.abs(voiced[i].midi - voiced[i - 1].midi) <= 0.35) stableSteps++;
+  function monitorLoop() {
+    if ((!isScoring && !guideVoiceEnabled) || !analyser || !audioCtx) {
+      rafId = null;
+      return;
     }
-    const stabPct = voiced.length > 1 ? Math.round((stableSteps / (voiced.length - 1)) * 100) : 100;
-    stabilityStat.textContent = `音程安定: ${stabPct}%`;
-    sampleStat.textContent = `計測: ${samples.length}回`;
+    const buf = new Float32Array(analyser.fftSize);
+    analyser.getFloatTimeDomainData(buf);
+    const p = detectPitch(buf, audioCtx.sampleRate);
+    if (isScoring) samples.push({ midi: p.midi, rms: p.rms });
 
-    rafId = requestAnimationFrame(loop);
+    if (p.midi !== null) {
+      pitchNote.textContent = `${p.note} (${Math.round(p.freq)}Hz)`;
+      const widthPct = Math.min(100, Math.max(12, Math.round(((p.midi - 48) / 36) * 100)));
+      const topPct = Math.min(62, Math.max(4, Math.round((1 - (p.midi - 48) / 36) * 62)));
+      pitchBar.style.width = `${widthPct}%`;
+      pitchBar.style.top = `${topPct}%`;
+      pitchBar.style.bottom = "auto";
+      pitchBar.style.height = "14px";
+      pitchBar.classList.add('visible');
+      pitchStatus.textContent = isScoring ? `採点中・計測 ${samples.length}回` : "ガイド声モニター中";
+    } else {
+      pitchNote.textContent = "--";
+      pitchBar.classList.remove('visible');
+      pitchStatus.textContent = isScoring ? `歌声を待機中・計測 ${samples.length}回` : "ガイド声モニター待機中";
+    }
+    rafId = requestAnimationFrame(monitorLoop);
   }
 
-  toggleScoreBtn.addEventListener('click', async () => {
+  scoreBtn.addEventListener('click', async () => {
     if (!isScoring) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        alert("お使いのブラウザはマイク入力に対応していません。");
-        return;
-      }
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const AC = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AC();
-        const src = audioCtx.createMediaStreamSource(micStream);
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 2048;
-        src.connect(analyserNode);
+      const ok = await ensureMicAndGraph();
+      if (!ok) return;
 
-        samples = [];
-        isScoring = true;
-        resultCard.classList.remove('visible');
-        toggleScoreBtn.classList.add('scoring');
-        scoreBtnLabel.textContent = "採点を終了する";
-        statusIndicator.textContent = "SCORING";
-        statusIndicator.classList.add('live');
-        loop();
-      } catch (e) {
-        alert("マイクの使用が許可されませんでした。");
-      }
+      samples = [];
+      isScoring = true;
+      resultBox.classList.remove('visible');
+      scoreBtn.classList.add('scoring');
+      scoreBtn.textContent = "採点終了";
+      pitchTag.classList.add('live');
+      pitchTag.textContent = "LIVE SCORING";
+      if (!rafId) monitorLoop();
     } else {
       isScoring = false;
-      if (rafId) cancelAnimationFrame(rafId);
-      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      scoreBtn.classList.remove('scoring');
+      scoreBtn.textContent = "🎤 採点開始";
+      pitchTag.classList.remove('live');
+      pitchTag.textContent = "PITCH BAR";
+      pitchBar.classList.remove('visible');
+      pitchNote.textContent = "--";
+      pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "採点が完了しました";
 
-      toggleScoreBtn.classList.remove('scoring');
-      scoreBtnLabel.textContent = "採点を開始する";
-      statusIndicator.textContent = "STANDBY";
-      statusIndicator.classList.remove('live');
-      volumeBar.style.width = "0%";
-
-      const res = computeResult();
+      const res = computeScore();
       const key = getTrackKey(selectedTrack);
-      const prevBest = typeof highScores[key] === "number" ? highScores[key] : 0;
+      const prev = typeof bestScores[key] === "number" ? bestScores[key] : 0;
       let isNewBest = false;
-      if (res.total > prevBest) {
-        highScores[key] = res.total;
+      if (res.total > prev) {
+        bestScores[key] = res.total;
         isNewBest = true;
-        saveHighScores();
-        refreshBestBadge();
+        bestScores = { ...bestScores, [key]: res.total };
+        await dbPut("metaStore", "bestScore", bestScores);
+        refreshBestUI();
       }
 
-      rankTag.textContent = `RANK ${res.rank}`;
-      newBestTag.classList.toggle('visible', isNewBest);
-      finalScoreNum.textContent = res.total;
-      bdStab.textContent = `${res.stability}点`;
-      bdVol.textContent = `${res.volume}点`;
-      bdExpr.textContent = `${res.expression}点`;
-      bdCount.textContent = `${res.count}回`;
-      resultCard.classList.add('visible');
+      rankPill.textContent = `RANK ${res.rank}`;
+      newBestBadge.classList.toggle('visible', isNewBest);
+      scoreNumber.textContent = res.total;
+      scoreComment.textContent = res.comment;
+      dStab.textContent = `${res.stab}点`;
+      dVol.textContent = `${res.vol}点`;
+      dExpr.textContent = `${res.expr}点`;
+      dCnt.textContent = `${res.count}回`;
+      resultBox.classList.add('visible');
     }
   });
 
   (async function init() {
-    refreshBestBadge();
-    try {
-      const res = await fetch(`${GAS_API_URL.trim()}?_t=${Date.now()}`);
-      tracks = await res.json();
-      songSelect.innerHTML = `<option value="">フリー歌唱（曲を指定せずに採点）</option>`;
-      tracks.forEach((t, idx) => {
-        const opt = document.createElement('option');
-        opt.value = idx;
-        opt.textContent = `${t.title}${t.artist ? ` - ${t.artist}` : ""}`;
-        songSelect.appendChild(opt);
-      });
-    } catch (e) {
-      songSelect.innerHTML = `<option value="">フリー歌唱（オフライン/読込不可）</option>`;
+    updateNetUI();
+    cachedAudioIds = new Set(await dbGetAllKeys("audioStore"));
+    const localScores = await dbGet("metaStore", "bestScore");
+    if (localScores && typeof localScores === "object") {
+      bestScores = localScores;
+    }
+    const localTracks = await dbGet("metaStore", "tracks");
+    if (Array.isArray(localTracks) && localTracks.length > 0) {
+      tracks = localTracks;
+      rebuildSongSelect();
+    }
+
+    if (navigator.onLine) {
+      try {
+        const res = await fetch(`${GAS_API_URL.trim()}?action=getAll&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === "ok" && Array.isArray(json.tracks)) {
+          tracks = json.tracks;
+          await dbPut("metaStore", "tracks", tracks);
+          rebuildSongSelect(selectedTrack ? getTrackKey(selectedTrack) : null);
+        }
+      } catch (e) {
+        if (tracks.length === 0) rebuildSongSelect();
+      }
+    } else if (tracks.length === 0) {
+      rebuildSongSelect();
     }
   })();
 </script>
