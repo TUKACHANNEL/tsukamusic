@@ -2,240 +2,495 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="TSUKA カラオケ">
 <link rel="manifest" href="./manifest.json">
-<title>TSUKA カラオケ</title>
+<title>TSUKA カラオケ - 分析採点</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    touch-action: manipulation;
+  }
   html, body {
-    width: 100%; max-width: 100%; min-height: 100vh;
-    background: #ffffff; color: #0f172a;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    background: #f8fafc;
+    color: #0f172a;
     font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: hidden; -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
   }
 
   .net-bar {
-    display: none; background: #b45309; color: #ffffff;
-    font-size: 11px; font-weight: 800; text-align: center;
+    display: none;
+    background: #b45309;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
     padding: 5px 10px;
   }
   .net-bar.offline { display: block; }
 
   .js-header {
-    position: sticky; top: 0; z-index: 100;
+    position: sticky;
+    top: 0;
+    z-index: 100;
     background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
     color: #ffffff;
-    padding: 10px 14px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: calc(9px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 9px calc(12px + env(safe-area-inset-left, 0px));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     box-shadow: 0 2px 10px rgba(30, 58, 138, 0.22);
   }
   .js-brand {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 14px; font-weight: 900; letter-spacing: 0.03em;
-    color: #ffffff; text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(12.5px, 3.5vw, 14px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-decoration: none;
+    min-width: 0;
   }
   .js-brand-badge {
-    background: #facc15; color: #0f172a;
-    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px;
+    background: #facc15;
+    color: #0f172a;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 5px;
+    flex-shrink: 0;
   }
   .js-back-btn {
-    background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    text-decoration: none; font-size: 11px; font-weight: 700;
-    padding: 6px 11px; border-radius: 14px; white-space: nowrap;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 14px;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .js-container {
-    width: 100%; max-width: 540px; margin: 0 auto;
-    padding: 12px 12px 36px 12px;
+    width: 100%;
+    max-width: min(520px, 100%);
+    margin: 0 auto;
+    padding: 10px calc(10px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
   }
 
   .song-select {
-    width: 100%; padding: 11px 12px;
-    border: 2px solid #bfdbfe; border-radius: 12px;
-    background: #f8fafc; color: #0f172a;
-    font-size: 13px; font-weight: 700;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 2px solid #bfdbfe;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: clamp(12px, 3.3vw, 13.5px);
+    font-weight: 700;
     font-family: 'Roboto', 'Noto Sans JP', sans-serif;
-    outline: none; margin-bottom: 10px;
-  }
-  .song-select:focus { border-color: #2563eb; background: #ffffff; }
-
-  .action-strip {
-    display: grid; grid-template-columns: 1fr auto auto; gap: 6px;
+    outline: none;
     margin-bottom: 8px;
   }
+  .song-select:focus { border-color: #2563eb; }
+
+  .action-strip {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+    margin-bottom: 7px;
+  }
   .btn-play {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #2563eb; color: #ffffff; border: none; border-radius: 12px;
-    padding: 11px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
-    font-family: 'Roboto', 'Noto Sans JP', sans-serif; white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 42px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 11px;
+    padding: 9px 8px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+    white-space: nowrap;
   }
   .btn-play.playing { background: #0284c7; }
   .btn-play:disabled { opacity: 0.35; cursor: default; }
 
   .btn-stop {
-    background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;
-    border-radius: 12px; padding: 11px 11px; font-size: 12px; font-weight: 700;
-    cursor: pointer; white-space: nowrap;
+    min-height: 42px;
+    background: #ffffff;
+    color: #334155;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .btn-stop:disabled { opacity: 0.35; cursor: default; }
 
   .btn-score-main {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #e11d48; color: #ffffff; border: none; border-radius: 12px;
-    padding: 11px 14px; font-size: 12px; font-weight: 900; cursor: pointer;
-    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25); white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 42px;
+    background: #e11d48;
+    color: #ffffff;
+    border: none;
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
+    white-space: nowrap;
   }
   .btn-score-main.scoring { background: #0f172a; color: #facc15; }
 
   .sub-audio-strip {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 9px;
   }
   .toggle-chip {
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1;
-    border-radius: 11px; padding: 8px 10px; font-size: 11px; font-weight: 800;
-    cursor: pointer; font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 38px;
+    background: #ffffff;
+    color: #334155;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 8px;
+    font-size: clamp(10.5px, 2.9vw, 11.5px);
+    font-weight: 800;
+    cursor: pointer;
+    font-family: 'Roboto', 'Noto Sans JP', sans-serif;
+    white-space: nowrap;
   }
   .toggle-chip.on-cut {
-    background: #dbeafe; color: #1e3a8a; border-color: #2563eb;
+    background: #dbeafe;
+    color: #1e3a8a;
+    border-color: #2563eb;
   }
   .toggle-chip.on-guide {
-    background: #fef9c3; color: #854d0e; border-color: #eab308;
+    background: #fef9c3;
+    color: #854d0e;
+    border-color: #eab308;
   }
 
-  /* JOYSOUND風 流れる音程バーモニター */
-  .pitch-monitor {
+  .stage-card {
+    background: #ffffff;
+    border: 2px solid #93c5fd;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08);
+  }
+  .pitch-zone {
+    padding: 9px 10px 8px 10px;
+    border-bottom: 2px solid #bfdbfe;
     background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
-    border: 2px solid #93c5fd; border-radius: 16px;
-    padding: 10px 12px; margin-bottom: 12px;
   }
   .pitch-top-row {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 6px; gap: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 6px;
+    flex-wrap: wrap;
   }
   .pitch-tag {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: #1d4ed8; color: #ffffff;
-    font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 6px;
-    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
   }
   .pitch-tag.live { background: #e11d48; }
+  .live-score-pill {
+    background: #0f172a;
+    color: #facc15;
+    font-family: 'Roboto', sans-serif;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
   .pitch-note-box {
-    font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 900; color: #1e3a8a;
+    font-family: 'Roboto', sans-serif;
+    font-size: clamp(12px, 3.2vw, 13.5px);
+    font-weight: 900;
+    color: #1e3a8a;
   }
 
   .pitch-canvas-wrap {
-    position: relative; width: 100%; height: 96px;
-    background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 10px;
-    overflow: hidden; margin-bottom: 6px;
+    position: relative;
+    width: 100%;
+    height: clamp(82px, 14dvh, 102px);
+    background: #ffffff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
   }
   #pitchCanvas {
-    display: block; width: 100%; height: 100%;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .analysis-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 10px;
+    font-weight: 800;
+  }
+  .judge-chip {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .judge-chip.good { background: #dcfce7; color: #15803d; border-color: #86efac; }
+  .judge-chip.warn { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+  .vib-chip {
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
   }
 
   .pitch-meta-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 700; color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: clamp(10.5px, 2.8vw, 11px);
+    font-weight: 700;
+    color: #475569;
     font-variant-numeric: tabular-nums;
   }
   .best-chip {
-    display: none; background: #fef9c3; color: #854d0e;
-    border: 1px solid #fde047; font-size: 11px; font-weight: 900;
-    padding: 2px 8px; border-radius: 10px;
+    display: none;
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
   }
   .best-chip.visible { display: inline-block; }
 
-  .lyrics-panel {
-    border: 2px solid #93c5fd; border-radius: 16px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    overflow: hidden; margin-bottom: 12px;
-    box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08);
+  .lyrics-zone {
+    background: #ffffff;
   }
   .lyrics-panel-head {
-    background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
-    border-bottom: 1px solid #bfdbfe;
-    padding: 8px 14px; font-size: 11px; font-weight: 900; color: #1e3a8a;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #1e3a8a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  #lyricsTrackSub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .lyrics-time-pill {
-    background: #1e3a8a; color: #facc15;
-    font-family: 'Roboto', sans-serif; font-size: 10px; font-weight: 900;
-    padding: 2px 7px; border-radius: 8px; font-variant-numeric: tabular-nums;
+    background: #1e3a8a;
+    color: #facc15;
+    font-family: 'Roboto', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
   .lyrics-scroll {
-    padding: 18px 14px 44px 14px;
-    min-height: 230px; max-height: 48vh; overflow-y: auto;
+    padding: 14px 12px 36px 12px;
+    min-height: clamp(160px, 26dvh, 230px);
+    max-height: 40dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
   }
   .lyric-line {
-    padding: 9px 12px; margin: 4px 0; border-radius: 10px;
-    font-size: 16px; line-height: 1.55; color: #94a3b8; font-weight: 700;
-    cursor: pointer; transition: all 0.16s ease;
+    padding: 8px 10px;
+    margin: 3px 0;
+    border-radius: 10px;
+    font-size: clamp(14px, 3.8vw, 15.5px);
+    line-height: 1.5;
+    color: #94a3b8;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
   }
   .lyric-line.past { color: #64748b; }
   .lyric-line.current {
-    color: #0f172a; font-size: 20px; font-weight: 900;
+    color: #0f172a;
+    font-size: clamp(16.5px, 4.5vw, 18.5px);
+    font-weight: 900;
     background: #fef9c3;
     border: 1.5px solid #facc15;
-    box-shadow: 0 4px 12px rgba(250, 204, 21, 0.25);
+    box-shadow: 0 3px 10px rgba(250, 204, 21, 0.25);
   }
   .lyric-plain {
-    font-size: 15px; line-height: 1.9; color: #1e293b;
-    white-space: pre-wrap; font-weight: 500; text-align: left;
+    font-size: clamp(13.5px, 3.7vw, 14.5px);
+    line-height: 1.85;
+    color: #1e293b;
+    white-space: pre-wrap;
+    font-weight: 500;
+    text-align: left;
   }
 
   .earphone-note {
-    font-size: 11px; color: #64748b; text-align: center; line-height: 1.5;
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.5;
   }
 
   .result-box {
-    display: none; margin-top: 14px;
-    border: 2px solid #2563eb; border-radius: 18px;
-    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%);
-    padding: 18px 16px; text-align: center;
+    display: none;
+    margin-top: 12px;
+    border: 2px solid #2563eb;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 40%);
+    padding: 16px 14px;
+    text-align: center;
     box-shadow: 0 10px 26px rgba(37, 99, 235, 0.14);
   }
   .result-box.visible { display: block; }
   .result-top-badges {
-    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
   }
   .rank-pill {
-    background: #1d4ed8; color: #facc15;
-    font-size: 13px; font-weight: 900; padding: 3px 12px; border-radius: 12px;
+    background: #1d4ed8;
+    color: #facc15;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 11px;
+    border-radius: 12px;
   }
   .new-best-badge {
-    display: none; background: #e11d48; color: #ffffff;
-    font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 12px;
+    display: none;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 12px;
   }
   .new-best-badge.visible { display: inline-block; }
   .score-number {
-    font-size: 54px; font-weight: 900; color: #0f172a;
-    line-height: 1.05; font-family: 'Roboto', sans-serif;
+    font-size: clamp(44px, 12vw, 52px);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.05;
+    font-family: 'Roboto', sans-serif;
   }
-  .score-kanji { font-size: 16px; font-weight: 800; margin-left: 2px; }
+  .score-kanji { font-size: 15px; font-weight: 800; margin-left: 2px; }
   .score-comment {
-    font-size: 13px; font-weight: 800; color: #1d4ed8; margin-top: 4px; margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #1d4ed8;
+    margin-top: 4px;
+    margin-bottom: 12px;
   }
-  .score-details {
-    background: #ffffff; border: 1px solid #dbeafe; border-radius: 12px;
-    padding: 10px 12px; text-align: left; font-size: 12px;
+
+  .analysis-bars {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: left;
   }
-  .detail-row {
-    display: flex; justify-content: space-between; padding: 5px 0;
-    border-bottom: 1px dashed #e2e8f0; color: #334155; font-weight: 700;
+  .bar-item { margin-bottom: 8px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 3px;
   }
-  .detail-row:last-child { border-bottom: none; }
-  .detail-val { font-weight: 900; color: #1e3a8a; font-family: 'Roboto', sans-serif; }
+  .bar-val { font-family: 'Roboto', sans-serif; font-weight: 900; color: #1e3a8a; }
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #38bdf8, #2563eb);
+    transition: width 0.35s ease;
+  }
+  .bar-meta {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+  }
 </style>
 </head>
 <body>
@@ -244,7 +499,7 @@
 
 <header class="js-header">
   <a class="js-brand" href="./karaoke.html">
-    <span class="js-brand-badge">JOY-STYLE</span>
+    <span class="js-brand-badge">分析採点</span>
     <span>TSUKA カラオケ</span>
   </a>
   <a class="js-back-btn" href="./index.html">プレイヤーへ戻る</a>
@@ -266,27 +521,37 @@
     <button type="button" id="guideVoiceBtn" class="toggle-chip">🎧 自分ガイド声：OFF</button>
   </div>
 
-  <section class="pitch-monitor">
-    <div class="pitch-top-row">
-      <span id="pitchTag" class="pitch-tag">PITCH BAR</span>
-      <span id="pitchNote" class="pitch-note-box">--</span>
-    </div>
-    <div class="pitch-canvas-wrap">
-      <canvas id="pitchCanvas"></canvas>
-    </div>
-    <div class="pitch-meta-row">
-      <span id="pitchStatus">「採点開始」または「自分ガイド声ON」で音程バーが流れます</span>
-      <span id="bestChip" class="best-chip">🏆 BEST <span id="bestVal">0</span>点</span>
-    </div>
-  </section>
+  <section class="stage-card">
+    <div class="pitch-zone">
+      <div class="pitch-top-row">
+        <span id="pitchTag" class="pitch-tag">ANALYSIS</span>
+        <span id="liveScorePill" class="live-score-pill">予想 -- 点</span>
+        <span id="pitchNote" class="pitch-note-box">--</span>
+      </div>
 
-  <section class="lyrics-panel">
-    <div class="lyrics-panel-head">
-      <span id="lyricsTrackSub">LYRICS / 歌詞画面</span>
-      <span id="lyricsTimePill" class="lyrics-time-pill">0:00</span>
+      <div class="pitch-canvas-wrap">
+        <canvas id="pitchCanvas"></canvas>
+      </div>
+
+      <div class="analysis-badges">
+        <span id="judgeChip" class="judge-chip">音程判定：待機中</span>
+        <span id="vibChip" class="vib-chip">ビブラート：0回</span>
+      </div>
+
+      <div class="pitch-meta-row">
+        <span id="pitchStatus">採点開始またはガイド声ONで分析スタート</span>
+        <span id="bestChip" class="best-chip">🏆 BEST <span id="bestVal">0</span>点</span>
+      </div>
     </div>
-    <div id="lyricsScroll" class="lyrics-scroll">
-      <div id="lyricsBody" class="lyric-plain" style="color:#94a3b8;text-align:center;">曲を選ぶと歌詞が表示されます。</div>
+
+    <div class="lyrics-zone">
+      <div class="lyrics-panel-head">
+        <span id="lyricsTrackSub">LYRICS / 歌詞画面</span>
+        <span id="lyricsTimePill" class="lyrics-time-pill">0:00</span>
+      </div>
+      <div id="lyricsScroll" class="lyrics-scroll">
+        <div id="lyricsBody" class="lyric-plain" style="color:#94a3b8;text-align:center;">曲を選ぶと歌詞が表示されます。</div>
+      </div>
     </div>
   </section>
 
@@ -298,12 +563,29 @@
       <span id="newBestBadge" class="new-best-badge">NEW BEST!</span>
     </div>
     <div><span id="scoreNumber" class="score-number">0</span><span class="score-kanji">点</span></div>
-    <div id="scoreComment" class="score-comment">ナイス歌唱！</div>
-    <div class="score-details">
-      <div class="detail-row"><span>音程安定度</span><span id="dStab" class="detail-val">0点</span></div>
-      <div class="detail-row"><span>声量・発声バランス</span><span id="dVol" class="detail-val">0点</span></div>
-      <div class="detail-row"><span>表現力（揺らぎ・抑揚）</span><span id="dExpr" class="detail-val">0点</span></div>
-      <div class="detail-row"><span>計測フレーム数</span><span id="dCnt" class="detail-val">0回</span></div>
+    <div id="scoreComment" class="score-comment">分析完了！</div>
+
+    <div class="analysis-bars">
+      <div class="bar-item">
+        <div class="bar-head"><span>音程・安定性</span><span id="bStabVal" class="bar-val">0点</span></div>
+        <div class="bar-track"><div id="bStabBar" class="bar-fill"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head"><span>声量・発声バランス</span><span id="bVolVal" class="bar-val">0点</span></div>
+        <div class="bar-track"><div id="bVolBar" class="bar-fill"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head"><span>表現力・抑揚</span><span id="bExprVal" class="bar-val">0点</span></div>
+        <div class="bar-track"><div id="bExprBar" class="bar-fill"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-head"><span>ビブラート・テクニック</span><span id="bTechVal" class="bar-val">0点</span></div>
+        <div class="bar-track"><div id="bTechBar" class="bar-fill"></div></div>
+      </div>
+      <div class="bar-meta">
+        <span id="dVibCnt">ビブラート 0回</span>
+        <span id="dCnt">計測 0回</span>
+      </div>
     </div>
   </section>
 
@@ -389,8 +671,9 @@
   let isScoring = false;
   let rafId = null;
   let samples = [];
+  let vibratoCount = 0;
+  let vibCooldown = 0;
 
-  // 流れる音程バー用履歴（最新90フレームを左へ流す）
   const HISTORY_MAX = 90;
   let pitchHistory = new Array(HISTORY_MAX).fill(null);
 
@@ -404,9 +687,12 @@
   const guideVoiceBtn = document.getElementById('guideVoiceBtn');
 
   const pitchTag = document.getElementById('pitchTag');
+  const liveScorePill = document.getElementById('liveScorePill');
   const pitchNote = document.getElementById('pitchNote');
   const pitchCanvas = document.getElementById('pitchCanvas');
   const pitchCtx = pitchCanvas.getContext('2d');
+  const judgeChip = document.getElementById('judgeChip');
+  const vibChip = document.getElementById('vibChip');
   const pitchStatus = document.getElementById('pitchStatus');
   const bestChip = document.getElementById('bestChip');
   const bestVal = document.getElementById('bestVal');
@@ -421,9 +707,15 @@
   const newBestBadge = document.getElementById('newBestBadge');
   const scoreNumber = document.getElementById('scoreNumber');
   const scoreComment = document.getElementById('scoreComment');
-  const dStab = document.getElementById('dStab');
-  const dVol = document.getElementById('dVol');
-  const dExpr = document.getElementById('dExpr');
+  const bStabVal = document.getElementById('bStabVal');
+  const bStabBar = document.getElementById('bStabBar');
+  const bVolVal = document.getElementById('bVolVal');
+  const bVolBar = document.getElementById('bVolBar');
+  const bExprVal = document.getElementById('bExprVal');
+  const bExprBar = document.getElementById('bExprBar');
+  const bTechVal = document.getElementById('bTechVal');
+  const bTechBar = document.getElementById('bTechBar');
+  const dVibCnt = document.getElementById('dVibCnt');
   const dCnt = document.getElementById('dCnt');
 
   function formatSec(sec) {
@@ -450,12 +742,11 @@
     }
   }
 
-  // JOYSOUND風 音程バー（五線譜＋流れる軌跡＋現在位置カーソル）描画
   function drawPitchBarCanvas() {
     const rect = pitchCanvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(240, Math.round(rect.width));
-    const h = Math.max(80, Math.round(rect.height));
+    const w = Math.max(220, Math.round(rect.width));
+    const h = Math.max(76, Math.round(rect.height));
     if (pitchCanvas.width !== w * dpr || pitchCanvas.height !== h * dpr) {
       pitchCanvas.width = w * dpr;
       pitchCanvas.height = h * dpr;
@@ -463,30 +754,26 @@
     pitchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pitchCtx.clearRect(0, 0, w, h);
 
-    // 五線譜ガイドライン
     const rows = 5;
     pitchCtx.strokeStyle = "#e2e8f0";
     pitchCtx.lineWidth = 1;
     for (let i = 1; i <= rows; i++) {
       const y = (h / (rows + 1)) * i;
       pitchCtx.beginPath();
-      pitchCtx.moveTo(32, y);
-      pitchCtx.lineTo(w - 10, y);
+      pitchCtx.moveTo(28, y);
+      pitchCtx.lineTo(w - 8, y);
       pitchCtx.stroke();
     }
 
-    // 左端の音階ラベル
     pitchCtx.fillStyle = "#64748b";
     pitchCtx.font = "bold 9px Roboto, sans-serif";
-    pitchCtx.fillText("C5", 6, 15);
-    pitchCtx.fillText("C4", 6, h / 2 + 3);
-    pitchCtx.fillText("C3", 6, h - 8);
+    pitchCtx.fillText("C5", 4, 14);
+    pitchCtx.fillText("C4", 4, h / 2 + 3);
+    pitchCtx.fillText("C3", 4, h - 7);
 
-    // 判定ライン（右から約22%の位置）
-    const chartLeft = 34;
-    const chartRight = w - 12;
-    const chartW = chartRight - chartLeft;
-    const cursorX = chartLeft + chartW * 0.78;
+    const chartLeft = 30;
+    const chartRight = w - 8;
+    const cursorX = chartLeft + (chartRight - chartLeft) * 0.78;
 
     pitchCtx.strokeStyle = "rgba(37, 99, 235, 0.35)";
     pitchCtx.lineWidth = 2;
@@ -495,7 +782,6 @@
     pitchCtx.lineTo(cursorX, h - 4);
     pitchCtx.stroke();
 
-    // 歌った音程バーの軌跡を描画（MIDI 48=C3 〜 72=C5）
     const stepX = (cursorX - chartLeft) / (HISTORY_MAX - 1);
     const minMidi = 46;
     const maxMidi = 74;
@@ -514,11 +800,10 @@
 
       pitchCtx.fillStyle = grad;
       pitchCtx.beginPath();
-      pitchCtx.roundRect(x, y - 5, Math.max(4, stepX + 1.5), 10, 5);
+      pitchCtx.roundRect(x, y - 5, Math.max(3.5, stepX + 1.5), 10, 5);
       pitchCtx.fill();
     }
 
-    // 最新音程の先端マーカー
     const latestMidi = pitchHistory[HISTORY_MAX - 1];
     if (latestMidi !== null) {
       const norm = Math.min(1, Math.max(0, (latestMidi - minMidi) / (maxMidi - minMidi)));
@@ -527,13 +812,14 @@
       pitchCtx.strokeStyle = "#e11d48";
       pitchCtx.lineWidth = 2.5;
       pitchCtx.beginPath();
-      pitchCtx.arc(cursorX, cy, 6, 0, Math.PI * 2);
+      pitchCtx.arc(cursorX, cy, 5.5, 0, Math.PI * 2);
       pitchCtx.fill();
       pitchCtx.stroke();
     }
   }
 
   window.addEventListener('resize', drawPitchBarCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(drawPitchBarCanvas, 150));
 
   function rebuildSongSelect(preserveTrackKey = null) {
     const list = !navigator.onLine
@@ -895,7 +1181,7 @@
     let rms = 0;
     for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / buf.length);
-    if (rms < 0.008) return { freq: null, midi: null, note: "--", rms };
+    if (rms < 0.012) return { freq: null, midi: null, note: "--", cents: 0, rms };
 
     const minLag = Math.floor(sr / 1050);
     const maxLag = Math.floor(sr / 75);
@@ -905,37 +1191,79 @@
       for (let i = 0; i < buf.length - lag; i++) corr += buf[i] * buf[i + lag];
       if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
     }
-    if (bestLag <= 0) return { freq: null, midi: null, note: "--", rms };
+    if (bestLag <= 0) return { freq: null, midi: null, note: "--", cents: 0, rms };
 
     const freq = sr / bestLag;
     const midi = 69 + 12 * Math.log2(freq / 440);
     const rounded = Math.round(midi);
+    const cents = Math.round((midi - rounded) * 100);
     const note = NOTE_NAMES[((rounded % 12) + 12) % 12] + (Math.floor(rounded / 12) - 1);
-    return { freq, midi, note, rms };
+    return { freq, midi, note, cents, rms };
   }
 
   function computeScore() {
     const voiced = samples.filter(s => s.midi !== null);
     const count = samples.length;
-    if (count === 0 || voiced.length < 5) {
-      return { total: 55, rank: "C", stab: 55, vol: 55, expr: 55, count, comment: "もう少し歌うとより正確に採点できます！" };
+    if (count < 30 || voiced.length < 15) {
+      return {
+        total: 38, rank: "D", stab: 35, vol: 40, expr: 38, tech: 25,
+        count, vib: vibratoCount,
+        comment: "計測時間が短いか歌声が少なめです。1フレーズしっかり歌ってみましょう！"
+      };
     }
-    let smallDiff = 0, vibDiff = 0;
+
+    let tightCount = 0;
+    let totalStepDiff = 0;
+    let vibStepCount = 0;
+    let jumpPenalty = 0;
+
     for (let i = 1; i < voiced.length; i++) {
-      const d = Math.abs(voiced[i].midi - voiced[i - 1].midi);
-      if (d <= 0.35) smallDiff++;
-      if (d > 0.15 && d <= 1.2) vibDiff++;
+      const diff = Math.abs(voiced[i].midi - voiced[i - 1].midi);
+      totalStepDiff += diff;
+      if (diff <= 0.25) tightCount++;
+      if (diff > 0.14 && diff <= 0.85) vibStepCount++;
+      if (diff > 2.5) jumpPenalty += Math.min(8, (diff - 2.5) * 1.5);
     }
-    const stab = Math.min(100, Math.max(60, Math.round(68 + (smallDiff / Math.max(1, voiced.length - 1)) * 32)));
+
+    const pairs = Math.max(1, voiced.length - 1);
+    const tightRatio = tightCount / pairs;
+    const avgDiff = totalStepDiff / pairs;
+
+    const stab = Math.min(100, Math.max(25, Math.round((tightRatio * 72) + Math.max(0, 26 - avgDiff * 18) - jumpPenalty)));
+
     const voiceRatio = voiced.length / count;
     const avgRms = voiced.reduce((a, b) => a + b.rms, 0) / voiced.length;
-    const vol = Math.min(100, Math.max(60, Math.round(Math.min(1, voiceRatio * 1.25) * 70 + Math.min(1, avgRms / 0.12) * 30)));
-    const vibRatio = vibDiff / Math.max(1, voiced.length - 1);
-    const expr = Math.min(100, Math.max(60, Math.round(70 + Math.min(1, vibRatio * 2.2) * 30)));
-    const total = Math.min(100, Math.round(stab * 0.45 + vol * 0.30 + expr * 0.25));
-    const rank = total >= 95 ? "SS" : total >= 90 ? "S" : total >= 82 ? "A" : total >= 72 ? "B" : "C";
-    const comment = total >= 90 ? "素晴らしい歌声！高得点です！" : total >= 80 ? "音程も安定していてとても良い感じです！" : "リズムに乗って気持ちよく歌えました！";
-    return { total, rank, stab, vol, expr, count, comment };
+    const vol = Math.min(100, Math.max(25, Math.round(
+      Math.min(1, voiceRatio / 0.75) * 60 + Math.min(1, Math.max(0, (avgRms - 0.015) / 0.16)) * 40
+    )));
+
+    const vibRatio = vibStepCount / pairs;
+    const expr = Math.min(100, Math.max(25, Math.round(
+      35 + Math.min(1, vibRatio / 0.45) * 45 + Math.min(20, (avgRms / 0.15) * 20) - (avgDiff > 2.2 ? 15 : 0)
+    )));
+
+    const tech = Math.min(100, Math.max(25, Math.round(
+      35 + Math.min(1, vibratoCount / 6) * 45 + tightRatio * 20
+    )));
+
+    let total = Math.round(stab * 0.40 + vol * 0.25 + expr * 0.20 + tech * 0.15);
+    if (count < 90) total = Math.min(total, 78);
+    total = Math.min(100, Math.max(20, total));
+
+    const rank = total >= 95 ? "SS"
+      : total >= 90 ? "S"
+      : total >= 82 ? "A"
+      : total >= 72 ? "B"
+      : total >= 60 ? "C"
+      : "D";
+
+    const comment = total >= 92 ? "圧巻の分析結果！音程・表現・テクニックが高水準です！"
+      : total >= 85 ? "かなりハイレベル！音程のキープ力と抑揚が素晴らしいです！"
+      : total >= 75 ? "良い仕上がり！音程バーを見ながら語尾や揺らぎを磨くとさらに伸びます。"
+      : total >= 60 ? "基礎はOK！声量を一定に保ち、音程のブレを少し減らしてみましょう。"
+      : "音程や声量のばらつきが大きめです。ガイド声や音程バーを見ながら再挑戦！";
+
+    return { total, rank, stab, vol, expr, tech, count, vib: vibratoCount, comment };
   }
 
   function monitorLoop() {
@@ -946,17 +1274,51 @@
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
     const p = detectPitch(buf, audioCtx.sampleRate);
+
+    if (vibCooldown > 0) vibCooldown--;
+    const voiced = pitchHistory.filter(v => v !== null);
+    if (p.midi !== null && voiced.length >= 6 && vibCooldown === 0) {
+      const recent = voiced.slice(-6);
+      const span = Math.max(...recent) - Math.min(...recent);
+      if (span >= 0.22 && span <= 0.9) {
+        vibratoCount++;
+        vibCooldown = 18;
+      }
+    }
+
     if (isScoring) samples.push({ midi: p.midi, rms: p.rms });
 
     pitchHistory.shift();
     pitchHistory.push(p.midi);
     drawPitchBarCanvas();
 
+    vibChip.textContent = `ビブラート：${vibratoCount}回`;
+
     if (p.midi !== null) {
       pitchNote.textContent = `${p.note} (${Math.round(p.freq)}Hz)`;
-      pitchStatus.textContent = isScoring ? `採点中・計測 ${samples.length}回` : "ガイド声モニター中";
+      judgeChip.classList.remove('good', 'warn');
+      if (Math.abs(p.cents) <= 18) {
+        judgeChip.textContent = "音程判定：◎ ジャスト";
+        judgeChip.classList.add('good');
+      } else if (p.cents > 18) {
+        judgeChip.textContent = `音程判定：高め (+${p.cents}¢)`;
+        judgeChip.classList.add('warn');
+      } else {
+        judgeChip.textContent = `音程判定：低め (${p.cents}¢)`;
+        judgeChip.classList.add('warn');
+      }
+
+      if (isScoring) {
+        const preview = computeScore();
+        liveScorePill.textContent = `予想 ${preview.total}点`;
+        pitchStatus.textContent = `分析中・計測 ${samples.length}回`;
+      } else {
+        pitchStatus.textContent = "ガイド声モニター中";
+      }
     } else {
       pitchNote.textContent = "--";
+      judgeChip.classList.remove('good', 'warn');
+      judgeChip.textContent = "音程判定：待機中";
       pitchStatus.textContent = isScoring ? `歌声を待機中・計測 ${samples.length}回` : "ガイド声モニター待機中";
     }
     rafId = requestAnimationFrame(monitorLoop);
@@ -968,25 +1330,32 @@
       if (!ok) return;
 
       samples = [];
+      vibratoCount = 0;
+      vibCooldown = 0;
       pitchHistory = new Array(HISTORY_MAX).fill(null);
       drawPitchBarCanvas();
       isScoring = true;
+      liveScorePill.textContent = "予想 -- 点";
       resultBox.classList.remove('visible');
       scoreBtn.classList.add('scoring');
       scoreBtn.textContent = "採点終了";
       pitchTag.classList.add('live');
-      pitchTag.textContent = "LIVE SCORING";
+      pitchTag.textContent = "LIVE ANALYZE";
       if (!rafId) monitorLoop();
     } else {
       isScoring = false;
       scoreBtn.classList.remove('scoring');
       scoreBtn.textContent = "🎤 採点開始";
       pitchTag.classList.remove('live');
-      pitchTag.textContent = "PITCH BAR";
+      pitchTag.textContent = "ANALYSIS";
       pitchNote.textContent = "--";
-      pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "採点が完了しました";
+      judgeChip.classList.remove('good', 'warn');
+      judgeChip.textContent = "音程判定：完了";
+      pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "分析採点が完了しました";
 
       const res = computeScore();
+      liveScorePill.textContent = `結果 ${res.total}点`;
+
       const key = getTrackKey(selectedTrack);
       const prev = typeof bestScores[key] === "number" ? bestScores[key] : 0;
       let isNewBest = false;
@@ -1001,10 +1370,18 @@
       newBestBadge.classList.toggle('visible', isNewBest);
       scoreNumber.textContent = res.total;
       scoreComment.textContent = res.comment;
-      dStab.textContent = `${res.stab}点`;
-      dVol.textContent = `${res.vol}点`;
-      dExpr.textContent = `${res.expr}点`;
-      dCnt.textContent = `${res.count}回`;
+
+      bStabVal.textContent = `${res.stab}点`;
+      bStabBar.style.width = `${res.stab}%`;
+      bVolVal.textContent = `${res.vol}点`;
+      bVolBar.style.width = `${res.vol}%`;
+      bExprVal.textContent = `${res.expr}点`;
+      bExprBar.style.width = `${res.expr}%`;
+      bTechVal.textContent = `${res.tech}点`;
+      bTechBar.style.width = `${res.tech}%`;
+
+      dVibCnt.textContent = `ビブラート ${res.vib}回`;
+      dCnt.textContent = `計測 ${res.count}回`;
       resultBox.classList.add('visible');
     }
   });
