@@ -113,14 +113,15 @@
     background: #fef9c3; color: #854d0e; border-color: #eab308;
   }
 
+  /* JOYSOUND風 流れる音程バーモニター */
   .pitch-monitor {
     background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
     border: 2px solid #93c5fd; border-radius: 16px;
-    padding: 12px 14px; margin-bottom: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
   }
   .pitch-top-row {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 8px; gap: 8px;
+    margin-bottom: 6px; gap: 8px;
   }
   .pitch-tag {
     display: inline-flex; align-items: center; gap: 5px;
@@ -130,30 +131,17 @@
   }
   .pitch-tag.live { background: #e11d48; }
   .pitch-note-box {
-    font-family: 'Roboto', sans-serif; font-size: 15px; font-weight: 900; color: #1e3a8a;
+    font-family: 'Roboto', sans-serif; font-size: 14px; font-weight: 900; color: #1e3a8a;
   }
 
-  .pitch-lane {
-    position: relative; width: 100%; height: 44px;
-    background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px;
-    overflow: hidden; margin-bottom: 8px;
+  .pitch-canvas-wrap {
+    position: relative; width: 100%; height: 96px;
+    background: #ffffff; border: 1.5px solid #93c5fd; border-radius: 10px;
+    overflow: hidden; margin-bottom: 6px;
   }
-  .pitch-guide-line {
-    position: absolute; left: 0; right: 0; height: 1px;
-    background: repeating-linear-gradient(90deg, #cbd5e1 0 4px, transparent 4px 8px);
+  #pitchCanvas {
+    display: block; width: 100%; height: 100%;
   }
-  .pitch-guide-line.high { top: 25%; }
-  .pitch-guide-line.mid { top: 50%; }
-  .pitch-guide-line.low { top: 75%; }
-  .pitch-bar {
-    position: absolute; top: 8px; bottom: 8px; left: 0;
-    width: 0%; border-radius: 7px;
-    background: linear-gradient(90deg, #38bdf8, #2563eb, #f43f5e);
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
-    transition: width 0.06s linear, opacity 0.1s;
-    opacity: 0;
-  }
-  .pitch-bar.visible { opacity: 1; }
 
   .pitch-meta-row {
     display: flex; align-items: center; justify-content: space-between;
@@ -186,7 +174,7 @@
   }
   .lyrics-scroll {
     padding: 18px 14px 44px 14px;
-    min-height: 240px; max-height: 50vh; overflow-y: auto;
+    min-height: 230px; max-height: 48vh; overflow-y: auto;
     text-align: center;
   }
   .lyric-line {
@@ -194,9 +182,7 @@
     font-size: 16px; line-height: 1.55; color: #94a3b8; font-weight: 700;
     cursor: pointer; transition: all 0.16s ease;
   }
-  .lyric-line.past {
-    color: #64748b;
-  }
+  .lyric-line.past { color: #64748b; }
   .lyric-line.current {
     color: #0f172a; font-size: 20px; font-weight: 900;
     background: #fef9c3;
@@ -285,14 +271,11 @@
       <span id="pitchTag" class="pitch-tag">PITCH BAR</span>
       <span id="pitchNote" class="pitch-note-box">--</span>
     </div>
-    <div class="pitch-lane">
-      <div class="pitch-guide-line high"></div>
-      <div class="pitch-guide-line mid"></div>
-      <div class="pitch-guide-line low"></div>
-      <div id="pitchBar" class="pitch-bar"></div>
+    <div class="pitch-canvas-wrap">
+      <canvas id="pitchCanvas"></canvas>
     </div>
     <div class="pitch-meta-row">
-      <span id="pitchStatus">イヤホン推奨・採点またはガイド声ONで開始</span>
+      <span id="pitchStatus">「採点開始」または「自分ガイド声ON」で音程バーが流れます</span>
       <span id="bestChip" class="best-chip">🏆 BEST <span id="bestVal">0</span>点</span>
     </div>
   </section>
@@ -407,6 +390,10 @@
   let rafId = null;
   let samples = [];
 
+  // 流れる音程バー用履歴（最新90フレームを左へ流す）
+  const HISTORY_MAX = 90;
+  let pitchHistory = new Array(HISTORY_MAX).fill(null);
+
   const netBar = document.getElementById('netBar');
   const songSelect = document.getElementById('songSelect');
   const playBtn = document.getElementById('playBtn');
@@ -418,7 +405,8 @@
 
   const pitchTag = document.getElementById('pitchTag');
   const pitchNote = document.getElementById('pitchNote');
-  const pitchBar = document.getElementById('pitchBar');
+  const pitchCanvas = document.getElementById('pitchCanvas');
+  const pitchCtx = pitchCanvas.getContext('2d');
   const pitchStatus = document.getElementById('pitchStatus');
   const bestChip = document.getElementById('bestChip');
   const bestVal = document.getElementById('bestVal');
@@ -461,6 +449,91 @@
       bestChip.classList.remove('visible');
     }
   }
+
+  // JOYSOUND風 音程バー（五線譜＋流れる軌跡＋現在位置カーソル）描画
+  function drawPitchBarCanvas() {
+    const rect = pitchCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, Math.round(rect.width));
+    const h = Math.max(80, Math.round(rect.height));
+    if (pitchCanvas.width !== w * dpr || pitchCanvas.height !== h * dpr) {
+      pitchCanvas.width = w * dpr;
+      pitchCanvas.height = h * dpr;
+    }
+    pitchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pitchCtx.clearRect(0, 0, w, h);
+
+    // 五線譜ガイドライン
+    const rows = 5;
+    pitchCtx.strokeStyle = "#e2e8f0";
+    pitchCtx.lineWidth = 1;
+    for (let i = 1; i <= rows; i++) {
+      const y = (h / (rows + 1)) * i;
+      pitchCtx.beginPath();
+      pitchCtx.moveTo(32, y);
+      pitchCtx.lineTo(w - 10, y);
+      pitchCtx.stroke();
+    }
+
+    // 左端の音階ラベル
+    pitchCtx.fillStyle = "#64748b";
+    pitchCtx.font = "bold 9px Roboto, sans-serif";
+    pitchCtx.fillText("C5", 6, 15);
+    pitchCtx.fillText("C4", 6, h / 2 + 3);
+    pitchCtx.fillText("C3", 6, h - 8);
+
+    // 判定ライン（右から約22%の位置）
+    const chartLeft = 34;
+    const chartRight = w - 12;
+    const chartW = chartRight - chartLeft;
+    const cursorX = chartLeft + chartW * 0.78;
+
+    pitchCtx.strokeStyle = "rgba(37, 99, 235, 0.35)";
+    pitchCtx.lineWidth = 2;
+    pitchCtx.beginPath();
+    pitchCtx.moveTo(cursorX, 4);
+    pitchCtx.lineTo(cursorX, h - 4);
+    pitchCtx.stroke();
+
+    // 歌った音程バーの軌跡を描画（MIDI 48=C3 〜 72=C5）
+    const stepX = (cursorX - chartLeft) / (HISTORY_MAX - 1);
+    const minMidi = 46;
+    const maxMidi = 74;
+
+    for (let i = 0; i < HISTORY_MAX; i++) {
+      const midi = pitchHistory[i];
+      if (midi === null) continue;
+      const norm = Math.min(1, Math.max(0, (midi - minMidi) / (maxMidi - minMidi)));
+      const y = (h - 12) - norm * (h - 24) + 6;
+      const x = chartLeft + i * stepX;
+
+      const grad = pitchCtx.createLinearGradient(x, y - 5, x + stepX + 2, y + 5);
+      grad.addColorStop(0, "#38bdf8");
+      grad.addColorStop(0.6, "#2563eb");
+      grad.addColorStop(1, "#f43f5e");
+
+      pitchCtx.fillStyle = grad;
+      pitchCtx.beginPath();
+      pitchCtx.roundRect(x, y - 5, Math.max(4, stepX + 1.5), 10, 5);
+      pitchCtx.fill();
+    }
+
+    // 最新音程の先端マーカー
+    const latestMidi = pitchHistory[HISTORY_MAX - 1];
+    if (latestMidi !== null) {
+      const norm = Math.min(1, Math.max(0, (latestMidi - minMidi) / (maxMidi - minMidi)));
+      const cy = (h - 12) - norm * (h - 24) + 6;
+      pitchCtx.fillStyle = "#facc15";
+      pitchCtx.strokeStyle = "#e11d48";
+      pitchCtx.lineWidth = 2.5;
+      pitchCtx.beginPath();
+      pitchCtx.arc(cursorX, cy, 6, 0, Math.PI * 2);
+      pitchCtx.fill();
+      pitchCtx.stroke();
+    }
+  }
+
+  window.addEventListener('resize', drawPitchBarCanvas);
 
   function rebuildSongSelect(preserveTrackKey = null) {
     const list = !navigator.onLine
@@ -822,7 +895,7 @@
     let rms = 0;
     for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / buf.length);
-    if (rms < 0.015) return { freq: null, midi: null, note: "--", rms };
+    if (rms < 0.008) return { freq: null, midi: null, note: "--", rms };
 
     const minLag = Math.floor(sr / 1050);
     const maxLag = Math.floor(sr / 75);
@@ -875,19 +948,15 @@
     const p = detectPitch(buf, audioCtx.sampleRate);
     if (isScoring) samples.push({ midi: p.midi, rms: p.rms });
 
+    pitchHistory.shift();
+    pitchHistory.push(p.midi);
+    drawPitchBarCanvas();
+
     if (p.midi !== null) {
       pitchNote.textContent = `${p.note} (${Math.round(p.freq)}Hz)`;
-      const widthPct = Math.min(100, Math.max(12, Math.round(((p.midi - 48) / 36) * 100)));
-      const topPct = Math.min(62, Math.max(4, Math.round((1 - (p.midi - 48) / 36) * 62)));
-      pitchBar.style.width = `${widthPct}%`;
-      pitchBar.style.top = `${topPct}%`;
-      pitchBar.style.bottom = "auto";
-      pitchBar.style.height = "14px";
-      pitchBar.classList.add('visible');
       pitchStatus.textContent = isScoring ? `採点中・計測 ${samples.length}回` : "ガイド声モニター中";
     } else {
       pitchNote.textContent = "--";
-      pitchBar.classList.remove('visible');
       pitchStatus.textContent = isScoring ? `歌声を待機中・計測 ${samples.length}回` : "ガイド声モニター待機中";
     }
     rafId = requestAnimationFrame(monitorLoop);
@@ -899,6 +968,8 @@
       if (!ok) return;
 
       samples = [];
+      pitchHistory = new Array(HISTORY_MAX).fill(null);
+      drawPitchBarCanvas();
       isScoring = true;
       resultBox.classList.remove('visible');
       scoreBtn.classList.add('scoring');
@@ -912,7 +983,6 @@
       scoreBtn.textContent = "🎤 採点開始";
       pitchTag.classList.remove('live');
       pitchTag.textContent = "PITCH BAR";
-      pitchBar.classList.remove('visible');
       pitchNote.textContent = "--";
       pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "採点が完了しました";
 
@@ -941,6 +1011,7 @@
 
   (async function init() {
     updateNetUI();
+    drawPitchBarCanvas();
     cachedAudioIds = new Set(await dbGetAllKeys("audioStore"));
     const localScores = await dbGet("metaStore", "bestScore");
     if (localScores && typeof localScores === "object") {
