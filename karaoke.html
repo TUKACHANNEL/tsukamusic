@@ -117,22 +117,45 @@
 
   .action-strip {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1.25fr 0.85fr auto;
     gap: 6px;
     margin-bottom: 6px;
   }
+  .btn-score-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 42px;
+    background: linear-gradient(135deg, #ff4d8d 0%, #e11d48 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 99px;
+    padding: 8px 12px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    white-space: nowrap;
+  }
+  .btn-score-main.scoring {
+    background: #1e1b4b;
+    color: #fde047;
+  }
+  .btn-score-main:disabled { opacity: 0.45; cursor: default; }
+
   .btn-play {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    min-height: 40px;
+    min-height: 42px;
     background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
     color: #ffffff;
     border: none;
     border-radius: 99px;
     padding: 8px 10px;
-    font-size: clamp(11.5px, 3.1vw, 12.5px);
+    font-size: clamp(11px, 3vw, 12px);
     font-weight: 900;
     cursor: pointer;
     font-family: 'Roboto', 'Noto Sans JP', sans-serif;
@@ -144,39 +167,18 @@
   .btn-play:disabled { opacity: 0.35; cursor: default; }
 
   .btn-stop {
-    min-height: 40px;
+    min-height: 42px;
     background: #ffffff;
     color: #475569;
     border: 1.5px solid #e2e8f0;
     border-radius: 99px;
     padding: 8px 10px;
-    font-size: clamp(11.5px, 3.1vw, 12.5px);
+    font-size: clamp(11px, 3vw, 12px);
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
   }
   .btn-stop:disabled { opacity: 0.35; cursor: default; }
-
-  .btn-score-main {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    min-height: 40px;
-    background: linear-gradient(135deg, #ff4d8d 0%, #e11d48 100%);
-    color: #ffffff;
-    border: none;
-    border-radius: 99px;
-    padding: 8px 13px;
-    font-size: clamp(11.5px, 3.1vw, 12.5px);
-    font-weight: 900;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .btn-score-main.scoring {
-    background: #1e1b4b;
-    color: #fde047;
-  }
 
   .sub-audio-strip {
     display: grid;
@@ -238,7 +240,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.42;
+    opacity: 0.44;
     display: none;
   }
   .bg-video-el.active { display: block; }
@@ -252,14 +254,14 @@
     min-height: 100%;
     transform: translate(-50%, -50%);
     border: 0;
-    opacity: 0.42;
+    opacity: 0.44;
     display: none;
   }
   .bg-yt-iframe.active { display: block; }
   .bg-video-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(30, 27, 75, 0.25) 50%, rgba(15, 23, 42, 0.62) 100%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.45) 0%, rgba(30, 27, 75, 0.22) 50%, rgba(15, 23, 42, 0.62) 100%);
   }
 
   .upper-content {
@@ -324,7 +326,7 @@
     flex: 1;
     min-height: 92px;
     margin: 6px 0;
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.89);
     border: 1.5px solid rgba(251, 207, 232, 0.95);
     border-radius: 12px;
     overflow: hidden;
@@ -590,9 +592,9 @@
   </select>
 
   <div class="action-strip">
-    <button type="button" id="playBtn" class="btn-play" disabled>▶ カラオケ再生</button>
+    <button type="button" id="scoreBtn" class="btn-score-main">🎤 カラオケスタート</button>
+    <button type="button" id="playBtn" class="btn-play" disabled>▶ 音楽のみ</button>
     <button type="button" id="stopBtn" class="btn-stop" disabled>■ 停止</button>
-    <button type="button" id="scoreBtn" class="btn-score-main">🎤 採点開始</button>
   </div>
 
   <div class="sub-audio-strip">
@@ -626,7 +628,7 @@
           <span id="vibChip" class="vib-chip">ビブラート：0回</span>
         </div>
         <div class="pitch-meta-row">
-          <span id="pitchStatus">水色バー（お手本）にピンクバーを合わせよう</span>
+          <span id="pitchStatus">「カラオケスタート」で音楽と音程バーが一斉再生</span>
           <span id="bestChip" class="best-chip">🏆 BEST <span id="bestVal">0</span>点</span>
         </div>
       </div>
@@ -644,7 +646,7 @@
     </div>
   </section>
 
-  <p class="earphone-note">※上半分に背景動画と音程バー、下半分に歌詞を表示します。ガイド声を聴くときはイヤホンを装着してください。</p>
+  <p class="earphone-note">※曲の音程を解析した水色ガイドバーが音楽と同時に流れます。ガイド声を聴くときはイヤホンを装着してください。</p>
 
   <section id="resultBox" class="result-box">
     <div class="result-top-badges">
@@ -742,6 +744,11 @@
   let cachedAudioIds = new Set();
   const audioCache = {};
 
+  // 曲ごとの実音程ガイドマップ（0.05秒ステップ）
+  const GUIDE_STEP_SEC = 0.05;
+  const guideMapCache = {};
+  let activeGuideMap = null;
+
   let lyricLines = [];
   let hasTimedLyrics = false;
   let activeLineIndex = -1;
@@ -759,13 +766,15 @@
   let analyser = null;
 
   let isScoring = false;
+  let scoreStartTime = 0;
   let rafId = null;
-  let idleAnimId = null;
+  let syncAnimId = null;
   let samples = [];
   let vibratoCount = 0;
   let vibCooldown = 0;
 
-  const HISTORY_MAX = 90;
+  const HISTORY_MAX = 72;
+  const FUTURE_STEPS = 28;
   let pitchHistory = new Array(HISTORY_MAX).fill(null);
 
   const netBar = document.getElementById('netBar');
@@ -867,27 +876,105 @@
     }
   }
 
-  function getTargetMidiAtTime(timeSec) {
-    const seedTitle = selectedTrack ? selectedTrack.title : "FREESING";
-    let seed = 0;
-    for (let i = 0; i < seedTitle.length; i++) {
-      seed = (seed * 31 + seedTitle.charCodeAt(i)) % 997;
-    }
-    const baseMidi = 55 + (seed % 7);
-    const beat = Math.floor(timeSec * 1.4);
-    const phrasePos = beat % 8;
-    if (phrasePos === 7) return null;
+  // 実際の楽曲データ(DataURL)からメロディ音程タイムラインを自動抽出
+  async function extractSongPitchMap(audioId, dataUrl) {
+    if (!audioId || !dataUrl) return null;
+    if (guideMapCache[audioId]) return guideMapCache[audioId];
 
-    const waveIdx = (beat + (seed % SCALE_OFFSETS.length)) % SCALE_OFFSETS.length;
+    try {
+      const ctx = ensureAudioContext();
+      const base64 = dataUrl.split(',')[1];
+      if (!base64) return null;
+      const binStr = atob(base64);
+      const len = binStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+
+      const audioBuf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+      const ch0 = audioBuf.getChannelData(0);
+      const sr = audioBuf.sampleRate;
+      const stepSamples = Math.floor(sr * GUIDE_STEP_SEC);
+      const winSize = Math.min(2048, stepSamples);
+      const totalSteps = Math.floor(ch0.length / stepSamples);
+      const midiMap = new Array(totalSteps).fill(null);
+
+      const minLag = Math.floor(sr / 880); // A5
+      const maxLag = Math.floor(sr / 110); // A2
+
+      for (let s = 0; s < totalSteps; s++) {
+        const offset = s * stepSamples;
+        let rms = 0;
+        for (let i = 0; i < winSize; i += 2) {
+          const v = ch0[offset + i] || 0;
+          rms += v * v;
+        }
+        rms = Math.sqrt(rms / (winSize / 2));
+        if (rms < 0.018) {
+          midiMap[s] = null;
+          continue;
+        }
+
+        let bestLag = -1;
+        let bestCorr = -1;
+        for (let lag = minLag; lag <= maxLag; lag += 2) {
+          let corr = 0;
+          for (let i = 0; i < winSize - lag; i += 4) {
+            corr += (ch0[offset + i] || 0) * (ch0[offset + i + lag] || 0);
+          }
+          if (corr > bestCorr) {
+            bestCorr = corr;
+            bestLag = lag;
+          }
+        }
+
+        if (bestLag > 0) {
+          const freq = sr / bestLag;
+          let midi = Math.round(69 + 12 * Math.log2(freq / 440));
+          while (midi < 48) midi += 12;
+          while (midi > 72) midi -= 12;
+          midiMap[s] = midi;
+        }
+      }
+
+      // ノイズを平準化して歌いやすいガイドバーに整形
+      for (let i = 1; i < midiMap.length - 1; i++) {
+        if (midiMap[i] !== null && midiMap[i - 1] !== null && midiMap[i + 1] !== null) {
+          if (Math.abs(midiMap[i] - midiMap[i - 1]) > 7 && Math.abs(midiMap[i - 1] - midiMap[i + 1]) <= 2) {
+            midiMap[i] = midiMap[i - 1];
+          }
+        }
+      }
+
+      guideMapCache[audioId] = midiMap;
+      return midiMap;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getTargetMidiAtTime(timeSec) {
+    if (activeGuideMap && activeGuideMap.length > 0) {
+      const idx = Math.floor(timeSec / GUIDE_STEP_SEC);
+      if (idx < 0 || idx >= activeGuideMap.length) return null;
+      return activeGuideMap[idx];
+    }
+
+    // 曲未選択（フリー歌唱）時のみ波形パターンを使用
+    const beat = Math.floor(timeSec * 1.4);
+    if (beat % 8 === 7) return null;
+    const waveIdx = beat % SCALE_OFFSETS.length;
     const arch = Math.sin((beat % 16) * 0.4) * 2.2;
-    return Math.min(72, Math.max(48, Math.round(baseMidi + SCALE_OFFSETS[waveIdx] + arch)));
+    return Math.min(72, Math.max(48, Math.round(57 + SCALE_OFFSETS[waveIdx] + arch)));
   }
 
   function getCurrentReferenceTime() {
-    if (selectedTrack && !bgmAudio.paused && isFinite(bgmAudio.currentTime)) {
+    if (selectedTrack && isFinite(bgmAudio.currentTime) && (!bgmAudio.paused || bgmAudio.currentTime > 0)) {
       return bgmAudio.currentTime;
     }
-    return performance.now() / 1000;
+    if (isScoring) {
+      return (performance.now() - scoreStartTime) / 1000;
+    }
+    return 0;
   }
 
   function drawPitchBarCanvas() {
@@ -921,8 +1008,9 @@
 
     const chartLeft = 30;
     const chartRight = w - 8;
-    const cursorX = chartLeft + (chartRight - chartLeft) * 0.78;
-    const stepX = (cursorX - chartLeft) / (HISTORY_MAX - 1);
+    const totalVisibleSteps = HISTORY_MAX + FUTURE_STEPS;
+    const stepX = (chartRight - chartLeft) / totalVisibleSteps;
+    const cursorX = chartLeft + (HISTORY_MAX - 1) * stepX;
     const minMidi = 46;
     const maxMidi = 74;
 
@@ -932,34 +1020,37 @@
     };
 
     const refTime = getCurrentReferenceTime();
-    const secPerStep = 0.032;
 
-    for (let i = 0; i < HISTORY_MAX + 12; i++) {
+    // 1. 曲の音程ごとの固定ガイドバー（過去〜先読み未来まで音楽と同時に流れる）
+    for (let i = 0; i < totalVisibleSteps; i++) {
       const offsetSteps = i - (HISTORY_MAX - 1);
-      const t = Math.max(0, refTime + offsetSteps * secPerStep);
+      const t = refTime + offsetSteps * GUIDE_STEP_SEC;
+      if (t < 0) continue;
       const targetMidi = getTargetMidiAtTime(t);
       if (targetMidi === null) continue;
 
       const y = midiToY(targetMidi);
       const x = chartLeft + i * stepX;
-      if (x < chartLeft || x > chartRight) continue;
 
-      pitchCtx.fillStyle = "rgba(14, 165, 233, 0.28)";
-      pitchCtx.strokeStyle = "rgba(2, 132, 199, 0.65)";
+      const isFuture = offsetSteps > 0;
+      pitchCtx.fillStyle = isFuture ? "rgba(14, 165, 233, 0.22)" : "rgba(14, 165, 233, 0.34)";
+      pitchCtx.strokeStyle = isFuture ? "rgba(2, 132, 199, 0.55)" : "rgba(2, 132, 199, 0.8)";
       pitchCtx.lineWidth = 1;
       pitchCtx.beginPath();
-      pitchCtx.roundRect(x, y - 5.5, Math.max(4, stepX + 1.5), 11, 4);
+      pitchCtx.roundRect(x, y - 5.5, Math.max(3.5, stepX + 1.2), 11, 3.5);
       pitchCtx.fill();
       pitchCtx.stroke();
     }
 
-    pitchCtx.strokeStyle = "rgba(236, 72, 153, 0.42)";
+    // 判定カーソル縦線
+    pitchCtx.strokeStyle = "rgba(236, 72, 153, 0.55)";
     pitchCtx.lineWidth = 2;
     pitchCtx.beginPath();
     pitchCtx.moveTo(cursorX, 3);
     pitchCtx.lineTo(cursorX, h - 3);
     pitchCtx.stroke();
 
+    // 2. 自分の歌声バー（ピンク〜パープル）
     for (let i = 0; i < HISTORY_MAX; i++) {
       const midi = pitchHistory[i];
       if (midi === null) continue;
@@ -973,7 +1064,7 @@
 
       pitchCtx.fillStyle = grad;
       pitchCtx.beginPath();
-      pitchCtx.roundRect(x, y - 4.5, Math.max(3.5, stepX + 1.5), 9, 4.5);
+      pitchCtx.roundRect(x, y - 4.5, Math.max(3.5, stepX + 1.2), 9, 4.5);
       pitchCtx.fill();
     }
 
@@ -990,13 +1081,15 @@
     }
   }
 
-  function startIdleGuideLoop() {
-    if (idleAnimId) return;
+  function startBarSyncLoop() {
+    if (syncAnimId) return;
     const tick = () => {
-      if (!rafId) drawPitchBarCanvas();
-      idleAnimId = requestAnimationFrame(tick);
+      if (!rafId) {
+        drawPitchBarCanvas();
+      }
+      syncAnimId = requestAnimationFrame(tick);
     };
-    idleAnimId = requestAnimationFrame(tick);
+    syncAnimId = requestAnimationFrame(tick);
   }
 
   window.addEventListener('resize', drawPitchBarCanvas);
@@ -1028,6 +1121,7 @@
       songSelect.value = matchedIndex;
     } else {
       selectedTrack = null;
+      activeGuideMap = null;
       playBtn.disabled = true;
       stopBtn.disabled = true;
       lyricsTrackSub.textContent = "LYRICS / 歌詞画面";
@@ -1267,7 +1361,7 @@
 
   function syncPlayButtons(playing) {
     playBtn.classList.toggle('playing', playing);
-    playBtn.textContent = playing ? "⏸ 一時停止" : "▶ カラオケ再生";
+    playBtn.textContent = playing ? "⏸ 一時停止" : "▶ 音楽のみ";
     stopBtn.disabled = !selectedTrack || !selectedTrack.audioId;
     if (bgVideo.classList.contains('active')) {
       if (playing) bgVideo.play().catch(() => {});
@@ -1284,9 +1378,59 @@
     syncPlayButtons(false);
     activeLineIndex = -1;
     lyricsBody.querySelectorAll('.lyric-line').forEach(el => el.classList.remove('current'));
+    if (isScoring) finishScoring();
   });
 
-  songSelect.addEventListener('change', () => {
+  async function ensureSelectedTrackReadyAndPlay(resetToStart = false) {
+    if (!selectedTrack || !selectedTrack.audioId) return false;
+    setupBgmVocalCutGraph();
+
+    let dataUrl = audioCache[selectedTrack.audioId] || await dbGet("audioStore", selectedTrack.audioId);
+    if (!dataUrl) {
+      if (!navigator.onLine) {
+        alert("この曲はオフライン保存されていません。");
+        return false;
+      }
+      pitchStatus.textContent = "音源と曲の音程バーを解析中...";
+      try {
+        const res = await fetch(`${GAS_API_URL.trim()}?play=${encodeURIComponent(selectedTrack.audioId)}`);
+        const json = await res.json();
+        if (json.status === "ok" && json.dataUrl) {
+          dataUrl = json.dataUrl;
+          audioCache[selectedTrack.audioId] = dataUrl;
+          await dbPut("audioStore", selectedTrack.audioId, dataUrl);
+          cachedAudioIds.add(selectedTrack.audioId);
+        } else {
+          return false;
+        }
+      } catch (e) {
+        return false;
+      }
+    } else {
+      audioCache[selectedTrack.audioId] = dataUrl;
+      cachedAudioIds.add(selectedTrack.audioId);
+    }
+
+    // 曲の実音程タイムラインを生成（未解析時）
+    if (!guideMapCache[selectedTrack.audioId]) {
+      pitchStatus.textContent = "曲のメロディ音程バーを生成中...";
+      activeGuideMap = await extractSongPitchMap(selectedTrack.audioId, dataUrl);
+    } else {
+      activeGuideMap = guideMapCache[selectedTrack.audioId];
+    }
+
+    if (bgmAudio.src !== dataUrl) {
+      bgmAudio.src = dataUrl;
+    }
+    if (resetToStart) {
+      bgmAudio.currentTime = 0;
+    }
+    applyBackgroundVideo(selectedTrack, true);
+    await bgmAudio.play().catch(() => {});
+    return true;
+  }
+
+  songSelect.addEventListener('change', async () => {
     bgmAudio.pause();
     bgmAudio.currentTime = 0;
     lyricsTimePill.textContent = "0:00";
@@ -1294,13 +1438,24 @@
     const idx = Number(songSelect.value);
     if (!isNaN(idx) && tracks[idx]) {
       selectedTrack = tracks[idx];
+      activeGuideMap = guideMapCache[selectedTrack.audioId] || null;
       playBtn.disabled = !selectedTrack.audioId;
       stopBtn.disabled = !selectedTrack.audioId;
       lyricsTrackSub.textContent = selectedTrack.title;
       renderLyrics(selectedTrack.lyrics);
       applyBackgroundVideo(selectedTrack, false);
+
+      // オフライン保存済み音源があれば選択時点で音程バーを事前生成
+      if (selectedTrack.audioId && !activeGuideMap) {
+        const cached = audioCache[selectedTrack.audioId] || await dbGet("audioStore", selectedTrack.audioId);
+        if (cached) {
+          audioCache[selectedTrack.audioId] = cached;
+          activeGuideMap = await extractSongPitchMap(selectedTrack.audioId, cached);
+        }
+      }
     } else {
       selectedTrack = null;
+      activeGuideMap = null;
       playBtn.disabled = true;
       stopBtn.disabled = true;
       lyricsTrackSub.textContent = "LYRICS / 歌詞画面";
@@ -1313,48 +1468,13 @@
 
   playBtn.addEventListener('click', async () => {
     if (!selectedTrack || !selectedTrack.audioId) return;
-    setupBgmVocalCutGraph();
     if (!bgmAudio.paused) {
       bgmAudio.pause();
       return;
     }
-
-    if (audioCache[selectedTrack.audioId]) {
-      bgmAudio.src = audioCache[selectedTrack.audioId];
-      bgmAudio.play().catch(() => {});
-      return;
-    }
-
-    const savedDataUrl = await dbGet("audioStore", selectedTrack.audioId);
-    if (savedDataUrl) {
-      audioCache[selectedTrack.audioId] = savedDataUrl;
-      cachedAudioIds.add(selectedTrack.audioId);
-      bgmAudio.src = savedDataUrl;
-      bgmAudio.play().catch(() => {});
-      return;
-    }
-
-    if (!navigator.onLine) {
-      alert("この曲はオフライン保存されていません。");
-      return;
-    }
-
     playBtn.textContent = "読込中...";
-    try {
-      const res = await fetch(`${GAS_API_URL.trim()}?play=${encodeURIComponent(selectedTrack.audioId)}`);
-      const json = await res.json();
-      if (json.status === "ok" && json.dataUrl) {
-        audioCache[selectedTrack.audioId] = json.dataUrl;
-        await dbPut("audioStore", selectedTrack.audioId, json.dataUrl);
-        cachedAudioIds.add(selectedTrack.audioId);
-        bgmAudio.src = json.dataUrl;
-        bgmAudio.play().catch(() => {});
-      } else {
-        syncPlayButtons(false);
-      }
-    } catch (e) {
-      syncPlayButtons(false);
-    }
+    const ok = await ensureSelectedTrackReadyAndPlay(false);
+    if (!ok) syncPlayButtons(false);
   });
 
   stopBtn.addEventListener('click', () => {
@@ -1364,6 +1484,7 @@
     activeLineIndex = -1;
     lyricsBody.querySelectorAll('.lyric-line').forEach(el => el.classList.remove('current', 'past'));
     syncPlayButtons(false);
+    drawPitchBarCanvas();
   });
 
   function detectPitch(buf, sr) {
@@ -1412,7 +1533,7 @@
       const s = voiced[i];
       if (typeof s.targetMidi === "number") {
         guideEvaluatedCount++;
-        if (Math.abs(s.midi - s.targetMidi) <= 1.1) {
+        if (Math.abs(s.midi - s.targetMidi) <= 1.2) {
           guideHitCount++;
         }
       }
@@ -1461,7 +1582,7 @@
       : total >= 60 ? "C"
       : "D";
 
-    const comment = total >= 92 ? "圧巻の分析結果！水色ガイドバーへの追従と表現力が高水準です！"
+    const comment = total >= 92 ? "圧巻の分析結果！曲のガイドバーへの追従と表現力が高水準です！"
       : total >= 85 ? "かなりハイレベル！ガイドバーとの一致率と抑揚が素晴らしいです！"
       : total >= 75 ? "良い仕上がり！水色バーの高さに合わせつつ語尾や揺らぎを磨くとさらに伸びます。"
       : total >= 60 ? "基礎はOK！水色バーの位置を意識しながら声量を一定に保ってみましょう。"
@@ -1507,10 +1628,10 @@
 
       if (typeof targetMidi === "number") {
         const diffSemitones = p.midi - targetMidi;
-        if (Math.abs(diffSemitones) <= 1.0) {
+        if (Math.abs(diffSemitones) <= 1.2) {
           judgeChip.textContent = "ガイド判定：◎ ピッタリ";
           judgeChip.classList.add('good');
-        } else if (diffSemitones > 1.0) {
+        } else if (diffSemitones > 1.2) {
           judgeChip.textContent = `ガイド判定：高め (+${diffSemitones.toFixed(1)}半音)`;
           judgeChip.classList.add('warn');
         } else {
@@ -1518,7 +1639,7 @@
           judgeChip.classList.add('warn');
         }
       } else {
-        judgeChip.textContent = "ガイド判定：ブレス区間";
+        judgeChip.textContent = "ガイド判定：間奏 / ブレス";
       }
 
       if (isScoring) {
@@ -1538,74 +1659,100 @@
     rafId = requestAnimationFrame(monitorLoop);
   }
 
+  async function finishScoring() {
+    isScoring = false;
+    bgmAudio.pause();
+    syncPlayButtons(false);
+
+    scoreBtn.classList.remove('scoring');
+    scoreBtn.textContent = "🎤 カラオケスタート";
+    pitchTag.classList.remove('live');
+    pitchTag.textContent = "LIVE ANALYZE";
+    pitchNote.textContent = "--";
+    judgeChip.classList.remove('good', 'warn');
+    judgeChip.textContent = "ガイド判定：完了";
+    pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "分析採点が完了しました";
+
+    const res = computeScore();
+    matchRatePill.textContent = `一致率 ${res.matchRate}%`;
+    liveScorePill.textContent = `結果 ${res.total}点`;
+
+    const key = getTrackKey(selectedTrack);
+    const prev = typeof bestScores[key] === "number" ? bestScores[key] : 0;
+    let isNewBest = false;
+    if (res.total > prev) {
+      isNewBest = true;
+      bestScores = { ...bestScores, [key]: res.total };
+      await dbPut("metaStore", "bestScore", bestScores);
+      refreshBestUI();
+    }
+
+    rankPill.textContent = `RANK ${res.rank}`;
+    newBestBadge.classList.toggle('visible', isNewBest);
+    scoreNumber.textContent = res.total;
+    scoreComment.textContent = res.comment;
+
+    bStabVal.textContent = `${res.stab}点`;
+    bStabBar.style.width = `${res.stab}%`;
+    bVolVal.textContent = `${res.vol}点`;
+    bVolBar.style.width = `${res.vol}%`;
+    bExprVal.textContent = `${res.expr}点`;
+    bExprBar.style.width = `${res.expr}%`;
+    bTechVal.textContent = `${res.tech}点`;
+    bTechBar.style.width = `${res.tech}%`;
+
+    dVibCnt.textContent = `ビブラート ${res.vib}回`;
+    dCnt.textContent = `計測 ${res.count}回`;
+    resultBox.classList.add('visible');
+  }
+
   scoreBtn.addEventListener('click', async () => {
     if (!isScoring) {
-      const ok = await ensureMicAndGraph();
-      if (!ok) return;
+      scoreBtn.disabled = true;
+      scoreBtn.textContent = "準備中...";
+
+      const micOk = await ensureMicAndGraph();
+      if (!micOk) {
+        scoreBtn.disabled = false;
+        scoreBtn.textContent = "🎤 カラオケスタート";
+        return;
+      }
+
+      if (selectedTrack && selectedTrack.audioId) {
+        const musicOk = await ensureSelectedTrackReadyAndPlay(true);
+        if (!musicOk) {
+          scoreBtn.disabled = false;
+          scoreBtn.textContent = "🎤 カラオケスタート";
+          return;
+        }
+      }
 
       samples = [];
       vibratoCount = 0;
       vibCooldown = 0;
       pitchHistory = new Array(HISTORY_MAX).fill(null);
+      scoreStartTime = performance.now();
       drawPitchBarCanvas();
+
       isScoring = true;
+      scoreBtn.disabled = false;
       matchRatePill.textContent = "一致率 --%";
       liveScorePill.textContent = "予想 --点";
       resultBox.classList.remove('visible');
       scoreBtn.classList.add('scoring');
-      scoreBtn.textContent = "採点終了";
+      scoreBtn.textContent = "■ 採点終了";
       pitchTag.classList.add('live');
       pitchTag.textContent = "LIVE ANALYZE";
       if (!rafId) monitorLoop();
     } else {
-      isScoring = false;
-      scoreBtn.classList.remove('scoring');
-      scoreBtn.textContent = "🎤 採点開始";
-      pitchTag.classList.remove('live');
-      pitchTag.textContent = "LIVE ANALYZE";
-      pitchNote.textContent = "--";
-      judgeChip.classList.remove('good', 'warn');
-      judgeChip.textContent = "ガイド判定：完了";
-      pitchStatus.textContent = guideVoiceEnabled ? "ガイド声モニター中" : "分析採点が完了しました";
-
-      const res = computeScore();
-      matchRatePill.textContent = `一致率 ${res.matchRate}%`;
-      liveScorePill.textContent = `結果 ${res.total}点`;
-
-      const key = getTrackKey(selectedTrack);
-      const prev = typeof bestScores[key] === "number" ? bestScores[key] : 0;
-      let isNewBest = false;
-      if (res.total > prev) {
-        isNewBest = true;
-        bestScores = { ...bestScores, [key]: res.total };
-        await dbPut("metaStore", "bestScore", bestScores);
-        refreshBestUI();
-      }
-
-      rankPill.textContent = `RANK ${res.rank}`;
-      newBestBadge.classList.toggle('visible', isNewBest);
-      scoreNumber.textContent = res.total;
-      scoreComment.textContent = res.comment;
-
-      bStabVal.textContent = `${res.stab}点`;
-      bStabBar.style.width = `${res.stab}%`;
-      bVolVal.textContent = `${res.vol}点`;
-      bVolBar.style.width = `${res.vol}%`;
-      bExprVal.textContent = `${res.expr}点`;
-      bExprBar.style.width = `${res.expr}%`;
-      bTechVal.textContent = `${res.tech}点`;
-      bTechBar.style.width = `${res.tech}%`;
-
-      dVibCnt.textContent = `ビブラート ${res.vib}回`;
-      dCnt.textContent = `計測 ${res.count}回`;
-      resultBox.classList.add('visible');
+      await finishScoring();
     }
   });
 
   (async function init() {
     updateNetUI();
     drawPitchBarCanvas();
-    startIdleGuideLoop();
+    startBarSyncLoop();
     cachedAudioIds = new Set(await dbGetAllKeys("audioStore"));
     const localScores = await dbGet("metaStore", "bestScore");
     if (localScores && typeof localScores === "object") {
