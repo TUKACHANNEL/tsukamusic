@@ -742,6 +742,7 @@
       <div id="kebabMenu" class="ytm-kebab-menu" role="menu">
         <button type="button" class="ytm-menu-item" data-action="go-likes">高評価した曲へ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-playlists">プレイリストへ移動（再生維持）</button>
+        <button type="button" class="ytm-menu-item" data-action="go-history">再生履歴へ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
@@ -750,7 +751,7 @@
         <button type="button" class="ytm-menu-item" data-action="toggle-save" id="menuSaveLabel">この端末にオフライン保存</button>
         <button type="button" class="ytm-menu-item" data-action="go-album">アルバムに移動</button>
         <button type="button" class="ytm-menu-item" data-action="go-artist">アーティスト画面へ移動</button>
-        <div class="ytm-menu-note">プレイリスト・高評価・保存は各端末のブラウザ内にのみ保存され、他の人には共有されません。</div>
+        <div class="ytm-menu-note">プレイリスト・高評価・履歴・保存は各端末のブラウザ内にのみ保存され、他の人には共有されません。</div>
       </div>
     </div>
   </header>
@@ -789,11 +790,13 @@
   const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
   const PLAYLISTS_PAGE_URL = "./playlists.html";
   const LIKES_PAGE_URL = "./likes.html";
+  const HISTORY_PAGE_URL = "./history.html";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
   const KEY_SAVED = "tsukamusic_private_saved_v1";
   const KEY_MONTHLY_PLAYS = "tsukamusic_private_monthly_plays_v1";
+  const KEY_HISTORY = "tsukamusic_private_history_v1";
   const KEY_CUSTOM_SLOTS = "tsukamusic_private_custom_slots_v1";
   const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
   const RETURN_STATE_KEY = "tsukamusic_return_playback_v1";
@@ -878,6 +881,10 @@
   function getMonthKey() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+  function formatPlayedAt(date) {
+    const d = date || new Date();
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   }
   function pickAudioRaw(t) {
     if (!t || typeof t !== "object") return "";
@@ -1210,6 +1217,29 @@
         const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
         if (opened) {
           statusNotice = "再生を維持したまま高評価した曲一覧を別タブで開きました。";
+          renderView();
+          return;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      window.location.assign(targetUrl);
+    } catch (_) {
+      window.location.href = targetUrl;
+    }
+  }
+
+  function goToHistoryPageWhilePlaying() {
+    savePlaybackSnapshotForSiteReturn();
+    const targetUrl = new URL(HISTORY_PAGE_URL, window.location.href).toString();
+    const stillPlaying = isAudioActivelyPlaying();
+
+    if (stillPlaying) {
+      try {
+        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+        if (opened) {
+          statusNotice = "再生を維持したまま再生履歴を別タブで開きました。";
           renderView();
           return;
         }
@@ -1659,12 +1689,19 @@
 
   function recordPlay(track) {
     const key = getTrackKey(track);
+    if (!key) return;
+
     const allMonths = loadLocalPrivateJson(KEY_MONTHLY_PLAYS, {});
     const ym = getMonthKey();
     const cur = (allMonths && typeof allMonths === "object" && allMonths[ym]) ? allMonths[ym] : {};
     cur[key] = (Number(cur[key]) || 0) + 1;
     allMonths[ym] = cur;
     saveLocalPrivateJson(KEY_MONTHLY_PLAYS, allMonths);
+
+    const prevHist = loadLocalPrivateJson(KEY_HISTORY, []);
+    const list = Array.isArray(prevHist) ? prevHist.slice() : [];
+    list.unshift({ trackKey: key, playedAt: formatPlayedAt(new Date()) });
+    saveLocalPrivateJson(KEY_HISTORY, list.slice(0, 100));
   }
 
   function syncMediaSession(track) {
@@ -1939,6 +1976,10 @@
       }
       if (action === "go-playlists") {
         goToPlaylistsPageWhilePlaying(activePlaylistName);
+        return;
+      }
+      if (action === "go-history") {
+        goToHistoryPageWhilePlaying();
         return;
       }
       if (action === "go-site-top") {
@@ -2431,6 +2472,7 @@
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
           <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ プレイリスト</button>
+          <button type="button" class="ytm-pill-btn" id="historyJumpBtn" title="再生履歴へ移動">再生履歴</button>
           <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">再生中のリスト</button>
           <button type="button" class="ytm-pill-btn" id="siteTopBtn">サイトトップ</button>
           <a class="ytm-pill-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
@@ -2490,6 +2532,10 @@
     const likesListJumpBtn = document.getElementById("likesListJumpBtn");
     if (likesListJumpBtn) {
       likesListJumpBtn.onclick = () => goToLikesPageWhilePlaying();
+    }
+    const historyJumpBtn = document.getElementById("historyJumpBtn");
+    if (historyJumpBtn) {
+      historyJumpBtn.onclick = () => goToHistoryPageWhilePlaying();
     }
 
     const slider = document.getElementById("seekSlider");
