@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
+<title>再生履歴 — TSUKAmusic</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100dvh;
+    background: #ffffff;
+    color: #0f0f0f;
+    font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tsuka-page {
+    min-height: 100dvh;
+    background: #ffffff;
+    padding-bottom: 56px;
+  }
+
+  .tsuka-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #efefef;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .tsuka-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .tsuka-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: #0f0f0f;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tsuka-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #0f0f0f;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tsuka-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tsuka-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #606060;
+    background: #f2f2f2;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .tsuka-main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tsuka-hero {
+    background: #f9f9f9;
+    border: 1px solid #efefef;
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  @media (max-width: 600px) {
+    .tsuka-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .tsuka-hero-art {
+    width: 116px;
+    height: 116px;
+    border-radius: 18px;
+    object-fit: cover;
+    background: #ececec;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  }
+  .tsuka-hero-body {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+  .tsuka-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    color: #606060;
+    letter-spacing: 0.04em;
+  }
+  .tsuka-title {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-top: 4px;
+    color: #0f0f0f;
+  }
+  .tsuka-sub {
+    font-size: 12px;
+    color: #606060;
+    margin-top: 4px;
+  }
+  .tsuka-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .tsuka-pill-btn {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2e2e2;
+    background: #f4f4f4;
+    color: #0f0f0f;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .tsuka-pill-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .tsuka-pill-btn:hover { background: #e8e8e8; }
+  .tsuka-pill-btn.is-on {
+    background: #0f0f0f;
+    color: #ffffff;
+    border-color: #0f0f0f;
+  }
+  .tsuka-pill-btn.is-subtle {
+    background: #ffffff;
+    color: #606060;
+  }
+  .tsuka-pill-btn.is-subtle:hover {
+    color: #0f0f0f;
+    background: #f5f5f5;
+  }
+
+  .tsuka-tab-switch {
+    display: inline-flex;
+    background: #ececec;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+  .tsuka-tab-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #606060;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tsuka-tab-btn.is-active {
+    background: #0f0f0f;
+    color: #ffffff;
+  }
+
+  .tsuka-panel {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .tsuka-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tsuka-panel-title {
+    font-size: 15px;
+    font-weight: 900;
+  }
+
+  .tsuka-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tsuka-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f9f9f9;
+    border: 1px solid #efefef;
+    border-radius: 12px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .tsuka-row:hover {
+    background: #f3f3f3;
+    border-color: #dfdfdf;
+  }
+  .tsuka-row-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .tsuka-row-index {
+    width: 26px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #606060;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tsuka-row-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #e5e5e5;
+    flex-shrink: 0;
+  }
+  .tsuka-text-col {
+    min-width: 0;
+    flex: 1;
+  }
+  .tsuka-row-title {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #0f0f0f;
+  }
+  .tsuka-row-sub {
+    font-size: 11px;
+    color: #606060;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tsuka-count-pill {
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f0f0f;
+    background: #ececec;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tsuka-notice {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #f2f2f2;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f0f0f;
+  }
+  .tsuka-empty {
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #606060;
+  }
+  .tsuka-privacy-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: #606060;
+    padding: 4px 2px;
+  }
+</style>
+</head>
+<body>
+<div class="tsuka-page">
+  <header class="tsuka-header">
+    <div class="tsuka-header-left">
+      <a href="./index.html" class="tsuka-brand">
+        <span class="tsuka-brand-mark">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span>TSUKAmusic</span>
+      </a>
+      <span class="tsuka-badge">再生履歴</span>
+    </div>
+
+    <div class="tsuka-header-right">
+      <a href="./playlists.html" class="tsuka-pill-btn">♪ プレイリスト</a>
+      <a href="./likes.html" class="tsuka-pill-btn">♥ 高評価</a>
+      <a href="./index.html" class="tsuka-pill-btn">プレーヤーへ</a>
+    </div>
+  </header>
+
+  <main id="historyMain" class="tsuka-main">
+    <div class="tsuka-empty">再生履歴を読み込み中...</div>
+  </main>
+</div>
+
+<script>
+(function() {
+  const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
+  const PLAYER_PAGE_URL = "./index.html";
+  const KEY_MONTHLY_PLAYS = "tsukamusic_private_monthly_plays_v1";
+  const KEY_HISTORY = "tsukamusic_private_history_v1";
+  const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
+
+  const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23e5e5e5'/%3E%3C/svg%3E";
+
+  const ICONS = {
+    play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`,
+    shuffle: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>`
+  };
+
+  const mainEl = document.getElementById("historyMain");
+  let allTracks = [];
+  let activeTab = "recent";
+  let statusNotice = "";
+
+  function getMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  }
+  function pickAudioRaw(t) {
+    if (!t || typeof t !== "object") return "";
+    return String(
+      t.audioId || t.audio_id || t.fileId || t.file_id || t.driveId || t.audioUrl || t.audio_url || t.streamUrl || t.url || ""
+    ).trim();
+  }
+  function getTrackKey(t) {
+    if (!t) return "";
+    const audioRaw = pickAudioRaw(t);
+    return String(audioRaw || t.id || `${t.title || ""}_${t.artist || ""}`);
+  }
+  function getArtistName(t) {
+    return String((t && t.artist) || "TSUKA CHANNEL").trim() || "TSUKA CHANNEL";
+  }
+  function extractDriveOrImageId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("data:")) {
+      const driveMatch = s.match(/(?:\/d\/|[?&]id=)([-\w]{20,})/);
+      return driveMatch ? driveMatch[1] : s;
+    }
+    const m = s.match(/[-\w]{20,}/);
+    return m ? m[0] : s;
+  }
+  function getCoverUrl(idOrUrl) {
+    const clean = extractDriveOrImageId(idOrUrl);
+    if (!clean) return fallbackCover;
+    if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) return clean;
+    return `https://lh3.googleusercontent.com/d/${clean}=s400`;
+  }
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function loadLocalJson(key, fallback) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) || "null");
+      return v ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function saveLocalJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
+  function getMonthlyPlayCounts() {
+    const allMonths = loadLocalJson(KEY_MONTHLY_PLAYS, {});
+    const ym = getMonthKey();
+    if (allMonths && typeof allMonths === "object" && allMonths[ym] && typeof allMonths[ym] === "object") {
+      return allMonths[ym];
+    }
+    return {};
+  }
+
+  function getRecentHistoryEntries() {
+    const map = new Map(allTracks.map(t => [getTrackKey(t), t]));
+    const rawHist = loadLocalJson(KEY_HISTORY, []);
+    if (Array.isArray(rawHist) && rawHist.length) {
+      return rawHist
+        .map(entry => {
+          if (typeof entry === "string") {
+            const tr = map.get(entry);
+            return tr ? { track: tr, playedAt: "" } : null;
+          }
+          if (entry && typeof entry === "object") {
+            const k = String(entry.trackKey || entry.key || "");
+            const tr = map.get(k);
+            return tr ? { track: tr, playedAt: String(entry.playedAt || "") } : null;
+          }
+          return null;
+        })
+        .filter(Boolean);
+    }
+
+    const counts = getMonthlyPlayCounts();
+    return Object.keys(counts)
+      .map(k => map.get(String(k)))
+      .filter(Boolean)
+      .map(tr => ({ track: tr, playedAt: "今月の再生記録" }));
+  }
+
+  function getTopPlayedEntries() {
+    const map = new Map(allTracks.map(t => [getTrackKey(t), t]));
+    const counts = getMonthlyPlayCounts();
+    return Object.entries(counts)
+      .map(([k, cnt]) => {
+        const tr = map.get(String(k));
+        const num = Number(cnt) || 0;
+        return tr && num > 0 ? { track: tr, count: num } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.count - a.count);
+  }
+
+  function launchInPlayer(startTrack, queueList, label) {
+    if (!startTrack) return;
+    const queue = Array.isArray(queueList) && queueList.length ? queueList : [startTrack];
+    const trackKey = getTrackKey(startTrack);
+    const queueKeys = queue.map(t => getTrackKey(t));
+    const plName = String(label || "再生履歴").trim();
+
+    try {
+      sessionStorage.setItem(JUMP_STORAGE_KEY, JSON.stringify({
+        ts: Date.now(),
+        trackKey: trackKey,
+        queueKeys: queueKeys,
+        playlistName: plName,
+        autoplay: true
+      }));
+    } catch (_) {}
+
+    const url = new URL(PLAYER_PAGE_URL, window.location.href);
+    url.searchParams.set("track", trackKey);
+    if (plName) url.searchParams.set("playlist", plName);
+    url.searchParams.set("autoplay", "1");
+    window.location.href = url.toString();
+  }
+
+  function clearHistoryData() {
+    if (!window.confirm("この端末の再生履歴と今月の再生回数をリセットしますか？")) return;
+    saveLocalJson(KEY_HISTORY, []);
+    const allMonths = loadLocalJson(KEY_MONTHLY_PLAYS, {});
+    const ym = getMonthKey();
+    if (allMonths && typeof allMonths === "object" && allMonths[ym]) {
+      delete allMonths[ym];
+      saveLocalJson(KEY_MONTHLY_PLAYS, allMonths);
+    }
+    statusNotice = "この端末の再生履歴と今月の再生回数をクリアしました。";
+    render();
+  }
+
+  function render() {
+    const recentEntries = getRecentHistoryEntries();
+    const topEntries = getTopPlayedEntries();
+    const activeEntries = activeTab === "top" ? topEntries : recentEntries;
+    const queueTracks = activeEntries.map(e => e.track);
+    const heroTrack = queueTracks[0] || allTracks[0] || null;
+
+    mainEl.innerHTML = `
+      <section class="tsuka-hero">
+        <img class="tsuka-hero-art" src="${escapeHtml(getCoverUrl(heroTrack && heroTrack.coverId))}" alt="">
+        <div class="tsuka-hero-body">
+          <div class="tsuka-kicker">HISTORY &amp; TOP PLAYS · PRIVATE DEVICE</div>
+          <h1 class="tsuka-title">${activeTab === "top" ? "今月よく聴く曲" : "再生履歴"}</h1>
+          <div class="tsuka-sub">この端末のみに保存（履歴 ${recentEntries.length}件 / 今月再生 ${topEntries.length}曲）</div>
+          <div class="tsuka-actions">
+            ${queueTracks.length ? `<button type="button" class="tsuka-pill-btn is-on" id="playAllHistBtn">${ICONS.play} すべて再生</button>` : ""}
+            ${queueTracks.length > 1 ? `<button type="button" class="tsuka-pill-btn" id="shuffleHistBtn">${ICONS.shuffle} シャッフル再生</button>` : ""}
+            ${(recentEntries.length || topEntries.length) ? `<button type="button" class="tsuka-pill-btn is-subtle" id="clearHistBtn">履歴をクリア</button>` : ""}
+          </div>
+        </div>
+      </section>
+
+      ${statusNotice ? `<div class="tsuka-notice">${escapeHtml(statusNotice)}</div>` : ""}
+
+      <section class="tsuka-panel">
+        <div class="tsuka-panel-head">
+          <div class="tsuka-panel-title">${activeTab === "top" ? `今月よく聴く曲（${getMonthKey()}）` : "最近の再生履歴"}</div>
+          <div class="tsuka-tab-switch" role="tablist">
+            <button type="button" class="tsuka-tab-btn ${activeTab === "recent" ? "is-active" : ""}" id="tabRecentBtn">再生履歴</button>
+            <button type="button" class="tsuka-tab-btn ${activeTab === "top" ? "is-active" : ""}" id="tabTopBtn">よく聴く曲</button>
+          </div>
+        </div>
+
+        ${activeEntries.length
+          ? `<div class="tsuka-list">${activeEntries.map((entry, idx) => {
+              const item = entry.track;
+              const subText = activeTab === "top"
+                ? `${getArtistName(item)}`
+                : `${getArtistName(item)}${entry.playedAt ? ` · ${entry.playedAt}` : ""}`;
+              const badgeText = activeTab === "top" ? `${entry.count}回再生` : "▶";
+              return `
+                <div class="tsuka-row" data-hist-idx="${idx}">
+                  <div class="tsuka-row-main">
+                    <div class="tsuka-row-index">${idx + 1}</div>
+                    <img class="tsuka-row-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                    <div class="tsuka-text-col">
+                      <div class="tsuka-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                      <div class="tsuka-row-sub">${escapeHtml(subText)}</div>
+                    </div>
+                  </div>
+                  <span class="${activeTab === "top" ? "tsuka-count-pill" : "tsuka-pill-btn"}">${escapeHtml(badgeText)}</span>
+                </div>
+              `;
+            }).join("")}</div>`
+          : `<div class="tsuka-empty">
+              ${activeTab === "top" ? "今月の再生記録がまだありません。" : "再生履歴がまだありません。"}<br>
+              プレーヤー画面から曲を再生すると、この端末に記録されます。
+            </div>`}
+      </section>
+
+      <div class="tsuka-privacy-note">
+        ※ 再生履歴と月間再生回数は各個人の端末ブラウザ（localStorage）内にのみ保存され、サーバーや他のユーザーには共有されません。
+      </div>
+    `;
+
+    document.getElementById("tabRecentBtn").onclick = () => {
+      activeTab = "recent";
+      statusNotice = "";
+      render();
+    };
+    document.getElementById("tabTopBtn").onclick = () => {
+      activeTab = "top";
+      statusNotice = "";
+      render();
+    };
+
+    const playAllBtn = document.getElementById("playAllHistBtn");
+    if (playAllBtn && queueTracks.length) {
+      const label = activeTab === "top" ? "今月よく聴く曲" : "再生履歴";
+      playAllBtn.onclick = () => launchInPlayer(queueTracks[0], queueTracks, label);
+    }
+
+    const shuffleBtn = document.getElementById("shuffleHistBtn");
+    if (shuffleBtn && queueTracks.length > 1) {
+      const label = activeTab === "top" ? "今月よく聴く曲" : "再生履歴";
+      shuffleBtn.onclick = () => {
+        const shuffled = queueTracks.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        launchInPlayer(shuffled[0], shuffled, label);
+      };
+    }
+
+    const clearBtn = document.getElementById("clearHistBtn");
+    if (clearBtn) clearBtn.onclick = clearHistoryData;
+
+    const label = activeTab === "top" ? "今月よく聴く曲" : "再生履歴";
+    mainEl.querySelectorAll("[data-hist-idx]").forEach(row => {
+      row.onclick = () => {
+        const idx = Number(row.getAttribute("data-hist-idx"));
+        if (queueTracks[idx]) {
+          launchInPlayer(queueTracks[idx], queueTracks, label);
+        }
+      };
+    });
+  }
+
+  async function init() {
+    try {
+      const res = await fetch(`${GAS_API_URL}?action=getAll&_t=${Date.now()}`);
+      const json = await res.json();
+      allTracks = Array.isArray(json) ? json : (Array.isArray(json.tracks) ? json.tracks : []);
+    } catch (err) {
+      allTracks = [];
+      statusNotice = `曲データの取得に失敗しました: ${err && err.message ? err.message : String(err)}`;
+    }
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
