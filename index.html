@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
 <title>TSUKAmusic</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     min-height: 100dvh;
     background: #ffffff;
@@ -74,6 +74,18 @@
     padding: 5px 10px;
     border-radius: 999px;
     white-space: nowrap;
+  }
+  .ytm-playlist-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f0f0f;
+    background: #ececec;
+    padding: 4px 12px;
+    border-radius: 999px;
   }
 
   .ytm-kebab-btn {
@@ -699,6 +711,8 @@
   const KEY_CUSTOM_SLOTS = "tsukamusic_private_custom_slots_v1";
   const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
   const RETURN_STATE_KEY = "tsukamusic_return_playback_v1";
+  const LAST_SESSION_KEY = "tsukamusic_last_session_v1";
+  const ACTIVE_PL_STORAGE_KEY = "tsukamusic_active_playlist_v1";
 
   const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23e5e5e5'/%3E%3C/svg%3E";
 
@@ -739,6 +753,7 @@
   let activeView = "player";
   let activeArtist = "";
   let activeAlbum = "";
+  let activePlaylistName = "";
   let playbackQueue = [];
   let queueIndex = -1;
   let mediaMode = "audio";
@@ -751,6 +766,17 @@
   let playRequestSeq = 0;
   let activePipWindow = null;
   let activeLyricLineIndex = -1;
+
+  function setActivePlaylist(name) {
+    activePlaylistName = String(name || "").trim();
+    try {
+      if (activePlaylistName) {
+        sessionStorage.setItem(ACTIVE_PL_STORAGE_KEY, JSON.stringify({ name: activePlaylistName }));
+      } else {
+        sessionStorage.removeItem(ACTIVE_PL_STORAGE_KEY);
+      }
+    } catch (_) {}
+  }
 
   function updateOnlineBadge() {
     statusEl.textContent = navigator.onLine ? "オンライン" : "オフライン";
@@ -977,13 +1003,19 @@
     } catch (_) {}
   }
 
-  function savePlaybackSnapshotForSiteReturn() {
+  function isAudioActivelyPlaying() {
+    return !audioEl.paused && Boolean(audioEl.currentSrc || audioEl.src);
+  }
+
+  function persistLivePlaybackState() {
+    if (!currentTrack && !audioEl.src) return;
     try {
       const q = playbackQueue.length ? playbackQueue : allTracks;
       const snapshot = {
         ts: Date.now(),
         trackKey: currentTrack ? getTrackKey(currentTrack) : "",
         queueKeys: q.map(t => getTrackKey(t)),
+        playlistName: activePlaylistName,
         currentTime: Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0,
         wasPlaying: isAudioActivelyPlaying(),
         mediaMode: mediaMode,
@@ -991,14 +1023,31 @@
         shuffleMode: shuffleMode
       };
       sessionStorage.setItem(RETURN_STATE_KEY, JSON.stringify(snapshot));
+      localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(snapshot));
+    } catch (_) {}
+  }
+
+  function savePlaybackSnapshotForSiteReturn() {
+    persistLivePlaybackState();
+    try {
+      const q = playbackQueue.length ? playbackQueue : allTracks;
       sessionStorage.setItem(JUMP_STORAGE_KEY, JSON.stringify({
         ts: Date.now(),
-        trackKey: snapshot.trackKey,
-        queueKeys: snapshot.queueKeys,
-        autoplay: snapshot.wasPlaying
+        trackKey: currentTrack ? getTrackKey(currentTrack) : "",
+        queueKeys: q.map(t => getTrackKey(t)),
+        playlistName: activePlaylistName,
+        autoplay: isAudioActivelyPlaying()
       }));
     } catch (_) {}
   }
+
+  window.addEventListener("pagehide", persistLivePlaybackState);
+  window.addEventListener("beforeunload", persistLivePlaybackState);
+  setInterval(() => {
+    if (isAudioActivelyPlaying()) {
+      persistLivePlaybackState();
+    }
+  }, 3000);
 
   function goToGoogleSiteTopWhilePlaying() {
     savePlaybackSnapshotForSiteReturn();
@@ -1174,10 +1223,6 @@
     return repeatMode === "one" ? ICONS.repeatOne : ICONS.repeatAll;
   }
 
-  function isAudioActivelyPlaying() {
-    return !audioEl.paused && Boolean(audioEl.currentSrc || audioEl.src);
-  }
-
   function syncPlayButtonsUI() {
     const playing = isAudioActivelyPlaying();
     const mainPlayBtn = document.getElementById("playPauseBtn");
@@ -1194,8 +1239,9 @@
     const t = currentTrack || allTracks[0] || null;
     miniArtEl.src = t && t.coverId ? getCoverUrl(t.coverId) : fallbackCover;
     miniTrackTitleEl.textContent = t ? (t.title || "Untitled") : "未再生";
+    const plSuffix = activePlaylistName ? ` · ♪ ${activePlaylistName}` : "";
     miniTrackArtistEl.textContent = t
-      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)} · プレーヤーへ戻る`)
+      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)}${plSuffix} · プレーヤーへ戻る`)
       : "タップでプレーヤーを表示";
     syncPlayButtonsUI();
   }
@@ -1239,7 +1285,7 @@
     }
     const sameTrack = currentTrack && getTrackKey(currentTrack) === getTrackKey(t);
     if (!sameTrack || !audioEl.src) {
-      await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks });
+      await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, playlistName: activePlaylistName });
       return;
     }
     if (audioEl.paused) {
@@ -1247,12 +1293,14 @@
         await audioEl.play();
         statusNotice = "";
         syncPlayButtonsUI();
+        persistLivePlaybackState();
       } catch (_) {
-        await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks });
+        await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, playlistName: activePlaylistName });
       }
     } else {
       audioEl.pause();
       syncPlayButtonsUI();
+      persistLivePlaybackState();
     }
   }
 
@@ -1270,11 +1318,13 @@
     if (nextMode === "video") {
       audioEl.pause();
       syncPlayButtonsUI();
+      persistLivePlaybackState();
       renderView();
     } else if (t) {
       await playTrack(t, {
         autoplay: true,
         queue: playbackQueue.length ? playbackQueue : allTracks,
+        playlistName: activePlaylistName,
         startAt: Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0
       });
     }
@@ -1299,6 +1349,7 @@
     q.splice(insertAt, 0, track);
     playbackQueue = q;
     queueIndex = Math.max(0, playbackQueue.findIndex(item => currentTrack && getTrackKey(item) === getTrackKey(currentTrack)));
+    persistLivePlaybackState();
     statusNotice = `「${track.title || "Untitled"}」を次に再生するように設定しました。`;
     renderView();
   }
@@ -1377,6 +1428,7 @@
   function openArtistPage(artistName) {
     const clean = String(artistName || "").trim();
     if (!clean) return;
+    persistLivePlaybackState();
     activeView = "artist";
     activeArtist = clean;
     activeAlbum = "";
@@ -1393,6 +1445,7 @@
   function openAlbumPage(albumName, fallbackTrack) {
     const resolved = String(albumName || "").trim() || getArtistName(fallbackTrack);
     if (!resolved) return;
+    persistLivePlaybackState();
     activeView = "album";
     activeAlbum = resolved;
     activeArtist = "";
@@ -1407,6 +1460,7 @@
   }
 
   function backToPlayerView() {
+    persistLivePlaybackState();
     activeView = "player";
     activeArtist = "";
     activeAlbum = "";
@@ -1438,7 +1492,7 @@
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title || "Untitled",
         artist: getArtistName(track),
-        album: getAlbumName(track) || "TSUKAmusic",
+        album: activePlaylistName || getAlbumName(track) || "TSUKAmusic",
         artwork: coverUrl ? [
           { src: coverUrl, sizes: "256x256", type: "image/jpeg" },
           { src: coverUrl, sizes: "512x512", type: "image/jpeg" }
@@ -1464,7 +1518,7 @@
             <img src="${escapeHtml(getCoverUrl(t && t.coverId))}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;">
             <div style="flex:1;min-width:0;">
               <div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml((t && t.title) || "Untitled")}</div>
-              <div style="font-size:12px;color:#606060;margin-top:2px;">${escapeHtml(getArtistName(t))}</div>
+              <div style="font-size:12px;color:#606060;margin-top:2px;">${escapeHtml(getArtistName(t))}${activePlaylistName ? ` · ♪ ${escapeHtml(activePlaylistName)}` : ""}</div>
               <div style="display:flex;gap:6px;margin-top:8px;">
                 <button id="pipToggle" style="padding:5px 14px;border-radius:999px;border:none;background:#0f0f0f;color:#fff;font-weight:700;font-size:11px;">${audioEl.paused ? "▶" : "❚❚"}</button>
                 <button id="pipNext" style="padding:5px 10px;border-radius:999px;border:1px solid #ccc;background:#fff;font-weight:700;font-size:11px;">⏭</button>
@@ -1484,6 +1538,7 @@
         return;
       } catch (_) {}
     }
+    persistLivePlaybackState();
     window.open(window.location.href, "TSUKAmusicMini", "width=380,height=440,noopener=no");
   }
 
@@ -1491,6 +1546,10 @@
     if (!track) return;
     const reqId = ++playRequestSeq;
     const opts = options || {};
+
+    if (Object.prototype.hasOwnProperty.call(opts, "playlistName")) {
+      setActivePlaylist(opts.playlistName || "");
+    }
 
     if (Array.isArray(opts.queue) && opts.queue.length) {
       playbackQueue = opts.queue;
@@ -1514,6 +1573,7 @@
     if (mediaMode === "video") {
       isLoadingAudio = false;
       audioEl.pause();
+      persistLivePlaybackState();
       syncBottomMiniPlayer();
       renderView();
       return;
@@ -1530,10 +1590,12 @@
             audioEl.addEventListener("loadedmetadata", function onMeta() {
               audioEl.removeEventListener("loadedmetadata", onMeta);
               audioEl.currentTime = Math.min(opts.startAt, Number.isFinite(audioEl.duration) ? audioEl.duration : opts.startAt);
+              persistLivePlaybackState();
             });
           }
         } catch (_) {}
       }
+      persistLivePlaybackState();
       syncBottomMiniPlayer();
       renderView();
       return;
@@ -1593,6 +1655,7 @@
       if (played) {
         recordPlay(track);
         statusNotice = "";
+        persistLivePlaybackState();
       } else {
         statusNotice = `再生に失敗しました: ${lastErrMsg}`;
       }
@@ -1613,11 +1676,11 @@
     if (shuffleMode && q.length > 1) {
       let nextIdx = Math.floor(Math.random() * q.length);
       if (nextIdx === queueIndex) nextIdx = (queueIndex + 1) % q.length;
-      await playTrack(q[nextIdx], { autoplay: true, queue: q });
+      await playTrack(q[nextIdx], { autoplay: true, queue: q, playlistName: activePlaylistName });
       return;
     }
     const nextIdx = (queueIndex + delta + q.length) % q.length;
-    await playTrack(q[nextIdx], { autoplay: true, queue: q });
+    await playTrack(q[nextIdx], { autoplay: true, queue: q, playlistName: activePlaylistName });
   }
 
   audioEl.addEventListener("ended", async () => {
@@ -1625,8 +1688,9 @@
       audioEl.currentTime = 0;
       try {
         await audioEl.play();
+        persistLivePlaybackState();
       } catch (_) {
-        await playTrack(currentTrack, { autoplay: true, queue: playbackQueue });
+        await playTrack(currentTrack, { autoplay: true, queue: playbackQueue, playlistName: activePlaylistName });
       }
       return;
     }
@@ -1634,6 +1698,7 @@
     const isLastTrack = queueIndex >= q.length - 1;
     if (repeatMode === "off" && !shuffleMode && isLastTrack) {
       syncPlayButtonsUI();
+      persistLivePlaybackState();
       return;
     }
     await stepQueue(1);
@@ -1665,11 +1730,13 @@
   audioEl.addEventListener("play", () => {
     syncMediaSession(currentTrack);
     syncBottomMiniPlayer();
+    persistLivePlaybackState();
   });
 
   audioEl.addEventListener("pause", () => {
     syncMediaSession(currentTrack);
     syncBottomMiniPlayer();
+    persistLivePlaybackState();
   });
 
   function syncKebabSaveText(track) {
@@ -1726,15 +1793,18 @@
     const playing = isAudioActivelyPlaying();
 
     mainEl.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <button type="button" class="ytm-pill-btn" id="backFromQueueBtn">← プレーヤーに戻る</button>
-        <span class="ytm-badge">再生中のリスト · ${q.length}曲</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${activePlaylistName ? `<span class="ytm-badge">♪ ${escapeHtml(activePlaylistName)}</span>` : ""}
+          <span class="ytm-badge">再生中のリスト · ${q.length}曲</span>
+        </div>
       </div>
 
       ${statusNotice ? `<div class="ytm-notice">${escapeHtml(statusNotice)}</div>` : ""}
 
       <section class="ytm-sub-panel">
-        <div class="ytm-sub-title">再生中のプレイリスト / キュー一覧</div>
+        <div class="ytm-sub-title">${activePlaylistName ? `プレイリスト「${escapeHtml(activePlaylistName)}」` : "再生中のプレイリスト / キュー一覧"}</div>
         ${q.length
           ? `<div class="ytm-list">${q.map((item, idx) => {
               const k = getTrackKey(item);
@@ -1761,7 +1831,7 @@
     mainEl.querySelectorAll("[data-queue-item-idx]").forEach(el => {
       el.onclick = () => {
         const item = q[Number(el.getAttribute("data-queue-item-idx"))];
-        if (item) playTrack(item, { autoplay: true, queue: q });
+        if (item) playTrack(item, { autoplay: true, queue: q, playlistName: activePlaylistName });
       };
     });
   }
@@ -1828,7 +1898,7 @@
 
     const playAllBtn = document.getElementById("playArtistAllBtn");
     if (playAllBtn && tracks.length) {
-      playAllBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks });
+      playAllBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks, playlistName: "" });
     }
 
     const shuffleBtn = document.getElementById("shuffleArtistBtn");
@@ -1836,14 +1906,14 @@
       shuffleBtn.onclick = async () => {
         shuffleMode = true;
         const pickIdx = Math.floor(Math.random() * tracks.length);
-        await playTrack(tracks[pickIdx], { autoplay: true, queue: tracks });
+        await playTrack(tracks[pickIdx], { autoplay: true, queue: tracks, playlistName: "" });
       };
     }
 
     mainEl.querySelectorAll("[data-artist-item-idx]").forEach(el => {
       el.onclick = () => {
         const item = tracks[Number(el.getAttribute("data-artist-item-idx"))];
-        if (item) playTrack(item, { autoplay: true, queue: tracks });
+        if (item) playTrack(item, { autoplay: true, queue: tracks, playlistName: "" });
       };
     });
   }
@@ -1902,12 +1972,12 @@
     document.getElementById("backPlayerBtn2").onclick = backToPlayerView;
     const playGroupBtn = document.getElementById("playGroupBtn");
     if (playGroupBtn && tracks.length) {
-      playGroupBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks });
+      playGroupBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks, playlistName: "" });
     }
     mainEl.querySelectorAll("[data-col-idx]").forEach(el => {
       el.onclick = () => {
         const item = tracks[Number(el.getAttribute("data-col-idx"))];
-        if (item) playTrack(item, { autoplay: true, queue: tracks });
+        if (item) playTrack(item, { autoplay: true, queue: tracks, playlistName: "" });
       };
     });
   }
@@ -1987,6 +2057,9 @@
 
         <div class="ytm-track-title">${escapeHtml(t.title || "Untitled")}</div>
         <span class="ytm-track-artist" id="artistJumpBtn" title="アーティスト画面へ移動">${escapeHtml(artistName)} ›</span>
+        ${activePlaylistName
+          ? `<div><span class="ytm-playlist-badge" id="playlistBadgeJump" title="再生中のプレイリスト一覧を見る">♪ プレイリスト: ${escapeHtml(activePlaylistName)}</span></div>`
+          : ""}
 
         ${!isVideoActive ? `
           <div class="ytm-seek-box">
@@ -2084,12 +2157,23 @@
     if (modeVideoBtn) modeVideoBtn.onclick = () => switchMediaMode("video", t);
 
     document.getElementById("artistJumpBtn").onclick = () => openArtistPage(artistName);
+    const playlistBadgeEl = document.getElementById("playlistBadgeJump");
+    if (playlistBadgeEl) {
+      playlistBadgeEl.style.cursor = "pointer";
+      playlistBadgeEl.onclick = openQueueListPage;
+    }
 
     const slider = document.getElementById("seekSlider");
     if (slider) {
       slider.onpointerdown = () => { isSeeking = true; };
-      slider.onpointerup = () => { isSeeking = false; };
-      slider.onchange = () => { isSeeking = false; };
+      slider.onpointerup = () => {
+        isSeeking = false;
+        persistLivePlaybackState();
+      };
+      slider.onchange = () => {
+        isSeeking = false;
+        persistLivePlaybackState();
+      };
       slider.oninput = () => {
         if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
           audioEl.currentTime = (Number(slider.value) / 1000) * audioEl.duration;
@@ -2098,14 +2182,22 @@
       };
     }
 
-    document.getElementById("shuffleBtn").onclick = () => { shuffleMode = !shuffleMode; renderView(); };
+    document.getElementById("shuffleBtn").onclick = () => {
+      shuffleMode = !shuffleMode;
+      persistLivePlaybackState();
+      renderView();
+    };
     document.getElementById("prevBtn").onclick = () => stepQueue(-1);
     const playPauseBtn = document.getElementById("playPauseBtn");
     if (playPauseBtn) {
       playPauseBtn.onclick = () => togglePlayCurrent();
     }
     document.getElementById("nextBtn").onclick = () => stepQueue(1);
-    document.getElementById("repeatBtn").onclick = () => { cycleRepeatMode(); renderView(); };
+    document.getElementById("repeatBtn").onclick = () => {
+      cycleRepeatMode();
+      persistLivePlaybackState();
+      renderView();
+    };
     document.getElementById("likeBtn").onclick = () => toggleLike(t);
     document.getElementById("saveBtn").onclick = () => toggleSaved(t);
     document.getElementById("lyricsBtn").onclick = () => {
@@ -2127,13 +2219,14 @@
           const sec = Number(lineEl.getAttribute("data-seek-sec"));
           if (!Number.isFinite(sec)) return;
           if (!audioEl.src) {
-            await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, startAt: sec });
+            await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, playlistName: activePlaylistName, startAt: sec });
             return;
           }
           audioEl.currentTime = sec;
           if (audioEl.paused) {
             try { await audioEl.play(); } catch (_) {}
           }
+          persistLivePlaybackState();
           syncLyricsScroll(sec);
         };
       });
@@ -2147,7 +2240,7 @@
 
     const upNextRow = document.getElementById("upNextRow");
     if (upNextRow && upNext) {
-      upNextRow.onclick = () => playTrack(upNext, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks });
+      upNextRow.onclick = () => playTrack(upNext, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, playlistName: activePlaylistName });
     }
   }
 
@@ -2176,6 +2269,7 @@
     const sp = new URLSearchParams(window.location.search);
     const artistParam = (sp.get("artist") || "").trim();
     const albumParam = (sp.get("album") || "").trim();
+    let playlistParam = (sp.get("playlist") || "").trim();
     let targetKey = (sp.get("track") || "").trim();
     let queueKeys = [];
     let autoplay = sp.get("autoplay") === "1";
@@ -2188,6 +2282,7 @@
         if (retData && Date.now() - (retData.ts || 0) < 3600000) {
           targetKey = targetKey || String(retData.trackKey || "");
           if (!queueKeys.length && Array.isArray(retData.queueKeys)) queueKeys = retData.queueKeys;
+          playlistParam = playlistParam || String(retData.playlistName || "");
           if (retData.repeatMode) repeatMode = retData.repeatMode;
           if (typeof retData.shuffleMode === "boolean") shuffleMode = retData.shuffleMode;
           if (retData.mediaMode) mediaMode = retData.mediaMode;
@@ -2198,6 +2293,25 @@
       }
     } catch (_) {}
 
+    if (!targetKey && !artistParam && !albumParam) {
+      try {
+        const rawLast = localStorage.getItem(LAST_SESSION_KEY);
+        if (rawLast) {
+          const lastData = JSON.parse(rawLast);
+          if (lastData && Date.now() - (lastData.ts || 0) < 86400000) {
+            targetKey = String(lastData.trackKey || "");
+            if (!queueKeys.length && Array.isArray(lastData.queueKeys)) queueKeys = lastData.queueKeys;
+            playlistParam = playlistParam || String(lastData.playlistName || "");
+            if (lastData.repeatMode) repeatMode = lastData.repeatMode;
+            if (typeof lastData.shuffleMode === "boolean") shuffleMode = lastData.shuffleMode;
+            if (lastData.mediaMode) mediaMode = lastData.mediaMode;
+            if (Number.isFinite(lastData.currentTime) && lastData.currentTime > 0) resumeSec = lastData.currentTime;
+            autoplay = autoplay || Boolean(lastData.wasPlaying);
+          }
+        }
+      } catch (_) {}
+    }
+
     try {
       const raw = sessionStorage.getItem(JUMP_STORAGE_KEY);
       if (raw) {
@@ -2205,11 +2319,24 @@
         if (data && Date.now() - (data.ts || 0) < 60000) {
           targetKey = targetKey || String(data.trackKey || "");
           if (Array.isArray(data.queueKeys)) queueKeys = data.queueKeys;
+          playlistParam = playlistParam || String(data.playlistName || "");
           autoplay = autoplay || Boolean(data.autoplay);
         }
         sessionStorage.removeItem(JUMP_STORAGE_KEY);
       }
     } catch (_) {}
+
+    if (!playlistParam) {
+      try {
+        const rawPl = sessionStorage.getItem(ACTIVE_PL_STORAGE_KEY);
+        if (rawPl) {
+          const plData = JSON.parse(rawPl);
+          if (plData && plData.name) playlistParam = String(plData.name);
+        }
+      } catch (_) {}
+    }
+
+    setActivePlaylist(playlistParam);
 
     const customQueue = queueKeys.map(k => trackMap.get(k)).filter(Boolean);
     const targetTrack = (targetKey && trackMap.get(targetKey)) || customQueue[0] || allTracks[0] || null;
@@ -2218,6 +2345,7 @@
       await playTrack(targetTrack, {
         autoplay: !artistParam && !albumParam && autoplay,
         queue: customQueue.length ? customQueue : allTracks,
+        playlistName: activePlaylistName,
         startAt: resumeSec
       });
     } else {
