@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
@@ -18,42 +19,134 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  .page-wrap {
-    max-width: 820px;
-    margin: 0 auto;
-    padding: 16px 16px 56px;
+  .tsuka-page {
+    min-height: 100dvh;
+    background: #ffffff;
+    padding-bottom: 56px;
   }
 
-  .top-bar {
+  .tsuka-header {
     position: sticky;
     top: 0;
-    z-index: 20;
+    z-index: 30;
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid #efefef;
-    padding: 12px 0;
-    margin-bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 12px 16px;
     gap: 10px;
-    flex-wrap: wrap;
   }
-
-  .page-title {
-    font-size: 20px;
+  .tsuka-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .tsuka-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 17px;
     font-weight: 900;
     letter-spacing: -0.02em;
+    color: #0f0f0f;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tsuka-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #0f0f0f;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tsuka-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .tsuka-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #606060;
+    background: #f2f2f2;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  .nav-links {
+  .tsuka-main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .tsuka-hero {
+    background: #f9f9f9;
+    border: 1px solid #efefef;
+    border-radius: 22px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  @media (max-width: 600px) {
+    .tsuka-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .tsuka-hero-art {
+    width: 116px;
+    height: 116px;
+    border-radius: 18px;
+    object-fit: cover;
+    background: #ececec;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  }
+  .tsuka-hero-body {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+  .tsuka-kicker {
+    font-size: 11px;
+    font-weight: 900;
+    color: #606060;
+    letter-spacing: 0.04em;
+  }
+  .tsuka-title {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.25;
+    margin-top: 4px;
+    color: #0f0f0f;
+  }
+  .tsuka-sub {
+    font-size: 12px;
+    color: #606060;
+    margin-top: 4px;
+  }
+  .tsuka-actions {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-top: 14px;
   }
 
-  .btn {
+  .tsuka-pill-btn {
     padding: 8px 14px;
     border-radius: 999px;
     border: 1px solid #e2e2e2;
@@ -61,161 +154,160 @@
     color: #0f0f0f;
     font-size: 12px;
     font-weight: 700;
-    text-decoration: none;
     cursor: pointer;
     font-family: inherit;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
   }
-  .btn:hover { background: #e8e8e8; }
-  .btn.is-primary {
+  .tsuka-pill-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+    flex-shrink: 0;
+  }
+  .tsuka-pill-btn:hover { background: #e8e8e8; }
+  .tsuka-pill-btn.is-on {
     background: #0f0f0f;
     color: #ffffff;
     border-color: #0f0f0f;
   }
-  .btn.is-primary:hover { background: #262626; }
-  .btn.is-danger {
-    background: #fff5f5;
-    color: #b42318;
-    border-color: #f3c6c2;
+  .tsuka-pill-btn.is-subtle {
+    background: #ffffff;
+    color: #606060;
   }
-  .btn.is-added {
-    background: #0f0f0f;
-    color: #ffffff;
-    border-color: #0f0f0f;
+  .tsuka-pill-btn.is-subtle:hover {
+    color: #0f0f0f;
+    background: #f5f5f5;
   }
 
-  .card {
-    background: #f9f9f9;
-    border: 1px solid #efefef;
-    border-radius: 20px;
-    padding: 18px;
-    margin-bottom: 16px;
+  .tsuka-panel {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 18px;
+    padding: 14px 16px;
   }
-
-  .card-head-row {
+  .tsuka-panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 12px;
+    flex-wrap: wrap;
   }
-
-  .card-title {
+  .tsuka-panel-title {
     font-size: 15px;
     font-weight: 900;
   }
+  .tsuka-panel-hint {
+    font-size: 11px;
+    font-weight: 700;
+    color: #606060;
+  }
 
-  .create-row {
+  .tsuka-create-row {
     display: flex;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
-
-  .input {
+  .tsuka-input {
     flex: 1;
-    min-width: 200px;
-    height: 40px;
-    padding: 0 14px;
+    min-width: 180px;
+    height: 36px;
+    padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid #d4d4d4;
+    border: 1px solid #dcdcdc;
     background: #ffffff;
     color: #0f0f0f;
     font-size: 13px;
     font-family: inherit;
   }
-
-  .playlist-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 12px;
-  }
-
-  .pl-card {
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
-    border-radius: 16px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .pl-card.is-selected {
+  .tsuka-input:focus {
+    outline: none;
     border-color: #0f0f0f;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
   }
 
-  .pl-collage {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #efefef;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-  }
-  .pl-collage.is-single {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-  }
-  .pl-collage img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .pl-name {
-    font-size: 15px;
-    font-weight: 900;
-    color: #0f0f0f;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .pl-sub {
-    font-size: 12px;
-    color: #606060;
-    margin-top: 2px;
-  }
-
-  .pl-btns {
+  .tsuka-chips {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .tsuka-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #e2e2e2;
+    background: #f6f6f6;
+    color: #0f0f0f;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .tsuka-chip:hover { background: #eaeaea; }
+  .tsuka-chip.is-active {
+    background: #0f0f0f;
+    color: #ffffff;
+    border-color: #0f0f0f;
   }
 
-  .detail-panel {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px solid #e8e8e8;
-  }
-
-  .track-list {
+  .tsuka-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 10px;
   }
-
-  .track-row {
+  .tsuka-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 12px;
-    background: #ffffff;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f9f9f9;
     border: 1px solid #efefef;
+    border-radius: 12px;
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
   }
+  .tsuka-row:hover {
+    background: #f4f4f4;
+    border-color: #dfdfdf;
+  }
+  .tsuka-row.is-dragging {
+    opacity: 0.55;
+    transform: scale(0.99);
+  }
+  .tsuka-row.is-drag-over {
+    border-top: 3px solid #0f0f0f;
+    background: #f0f0f0;
+  }
+  .tsuka-drag-handle {
+    width: 26px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #777777;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .tsuka-drag-handle:hover {
+    background: #ececec;
+    color: #0f0f0f;
+  }
+  .tsuka-drag-handle:active { cursor: grabbing; }
 
-  .track-left {
+  .tsuka-row-main {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -223,8 +315,15 @@
     flex: 1;
     cursor: pointer;
   }
-
-  .track-cover {
+  .tsuka-row-index {
+    width: 22px;
+    font-size: 12px;
+    font-weight: 900;
+    color: #606060;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .tsuka-row-thumb {
     width: 46px;
     height: 46px;
     border-radius: 8px;
@@ -232,16 +331,19 @@
     background: #e5e5e5;
     flex-shrink: 0;
   }
-
-  .track-text { min-width: 0; }
-  .track-title {
+  .tsuka-text-col {
+    min-width: 0;
+    flex: 1;
+  }
+  .tsuka-row-title {
     font-size: 13px;
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: #0f0f0f;
   }
-  .track-artist {
+  .tsuka-row-sub {
     font-size: 11px;
     color: #606060;
     margin-top: 2px;
@@ -249,544 +351,598 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
-  .track-actions {
+  .tsuka-row-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
-
-  /* 追加先を選ぶシート / モーダル */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background: rgba(15, 15, 15, 0.45);
-    display: none;
+  .tsuka-move-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #e2e2e2;
+    background: #ffffff;
+    color: #0f0f0f;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.is-open { display: flex; }
-
-  .modal-card {
-    width: 100%;
-    max-width: 440px;
-    background: #ffffff;
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
-  }
-  .modal-title {
-    font-size: 16px;
-    font-weight: 900;
-    margin-bottom: 4px;
-  }
-  .modal-sub {
-    font-size: 12px;
-    color: #606060;
-    margin-bottom: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .modal-pl-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 260px;
-    overflow-y: auto;
-    margin-bottom: 12px;
-  }
-  .modal-pl-btn {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 12px;
-    border: 1px solid #e2e2e2;
-    background: #f9f9f9;
-    color: #0f0f0f;
-    font-size: 13px;
-    font-weight: 700;
     font-family: inherit;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    text-align: left;
   }
-  .modal-pl-btn:hover { background: #f0f0f0; }
+  .tsuka-move-btn:hover:not(:disabled) { background: #ececec; }
+  .tsuka-move-btn:disabled { opacity: 0.3; cursor: default; }
 
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 20px;
-    transform: translateX(-50%);
-    z-index: 80;
-    background: #0f0f0f;
-    color: #ffffff;
+  .tsuka-notice {
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #f2f2f2;
     font-size: 12px;
     font-weight: 700;
-    padding: 10px 16px;
-    border-radius: 999px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-    white-space: nowrap;
+    color: #0f0f0f;
   }
-  .toast.is-show { opacity: 1; }
-
-  .empty {
-    padding: 20px;
+  .tsuka-empty {
+    padding: 24px 16px;
     text-align: center;
     font-size: 13px;
+    line-height: 1.7;
     color: #606060;
+  }
+  .tsuka-privacy-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: #606060;
+    padding: 4px 2px;
   }
 </style>
 </head>
 <body>
-<div class="page-wrap">
-  <header class="top-bar">
-    <h1 class="page-title">プレイリスト</h1>
-    <nav class="nav-links">
-      <a class="btn" href="https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0">サイトトップ</a>
-      <a class="btn is-primary" href="https://tukachannel.github.io/tsukamusic/">プレイヤーへ戻る</a>
-    </nav>
+<div class="tsuka-page">
+  <header class="tsuka-header">
+    <div class="tsuka-header-left">
+      <a href="./index.html" class="tsuka-brand">
+        <span class="tsuka-brand-mark">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+        <span>TSUKAmusic</span>
+      </a>
+      <span class="tsuka-badge">プレイリスト</span>
+    </div>
+
+    <div class="tsuka-header-right">
+      <a href="./likes.html" class="tsuka-pill-btn">♥ 高評価した曲</a>
+      <a href="./index.html" class="tsuka-pill-btn">プレーヤーへ</a>
+    </div>
   </header>
 
-  <section class="card">
-    <div class="card-title">新しいプレイリストを作成</div>
-    <div class="create-row">
-      <input id="newPlaylistName" class="input" type="text" placeholder="例: ドライブ用 / 夜に聴きたい曲">
-      <button type="button" id="createPlaylistBtn" class="btn is-primary">作成</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-head-row">
-      <div class="card-title">マイプレイリスト</div>
-      <span id="plSummaryBadge" class="btn" style="cursor:default;">0リスト</span>
-    </div>
-    <div id="playlistsGrid"><div class="empty">読み込み中...</div></div>
-
-    <div id="selectedPlaylistDetail" class="detail-panel" style="display:none;"></div>
-  </section>
-
-  <section class="card">
-    <div class="card-head-row">
-      <div class="card-title">すべての曲から追加</div>
-      <input id="trackSearchInput" class="input" type="search" placeholder="曲名・アーティスト名で絞り込み..." style="max-width:260px;height:36px;">
-    </div>
-    <div id="allTracksList"><div class="empty">曲データを読み込み中...</div></div>
-  </section>
+  <main id="playlistsMain" class="tsuka-main">
+    <div class="tsuka-empty">プレイリストを読み込み中...</div>
+  </main>
 </div>
-
-<div id="addModal" class="modal-backdrop" aria-hidden="true">
-  <div class="modal-card">
-    <div class="modal-title">プレイリストに追加</div>
-    <div id="modalTrackSub" class="modal-sub"></div>
-    <div id="modalPlList" class="modal-pl-list"></div>
-    <div class="create-row" style="margin-bottom:10px;">
-      <input id="modalNewPlInput" class="input" type="text" placeholder="新しいリスト名を作って追加..." style="height:36px;font-size:12px;">
-      <button type="button" id="modalCreateAndAddBtn" class="btn is-primary">作成して追加</button>
-    </div>
-    <div style="display:flex;justify-content:flex-end;">
-      <button type="button" id="modalCloseBtn" class="btn">閉じる</button>
-    </div>
-  </div>
-</div>
-
-<div id="toastEl" class="toast"></div>
 
 <script>
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
-  const PLAYER_URL = "https://tukachannel.github.io/tsukamusic/";
+  const PLAYER_PAGE_URL = "./index.html";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
   const ACTIVE_PL_STORAGE_KEY = "tsukamusic_active_playlist_v1";
-  const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23e5e5e5'/%3E%3C/svg%3E";
 
+  const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23e5e5e5'/%3E%3C/svg%3E";
+
+  const ICONS = {
+    play: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`,
+    shuffle: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>`
+  };
+
+  const mainEl = document.getElementById("playlistsMain");
   let allTracks = [];
-  let selectedPlId = "";
-  let pendingAddTrackKey = "";
-  let toastTimer = null;
+  let playlists = [];
+  let selectedId = "";
+  let statusNotice = "";
+  let showCatalogPicker = false;
 
-  function showToast(msg) {
-    const el = document.getElementById("toastEl");
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add("is-show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-show"), 2000);
+  function pickAudioRaw(t) {
+    if (!t || typeof t !== "object") return "";
+    return String(
+      t.audioId || t.audio_id || t.fileId || t.file_id || t.driveId || t.audioUrl || t.audio_url || t.streamUrl || t.url || ""
+    ).trim();
   }
-
   function getTrackKey(t) {
     if (!t) return "";
-    const raw = String(t.audioId || t.audio_id || t.fileId || t.audioUrl || t.url || "").trim();
-    return raw || String(t.id || `${t.title || ""}_${t.artist || ""}`);
+    const audioRaw = pickAudioRaw(t);
+    return String(audioRaw || t.id || `${t.title || ""}_${t.artist || ""}`);
   }
-
+  function getArtistName(t) {
+    return String((t && t.artist) || "TSUKA CHANNEL").trim() || "TSUKA CHANNEL";
+  }
+  function extractDriveOrImageId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (s.startsWith("http://") || s.startsWith("https://") || s.startsWith("data:")) {
+      const driveMatch = s.match(/(?:\/d\/|[?&]id=)([-\w]{20,})/);
+      return driveMatch ? driveMatch[1] : s;
+    }
+    const m = s.match(/[-\w]{20,}/);
+    return m ? m[0] : s;
+  }
   function getCoverUrl(idOrUrl) {
-    const clean = String(idOrUrl || "").trim();
+    const clean = extractDriveOrImageId(idOrUrl);
     if (!clean) return fallbackCover;
     if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) return clean;
-    return `https://lh3.googleusercontent.com/d/${clean}=s240`;
+    return `https://lh3.googleusercontent.com/d/${clean}=s400`;
   }
-
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-
-  function loadPlaylists() {
+  function loadLocalJson(key, fallback) {
     try {
-      const list = JSON.parse(localStorage.getItem(KEY_PLAYLISTS) || "[]");
-      return Array.isArray(list) ? list : [];
+      const v = JSON.parse(localStorage.getItem(key) || "null");
+      return v ?? fallback;
     } catch (_) {
-      return [];
+      return fallback;
     }
   }
-
-  function savePlaylists(list) {
+  function saveLocalJson(key, val) {
     try {
-      localStorage.setItem(KEY_PLAYLISTS, JSON.stringify(list));
+      localStorage.setItem(key, JSON.stringify(val));
     } catch (_) {}
   }
 
-  function jumpToPlay(track, queueTracks, playlistObj) {
-    if (!track) return;
-    const key = getTrackKey(track);
-    const qKeys = (queueTracks || [track]).map(t => getTrackKey(t)).filter(Boolean);
-    const plName = playlistObj ? String(playlistObj.name || "") : "";
-    const plId = playlistObj ? String(playlistObj.id || "") : "";
+  function normalizePlaylists(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    return rawList
+      .filter(pl => pl && typeof pl === "object")
+      .map((pl, idx) => ({
+        id: String(pl.id || `pl_${idx}_${Date.now()}`),
+        name: String(pl.name || `プレイリスト ${idx + 1}`).trim() || `プレイリスト ${idx + 1}`,
+        tracks: Array.isArray(pl.tracks) ? pl.tracks.map(k => String(k)) : []
+      }));
+  }
+
+  function persistPlaylists() {
+    saveLocalJson(KEY_PLAYLISTS, playlists);
+  }
+
+  function getSelectedPlaylist() {
+    if (!playlists.length) return null;
+    const found = playlists.find(pl => pl.id === selectedId);
+    return found || playlists[0];
+  }
+
+  function getPlaylistTracks(pl) {
+    if (!pl || !Array.isArray(pl.tracks)) return [];
+    const map = new Map(allTracks.map(t => [getTrackKey(t), t]));
+    return pl.tracks.map(k => map.get(String(k))).filter(Boolean);
+  }
+
+  function launchInPlayer(startTrack, queueList, playlistLabel) {
+    if (!startTrack) return;
+    const queue = Array.isArray(queueList) && queueList.length ? queueList : [startTrack];
+    const trackKey = getTrackKey(startTrack);
+    const queueKeys = queue.map(t => getTrackKey(t));
+    const plName = String(playlistLabel || "").trim();
 
     try {
+      if (plName) {
+        sessionStorage.setItem(ACTIVE_PL_STORAGE_KEY, JSON.stringify({ name: plName }));
+      }
       sessionStorage.setItem(JUMP_STORAGE_KEY, JSON.stringify({
         ts: Date.now(),
-        trackKey: key,
-        queueKeys: qKeys,
+        trackKey: trackKey,
+        queueKeys: queueKeys,
         playlistName: plName,
-        playlistId: plId,
         autoplay: true
       }));
-      if (plName || plId) {
-        sessionStorage.setItem(ACTIVE_PL_STORAGE_KEY, JSON.stringify({
-          id: plId,
-          name: plName
-        }));
-      }
     } catch (_) {}
 
-    const u = new URL(PLAYER_URL);
-    u.searchParams.set("track", key);
-    u.searchParams.set("autoplay", "1");
-    if (plName) u.searchParams.set("playlist", plName);
-    window.location.href = u.toString();
+    const url = new URL(PLAYER_PAGE_URL, window.location.href);
+    url.searchParams.set("track", trackKey);
+    if (plName) url.searchParams.set("playlist", plName);
+    url.searchParams.set("autoplay", "1");
+    window.location.href = url.toString();
   }
 
-  function toggleTrackInPlaylist(plId, trackKey) {
-    if (!plId || !trackKey) return { added: false, plName: "" };
-    let added = false;
-    let plName = "";
-    const pls = loadPlaylists().map(p => {
-      if (p.id !== plId) return p;
-      plName = p.name || "プレイリスト";
-      const cur = Array.isArray(p.tracks) ? p.tracks.slice() : [];
-      if (cur.includes(trackKey)) {
-        return Object.assign({}, p, { tracks: cur.filter(k => k !== trackKey) });
-      }
-      added = true;
-      cur.push(trackKey);
-      return Object.assign({}, p, { tracks: cur });
-    });
-    savePlaylists(pls);
-    return { added, plName };
-  }
-
-  function openAddModal(trackKey) {
-    const t = allTracks.find(item => getTrackKey(item) === trackKey);
-    if (!t) return;
-    pendingAddTrackKey = trackKey;
-    document.getElementById("modalTrackSub").textContent = `${t.title || "Untitled"} — ${t.artist || "TSUKA CHANNEL"}`;
-    document.getElementById("modalNewPlInput").value = "";
-    renderModalPlaylistButtons();
-    const modal = document.getElementById("addModal");
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-  }
-
-  function closeAddModal() {
-    pendingAddTrackKey = "";
-    const modal = document.getElementById("addModal");
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-  }
-
-  function renderModalPlaylistButtons() {
-    const pls = loadPlaylists();
-    const container = document.getElementById("modalPlList");
-    if (!pls.length) {
-      container.innerHTML = `<div class="empty" style="padding:10px;">まだプレイリストがありません。下の欄から作成できます。</div>`;
+  function createPlaylist(name) {
+    const clean = String(name || "").trim();
+    if (!clean) {
+      statusNotice = "プレイリスト名を入力してください。";
+      render();
       return;
     }
-    container.innerHTML = pls.map(p => {
-      const exists = Array.isArray(p.tracks) && p.tracks.includes(pendingAddTrackKey);
-      return `
-        <button type="button" class="modal-pl-btn" data-modal-pl-id="${escapeHtml(p.id)}">
-          <span>${escapeHtml(p.name || "名称未設定")}（${(p.tracks || []).length}曲）</span>
-          <span>${exists ? "✓ 追加済（解除）" : "+ 追加"}</span>
-        </button>
-      `;
-    }).join("");
-
-    container.querySelectorAll("[data-modal-pl-id]").forEach(btn => {
-      btn.onclick = () => {
-        const plId = btn.getAttribute("data-modal-pl-id");
-        const res = toggleTrackInPlaylist(plId, pendingAddTrackKey);
-        showToast(res.added ? `「${res.plName}」に追加しました` : `「${res.plName}」から外しました`);
-        renderPlaylistsSection();
-        renderAllTracksList();
-        renderModalPlaylistButtons();
-      };
-    });
+    const newPl = {
+      id: `pl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: clean,
+      tracks: []
+    };
+    playlists.push(newPl);
+    selectedId = newPl.id;
+    persistPlaylists();
+    statusNotice = `プレイリスト「${clean}」を作成しました。`;
+    render();
   }
 
-  function renderPlaylistsSection() {
-    const grid = document.getElementById("playlistsGrid");
-    const detailEl = document.getElementById("selectedPlaylistDetail");
-    const badge = document.getElementById("plSummaryBadge");
-    const pls = loadPlaylists();
-    const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
+  function renameCurrentPlaylist() {
+    const pl = getSelectedPlaylist();
+    if (!pl) return;
+    const nextName = window.prompt("新しいプレイリスト名を入力してください", pl.name);
+    if (nextName === null) return;
+    const clean = String(nextName).trim();
+    if (!clean) return;
+    pl.name = clean;
+    persistPlaylists();
+    statusNotice = `プレイリスト名を「${clean}」に変更しました。`;
+    render();
+  }
 
-    badge.textContent = `${pls.length}リスト`;
+  function deleteCurrentPlaylist() {
+    const pl = getSelectedPlaylist();
+    if (!pl) return;
+    if (!window.confirm(`プレイリスト「${pl.name}」を削除しますか？`)) return;
+    playlists = playlists.filter(item => item.id !== pl.id);
+    selectedId = playlists[0] ? playlists[0].id : "";
+    persistPlaylists();
+    statusNotice = `プレイリスト「${pl.name}」を削除しました。`;
+    render();
+  }
 
-    if (!pls.length) {
-      grid.innerHTML = `<div class="empty">まだプレイリストがありません。上の入力欄から作成してください。</div>`;
-      detailEl.style.display = "none";
-      return;
+  function reorderTrackInPlaylist(fromIdx, toIdx) {
+    const pl = getSelectedPlaylist();
+    if (!pl || !Array.isArray(pl.tracks)) return;
+    const len = pl.tracks.length;
+    if (fromIdx < 0 || fromIdx >= len || toIdx < 0 || toIdx >= len || fromIdx === toIdx) return;
+    const [movedKey] = pl.tracks.splice(fromIdx, 1);
+    pl.tracks.splice(toIdx, 0, movedKey);
+    persistPlaylists();
+    statusNotice = `曲順を更新しました（${fromIdx + 1}番目 → ${toIdx + 1}番目）。`;
+    render();
+  }
+
+  function removeTrackAtIndex(idx) {
+    const pl = getSelectedPlaylist();
+    if (!pl || !Array.isArray(pl.tracks)) return;
+    if (idx < 0 || idx >= pl.tracks.length) return;
+    pl.tracks.splice(idx, 1);
+    persistPlaylists();
+    statusNotice = "プレイリストから曲を外しました。";
+    render();
+  }
+
+  function addTrackKeyToCurrentPlaylist(trackKey) {
+    const pl = getSelectedPlaylist();
+    if (!pl || !trackKey) return;
+    pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : [];
+    if (!pl.tracks.includes(String(trackKey))) {
+      pl.tracks.push(String(trackKey));
+      persistPlaylists();
+      statusNotice = `「${pl.name}」に曲を追加しました。`;
+      render();
     }
+  }
 
-    if (!selectedPlId || !pls.some(p => p.id === selectedPlId)) {
-      selectedPlId = pls[0].id;
-    }
+  function render() {
+    const currentPl = getSelectedPlaylist();
+    if (currentPl) selectedId = currentPl.id;
+    const plTracks = currentPl ? getPlaylistTracks(currentPl) : [];
+    const coverTrack = plTracks[0] || allTracks[0] || null;
+    const existingKeys = new Set((currentPl && currentPl.tracks) || []);
 
-    grid.innerHTML = `<div class="playlist-grid">${pls.map(pl => {
-      const keys = Array.isArray(pl.tracks) ? pl.tracks : [];
-      const tracks = keys.map(k => trackMap.get(k)).filter(Boolean);
-      const covers = tracks.slice(0, 4).map(t => getCoverUrl(t.coverId));
-      while (covers.length < 1) covers.push(fallbackCover);
-      const isSingle = covers.length < 4;
-      const isSelected = pl.id === selectedPlId;
+    mainEl.innerHTML = `
+      <section class="tsuka-hero">
+        <img class="tsuka-hero-art" src="${escapeHtml(getCoverUrl(coverTrack && coverTrack.coverId))}" alt="">
+        <div class="tsuka-hero-body">
+          <div class="tsuka-kicker">PLAYLISTS · PRIVATE DEVICE</div>
+          <h1 class="tsuka-title">${currentPl ? escapeHtml(currentPl.name) : "プレイリスト"}</h1>
+          <div class="tsuka-sub">
+            ${currentPl ? `収録 ${plTracks.length}曲 · この端末のみに保存` : `全 ${playlists.length} 件のプレイリスト`}
+          </div>
+          <div class="tsuka-actions">
+            ${plTracks.length ? `<button type="button" class="tsuka-pill-btn is-on" id="playAllPlBtn">${ICONS.play} すべて再生</button>` : ""}
+            ${plTracks.length > 1 ? `<button type="button" class="tsuka-pill-btn" id="shufflePlBtn">${ICONS.shuffle} シャッフル再生</button>` : ""}
+            ${currentPl ? `<button type="button" class="tsuka-pill-btn is-subtle" id="renamePlBtn">名前変更</button>` : ""}
+            ${currentPl ? `<button type="button" class="tsuka-pill-btn is-subtle" id="deletePlBtn">削除</button>` : ""}
+          </div>
+        </div>
+      </section>
 
-      return `
-        <div class="pl-card ${isSelected ? "is-selected" : ""}" data-pl-card-id="${escapeHtml(pl.id)}">
-          <div>
-            <div class="pl-collage ${isSingle ? "is-single" : ""}">
-              ${(isSingle ? [covers[0]] : covers).map(src => `<img src="${escapeHtml(src)}" alt="">`).join("")}
+      ${statusNotice ? `<div class="tsuka-notice">${escapeHtml(statusNotice)}</div>` : ""}
+
+      <section class="tsuka-panel">
+        <div class="tsuka-panel-head">
+          <div class="tsuka-panel-title">プレイリスト一覧・新規作成</div>
+        </div>
+
+        ${playlists.length
+          ? `<div class="tsuka-chips">${playlists.map(pl => `
+              <button type="button" class="tsuka-chip ${currentPl && pl.id === currentPl.id ? "is-active" : ""}" data-select-pl="${escapeHtml(pl.id)}">
+                ♪ ${escapeHtml(pl.name)}（${Array.isArray(pl.tracks) ? pl.tracks.length : 0}）
+              </button>
+            `).join("")}</div>`
+          : `<div class="tsuka-empty" style="padding:12px 0;">まだプレイリストがありません。下の入力欄から作成してください。</div>`}
+
+        <div class="tsuka-create-row">
+          <input type="text" id="newPlNameInput" class="tsuka-input" placeholder="新しいプレイリスト名（例: ドライブ用、深夜作業）" maxlength="60">
+          <button type="button" class="tsuka-pill-btn is-on" id="createPlBtn">+ 作成</button>
+        </div>
+      </section>
+
+      ${currentPl ? `
+        <section class="tsuka-panel">
+          <div class="tsuka-panel-head">
+            <div class="tsuka-panel-title">「${escapeHtml(currentPl.name)}」の曲順（${plTracks.length}曲）</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="tsuka-panel-hint">⋮⋮ ドラッグまたは ↑↓ で並べ替え</span>
+              <button type="button" class="tsuka-pill-btn ${showCatalogPicker ? "is-on" : ""}" id="togglePickerBtn">${showCatalogPicker ? "追加パネルを閉じる" : "+ 曲を追加"}</button>
             </div>
-            <div class="pl-name" style="margin-top:8px;">${escapeHtml(pl.name || "名称未設定")}</div>
-            <div class="pl-sub">${tracks.length}曲</div>
           </div>
-          <div class="pl-btns">
-            ${tracks.length ? `<button type="button" class="btn is-primary js-pl-play">▶ 再生</button>` : ""}
-            <button type="button" class="btn js-pl-select">${isSelected ? "表示中" : "中身を見る"}</button>
-            <button type="button" class="btn is-danger js-pl-del">削除</button>
-          </div>
-        </div>
-      `;
-    }).join("")}</div>`;
 
-    grid.querySelectorAll("[data-pl-card-id]").forEach(card => {
-      const plId = card.getAttribute("data-pl-card-id");
-      const pl = pls.find(p => p.id === plId);
-      if (!pl) return;
-      const tracks = (Array.isArray(pl.tracks) ? pl.tracks : []).map(k => trackMap.get(k)).filter(Boolean);
-
-      const playBtn = card.querySelector(".js-pl-play");
-      if (playBtn && tracks.length) {
-        playBtn.onclick = () => jumpToPlay(tracks[0], tracks, pl);
-      }
-      const selBtn = card.querySelector(".js-pl-select");
-      if (selBtn) {
-        selBtn.onclick = () => {
-          selectedPlId = plId;
-          renderPlaylistsSection();
-        };
-      }
-      const delBtn = card.querySelector(".js-pl-del");
-      if (delBtn) {
-        delBtn.onclick = () => {
-          const next = loadPlaylists().filter(p => p.id !== plId);
-          savePlaylists(next);
-          if (selectedPlId === plId) selectedPlId = next[0] ? next[0].id : "";
-          showToast("プレイリストを削除しました");
-          renderPlaylistsSection();
-          renderAllTracksList();
-        };
-      }
-    });
-
-    const activePl = pls.find(p => p.id === selectedPlId);
-    if (!activePl) {
-      detailEl.style.display = "none";
-      return;
-    }
-
-    const activeTracks = (Array.isArray(activePl.tracks) ? activePl.tracks : []).map(k => trackMap.get(k)).filter(Boolean);
-    detailEl.style.display = "block";
-    detailEl.innerHTML = `
-      <div class="card-head-row" style="margin-bottom:8px;">
-        <div>
-          <div class="card-title">${escapeHtml(activePl.name || "名称未設定")}（${activeTracks.length}曲）</div>
-        </div>
-        ${activeTracks.length ? `<button type="button" class="btn is-primary" id="detailPlayAllBtn">▶ このリストを再生</button>` : ""}
-      </div>
-      <div class="track-list">
-        ${activeTracks.length
-          ? activeTracks.map((t, idx) => `
-              <div class="track-row" data-detail-idx="${idx}">
-                <div class="track-left js-detail-play">
-                  <img class="track-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
-                  <div class="track-text">
-                    <div class="track-title">${escapeHtml(t.title || "Untitled")}</div>
-                    <div class="track-artist">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
+          ${plTracks.length
+            ? `<div class="tsuka-list" id="plTrackList">${plTracks.map((item, idx) => {
+                const k = getTrackKey(item);
+                return `
+                  <div class="tsuka-row" data-pl-row-idx="${idx}" draggable="true">
+                    <button type="button" class="tsuka-drag-handle" title="ドラッグして順番を入れ替え" aria-label="順番を入れ替え">⋮⋮</button>
+                    <div class="tsuka-row-index">${idx + 1}</div>
+                    <div class="tsuka-row-main" data-play-pl-idx="${idx}">
+                      <img class="tsuka-row-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                      <div class="tsuka-text-col">
+                        <div class="tsuka-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                        <div class="tsuka-row-sub">${escapeHtml(getArtistName(item))}</div>
+                      </div>
+                    </div>
+                    <div class="tsuka-row-actions">
+                      <button type="button" class="tsuka-move-btn" data-up-idx="${idx}" title="1つ上へ" aria-label="1つ上へ" ${idx === 0 ? "disabled" : ""}>↑</button>
+                      <button type="button" class="tsuka-move-btn" data-down-idx="${idx}" title="1つ下へ" aria-label="1つ下へ" ${idx === plTracks.length - 1 ? "disabled" : ""}>↓</button>
+                      <button type="button" class="tsuka-pill-btn is-subtle" data-remove-idx="${idx}" title="リストから外す">外す</button>
+                    </div>
                   </div>
-                </div>
-                <div class="track-actions">
-                  <button type="button" class="btn is-primary js-detail-play">▶</button>
-                  <button type="button" class="btn js-detail-remove">外す</button>
-                </div>
-              </div>
-            `).join("")
-          : `<div class="empty">このプレイリストにはまだ曲がありません。「すべての曲から追加」の「+ 追加」ボタンから追加できます。</div>`}
+                `;
+              }).join("")}</div>`
+            : `<div class="tsuka-empty">
+                このプレイリストにはまだ曲がありません。<br>
+                右上の「+ 曲を追加」またはプレーヤー画面のメニューから曲を追加できます。
+              </div>`}
+        </section>
+
+        ${showCatalogPicker ? `
+          <section class="tsuka-panel">
+            <div class="tsuka-panel-head">
+              <div class="tsuka-panel-title">全曲から追加（${allTracks.length}曲）</div>
+            </div>
+            ${allTracks.length
+              ? `<div class="tsuka-list">${allTracks.map(item => {
+                  const k = getTrackKey(item);
+                  const already = existingKeys.has(k);
+                  return `
+                    <div class="tsuka-row">
+                      <div class="tsuka-row-main" style="cursor:default;">
+                        <img class="tsuka-row-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                        <div class="tsuka-text-col">
+                          <div class="tsuka-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                          <div class="tsuka-row-sub">${escapeHtml(getArtistName(item))}</div>
+                        </div>
+                      </div>
+                      <button type="button" class="tsuka-pill-btn ${already ? "is-on" : ""}" data-add-track-key="${escapeHtml(k)}" ${already ? "disabled" : ""}>
+                        ${already ? "追加済" : "+ 追加"}
+                      </button>
+                    </div>
+                  `;
+                }).join("")}</div>`
+              : `<div class="tsuka-empty">追加できる曲データがありません。</div>`}
+          </section>
+        ` : ""}
+      ` : ""}
+
+      <div class="tsuka-privacy-note">
+        ※ プレイリストと曲順は各個人の端末ブラウザ（localStorage）内にのみ保存され、サーバーや他のユーザーには共有されません。
       </div>
     `;
 
-    const playAllEl = document.getElementById("detailPlayAllBtn");
-    if (playAllEl && activeTracks.length) {
-      playAllEl.onclick = () => jumpToPlay(activeTracks[0], activeTracks, activePl);
+    const createBtn = document.getElementById("createPlBtn");
+    const nameInput = document.getElementById("newPlNameInput");
+    if (createBtn && nameInput) {
+      createBtn.onclick = () => createPlaylist(nameInput.value);
+      nameInput.onkeydown = (e) => {
+        if (e.key === "Enter") createPlaylist(nameInput.value);
+      };
     }
 
-    detailEl.querySelectorAll(".track-row").forEach(row => {
-      const idx = Number(row.getAttribute("data-detail-idx"));
-      const tr = activeTracks[idx];
-      if (!tr) return;
-      row.querySelectorAll(".js-detail-play").forEach(el => {
-        el.onclick = () => jumpToPlay(tr, activeTracks, activePl);
-      });
-      const remBtn = row.querySelector(".js-detail-remove");
-      if (remBtn) {
-        remBtn.onclick = () => {
-          toggleTrackInPlaylist(activePl.id, getTrackKey(tr));
-          showToast("プレイリストから外しました");
-          renderPlaylistsSection();
-          renderAllTracksList();
-        };
-      }
-    });
-  }
-
-  function renderAllTracksList() {
-    const listEl = document.getElementById("allTracksList");
-    const q = String(document.getElementById("trackSearchInput").value || "").trim().toLowerCase();
-    const pls = loadPlaylists();
-
-    const filtered = allTracks.filter(t => {
-      if (!q) return true;
-      const title = String(t.title || "").toLowerCase();
-      const artist = String(t.artist || "").toLowerCase();
-      return title.includes(q) || artist.includes(q);
+    mainEl.querySelectorAll("[data-select-pl]").forEach(btn => {
+      btn.onclick = () => {
+        selectedId = btn.getAttribute("data-select-pl") || "";
+        statusNotice = "";
+        render();
+      };
     });
 
-    if (!filtered.length) {
-      listEl.innerHTML = `<div class="empty">${allTracks.length ? "一致する曲が見つかりません。" : "曲データがありません。"}</div>`;
-      return;
+    const renameBtn = document.getElementById("renamePlBtn");
+    if (renameBtn) renameBtn.onclick = renameCurrentPlaylist;
+
+    const deleteBtn = document.getElementById("deletePlBtn");
+    if (deleteBtn) deleteBtn.onclick = deleteCurrentPlaylist;
+
+    const playAllBtn = document.getElementById("playAllPlBtn");
+    if (playAllBtn && currentPl && plTracks.length) {
+      playAllBtn.onclick = () => launchInPlayer(plTracks[0], plTracks, currentPl.name);
     }
 
-    listEl.innerHTML = `<div class="track-list">${filtered.map((t, idx) => {
-      const k = getTrackKey(t);
-      const inCount = pls.filter(p => Array.isArray(p.tracks) && p.tracks.includes(k)).length;
-      return `
-        <div class="track-row" data-all-idx="${idx}">
-          <div class="track-left js-all-play">
-            <img class="track-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
-            <div class="track-text">
-              <div class="track-title">${escapeHtml(t.title || "Untitled")}</div>
-              <div class="track-artist">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
-            </div>
-          </div>
-          <div class="track-actions">
-            <button type="button" class="btn ${inCount > 0 ? "is-added" : ""} js-all-add">${inCount > 0 ? `✓ ${inCount}件に追加済` : "+ 追加"}</button>
-            <button type="button" class="btn is-primary js-all-play">▶</button>
-          </div>
-        </div>
-      `;
-    }).join("")}</div>`;
+    const shuffleBtn = document.getElementById("shufflePlBtn");
+    if (shuffleBtn && currentPl && plTracks.length > 1) {
+      shuffleBtn.onclick = () => {
+        const shuffled = plTracks.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        launchInPlayer(shuffled[0], shuffled, currentPl.name);
+      };
+    }
 
-    listEl.querySelectorAll(".track-row").forEach(row => {
-      const idx = Number(row.getAttribute("data-all-idx"));
-      const tr = filtered[idx];
-      if (!tr) return;
-      row.querySelectorAll(".js-all-play").forEach(el => {
-        el.onclick = () => jumpToPlay(tr, filtered, null);
-      });
-      const addBtn = row.querySelector(".js-all-add");
-      if (addBtn) {
-        addBtn.onclick = () => openAddModal(getTrackKey(tr));
-      }
+    const togglePickerBtn = document.getElementById("togglePickerBtn");
+    if (togglePickerBtn) {
+      togglePickerBtn.onclick = () => {
+        showCatalogPicker = !showCatalogPicker;
+        render();
+      };
+    }
+
+    mainEl.querySelectorAll("[data-play-pl-idx]").forEach(el => {
+      el.onclick = () => {
+        const idx = Number(el.getAttribute("data-play-pl-idx"));
+        if (currentPl && plTracks[idx]) {
+          launchInPlayer(plTracks[idx], plTracks, currentPl.name);
+        }
+      };
     });
+
+    mainEl.querySelectorAll("[data-up-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-up-idx"));
+        reorderTrackInPlaylist(idx, idx - 1);
+      };
+    });
+
+    mainEl.querySelectorAll("[data-down-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-down-idx"));
+        reorderTrackInPlaylist(idx, idx + 1);
+      };
+    });
+
+    mainEl.querySelectorAll("[data-remove-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-remove-idx"));
+        removeTrackAtIndex(idx);
+      };
+    });
+
+    mainEl.querySelectorAll("[data-add-track-key]").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.getAttribute("data-add-track-key");
+        if (k) addTrackKeyToCurrentPlaylist(k);
+      };
+    });
+
+    const listEl = document.getElementById("plTrackList");
+    if (listEl) {
+      let draggedIdx = -1;
+      let dragOverIdx = -1;
+
+      const clearDrag = () => {
+        listEl.querySelectorAll(".tsuka-row").forEach(r => r.classList.remove("is-dragging", "is-drag-over"));
+      };
+
+      listEl.querySelectorAll(".tsuka-row[data-pl-row-idx]").forEach(row => {
+        row.addEventListener("dragstart", (e) => {
+          draggedIdx = Number(row.getAttribute("data-pl-row-idx"));
+          row.classList.add("is-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", String(draggedIdx)); } catch (_) {}
+          }
+        });
+
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          const targetIdx = Number(row.getAttribute("data-pl-row-idx"));
+          if (targetIdx !== dragOverIdx) {
+            listEl.querySelectorAll(".tsuka-row").forEach(r => r.classList.remove("is-drag-over"));
+            row.classList.add("is-drag-over");
+            dragOverIdx = targetIdx;
+          }
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+        });
+
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("is-drag-over");
+        });
+
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const targetIdx = Number(row.getAttribute("data-pl-row-idx"));
+          const from = draggedIdx >= 0 ? draggedIdx : Number((e.dataTransfer && e.dataTransfer.getData("text/plain")) || -1);
+          clearDrag();
+          draggedIdx = -1;
+          dragOverIdx = -1;
+          if (from >= 0 && targetIdx >= 0 && from !== targetIdx) {
+            reorderTrackInPlaylist(from, targetIdx);
+          }
+        });
+
+        row.addEventListener("dragend", () => {
+          clearDrag();
+          draggedIdx = -1;
+          dragOverIdx = -1;
+        });
+      });
+
+      listEl.querySelectorAll(".tsuka-drag-handle").forEach(handle => {
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch") return;
+          e.preventDefault();
+          const startRow = handle.closest(".tsuka-row");
+          if (!startRow) return;
+          const startIdx = Number(startRow.getAttribute("data-pl-row-idx"));
+          let currentTargetIdx = startIdx;
+          startRow.classList.add("is-dragging");
+
+          const onMove = (moveEv) => {
+            const rows = Array.from(listEl.querySelectorAll(".tsuka-row[data-pl-row-idx]"));
+            rows.forEach(r => r.classList.remove("is-drag-over"));
+            for (let i = 0; i < rows.length; i++) {
+              const rect = rows[i].getBoundingClientRect();
+              if (moveEv.clientY >= rect.top && moveEv.clientY <= rect.bottom) {
+                currentTargetIdx = Number(rows[i].getAttribute("data-pl-row-idx"));
+                if (currentTargetIdx !== startIdx) rows[i].classList.add("is-drag-over");
+                break;
+              }
+            }
+          };
+
+          const onUp = () => {
+            document.removeEventListener("pointermove", onMove);
+            document.removeEventListener("pointerup", onUp);
+            document.removeEventListener("pointercancel", onUp);
+            clearDrag();
+            if (startIdx >= 0 && currentTargetIdx >= 0 && startIdx !== currentTargetIdx) {
+              reorderTrackInPlaylist(startIdx, currentTargetIdx);
+            }
+          };
+
+          document.addEventListener("pointermove", onMove);
+          document.addEventListener("pointerup", onUp);
+          document.addEventListener("pointercancel", onUp);
+        });
+      });
+    }
   }
-
-  document.getElementById("createPlaylistBtn").onclick = () => {
-    const input = document.getElementById("newPlaylistName");
-    const name = String(input.value || "").trim();
-    if (!name) return;
-    const pls = loadPlaylists();
-    const id = `pl_${Date.now()}`;
-    pls.unshift({ id, name, tracks: [] });
-    savePlaylists(pls);
-    selectedPlId = id;
-    input.value = "";
-    showToast(`「${name}」を作成しました`);
-    renderPlaylistsSection();
-    renderAllTracksList();
-  };
-
-  document.getElementById("trackSearchInput").addEventListener("input", renderAllTracksList);
-  document.getElementById("modalCloseBtn").onclick = closeAddModal;
-  document.getElementById("addModal").addEventListener("click", (e) => {
-    if (e.target === e.currentTarget) closeAddModal();
-  });
-
-  document.getElementById("modalCreateAndAddBtn").onclick = () => {
-    const input = document.getElementById("modalNewPlInput");
-    const name = String(input.value || "").trim();
-    if (!name || !pendingAddTrackKey) return;
-    const pls = loadPlaylists();
-    const id = `pl_${Date.now()}`;
-    pls.unshift({ id, name, tracks: [pendingAddTrackKey] });
-    savePlaylists(pls);
-    selectedPlId = id;
-    input.value = "";
-    showToast(`「${name}」を作成して追加しました`);
-    renderPlaylistsSection();
-    renderAllTracksList();
-    renderModalPlaylistButtons();
-  };
 
   async function init() {
-    renderPlaylistsSection();
-    renderAllTracksList();
+    playlists = normalizePlaylists(loadLocalJson(KEY_PLAYLISTS, []));
+    const sp = new URLSearchParams(window.location.search);
+    const plParam = (sp.get("playlist") || "").trim();
+    if (plParam) {
+      const matched = playlists.find(pl => pl.name === plParam || pl.id === plParam);
+      if (matched) selectedId = matched.id;
+    }
+    if (!selectedId && playlists[0]) {
+      selectedId = playlists[0].id;
+    }
+
     try {
       const res = await fetch(`${GAS_API_URL}?action=getAll&_t=${Date.now()}`);
       const json = await res.json();
       allTracks = Array.isArray(json) ? json : (Array.isArray(json.tracks) ? json.tracks : []);
-    } catch (_) {
+    } catch (err) {
       allTracks = [];
+      statusNotice = `曲データの取得に失敗しました: ${err && err.message ? err.message : String(err)}`;
     }
-    renderPlaylistsSection();
-    renderAllTracksList();
+    render();
   }
 
   init();
