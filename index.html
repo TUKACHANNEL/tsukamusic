@@ -488,6 +488,30 @@
     font-size: 13px;
     line-height: 1.85;
     white-space: pre-wrap;
+    max-height: 280px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding-right: 4px;
+  }
+  .ytm-lyric-line {
+    padding: 5px 8px;
+    border-radius: 10px;
+    color: #777777;
+    font-weight: 500;
+    transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  }
+  .ytm-lyric-line[data-seek-sec] {
+    cursor: pointer;
+  }
+  .ytm-lyric-line[data-seek-sec]:hover {
+    background: #f5f5f5;
+    color: #222222;
+  }
+  .ytm-lyric-line.is-active {
+    color: #0f0f0f;
+    background: #f2f2f2;
+    font-weight: 900;
+    transform: translateX(2px);
   }
   .ytm-notice {
     padding: 10px 14px;
@@ -623,6 +647,7 @@
       <div id="networkStatus" class="ytm-badge">オンライン</div>
       <button type="button" id="kebabBtn" class="ytm-kebab-btn" aria-label="メニュー" aria-expanded="false">⋮</button>
       <div id="kebabMenu" class="ytm-kebab-menu" role="menu">
+        <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
         <button type="button" class="ytm-menu-item" data-action="add-playlist">再生リストに追加</button>
@@ -665,6 +690,7 @@
 <script>
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
+  const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tukachannel/";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
@@ -672,6 +698,7 @@
   const KEY_MONTHLY_PLAYS = "tsukamusic_private_monthly_plays_v1";
   const KEY_CUSTOM_SLOTS = "tsukamusic_private_custom_slots_v1";
   const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
+  const RETURN_STATE_KEY = "tsukamusic_return_playback_v1";
 
   const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23e5e5e5'/%3E%3C/svg%3E";
 
@@ -723,6 +750,7 @@
   let isLoadingAudio = false;
   let playRequestSeq = 0;
   let activePipWindow = null;
+  let activeLyricLineIndex = -1;
 
   function updateOnlineBadge() {
     statusEl.textContent = navigator.onLine ? "オンライン" : "オフライン";
@@ -840,6 +868,92 @@
     if (!t) return "";
     return String(t.lyrics || t.lyric || "").trim();
   }
+  function parseSyncedLyrics(rawLyrics) {
+    const text = String(rawLyrics || "").trim();
+    if (!text) return [];
+    const rawLines = text.split(/\r?\n/);
+    const parsed = [];
+    const timeTagRegex = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+    rawLines.forEach(line => {
+      const matches = Array.from(line.matchAll(timeTagRegex));
+      const cleanLine = line.replace(timeTagRegex, "").trim();
+      if (matches.length) {
+        matches.forEach(m => {
+          const mins = Number(m[1] || 0);
+          const secs = Number(m[2] || 0);
+          const fracStr = String(m[3] || "0");
+          const frac = Number(fracStr) / Math.pow(10, fracStr.length);
+          const timeSec = mins * 60 + secs + frac;
+          parsed.push({
+            time: timeSec,
+            text: cleanLine || "♪",
+            hasTime: true
+          });
+        });
+      } else if (line.trim().length > 0) {
+        parsed.push({
+          time: null,
+          text: line.trim(),
+          hasTime: false
+        });
+      }
+    });
+
+    parsed.sort((a, b) => {
+      if (a.hasTime && b.hasTime) return a.time - b.time;
+      if (a.hasTime) return -1;
+      if (b.hasTime) return 1;
+      return 0;
+    });
+
+    return parsed;
+  }
+  function getActiveLyricIndex(lines, curSec) {
+    if (!Array.isArray(lines) || !lines.length) return -1;
+    const timedIndices = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].hasTime && Number.isFinite(lines[i].time)) {
+        timedIndices.push(i);
+      }
+    }
+    if (timedIndices.length) {
+      let currentIdx = -1;
+      for (let j = 0; j < timedIndices.length; j++) {
+        const idx = timedIndices[j];
+        if (curSec >= lines[idx].time - 0.15) {
+          currentIdx = idx;
+        } else {
+          break;
+        }
+      }
+      return currentIdx;
+    }
+    if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      const ratio = Math.max(0, Math.min(0.999, curSec / audioEl.duration));
+      return Math.min(lines.length - 1, Math.floor(ratio * lines.length));
+    }
+    return -1;
+  }
+  function syncLyricsScroll(curSec) {
+    const container = document.getElementById("lyricsBox");
+    if (!container || !currentTrack) return;
+    const lines = parseSyncedLyrics(getTrackLyrics(currentTrack));
+    if (!lines.length) return;
+    const nextIdx = getActiveLyricIndex(lines, curSec);
+    if (nextIdx === activeLyricLineIndex) return;
+    activeLyricLineIndex = nextIdx;
+
+    const lineEls = container.querySelectorAll(".ytm-lyric-line");
+    lineEls.forEach((el, idx) => {
+      el.classList.toggle("is-active", idx === nextIdx);
+    });
+    if (nextIdx >= 0 && lineEls[nextIdx]) {
+      const targetEl = lineEls[nextIdx];
+      const desiredTop = targetEl.offsetTop - container.clientHeight / 2 + targetEl.clientHeight / 2;
+      container.scrollTop = Math.max(0, desiredTop);
+    }
+  }
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "0:00";
     const m = Math.floor(sec / 60);
@@ -861,6 +975,39 @@
     try {
       localStorage.setItem(key, JSON.stringify(val));
     } catch (_) {}
+  }
+
+  function savePlaybackSnapshotForSiteReturn() {
+    try {
+      const q = playbackQueue.length ? playbackQueue : allTracks;
+      const snapshot = {
+        ts: Date.now(),
+        trackKey: currentTrack ? getTrackKey(currentTrack) : "",
+        queueKeys: q.map(t => getTrackKey(t)),
+        currentTime: Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0,
+        wasPlaying: isAudioActivelyPlaying(),
+        mediaMode: mediaMode,
+        repeatMode: repeatMode,
+        shuffleMode: shuffleMode
+      };
+      sessionStorage.setItem(RETURN_STATE_KEY, JSON.stringify(snapshot));
+      sessionStorage.setItem(JUMP_STORAGE_KEY, JSON.stringify({
+        ts: Date.now(),
+        trackKey: snapshot.trackKey,
+        queueKeys: snapshot.queueKeys,
+        autoplay: snapshot.wasPlaying
+      }));
+    } catch (_) {}
+  }
+
+  function goToGoogleSiteTopWhilePlaying() {
+    savePlaybackSnapshotForSiteReturn();
+    const targetUrl = GOOGLE_SITE_TOP_URL;
+    try {
+      window.location.href = targetUrl;
+    } catch (_) {
+      window.open(targetUrl, "_top");
+    }
   }
 
   function base64ToBlob(base64, mimeType) {
@@ -1111,9 +1258,14 @@
     statusNotice = "";
     if (nextMode === "video") {
       audioEl.pause();
+      syncPlayButtonsUI();
       renderView();
     } else if (t) {
-      await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks });
+      await playTrack(t, {
+        autoplay: true,
+        queue: playbackQueue.length ? playbackQueue : allTracks,
+        startAt: Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : 0
+      });
     }
   }
 
@@ -1341,6 +1493,7 @@
     }
 
     currentTrack = track;
+    activeLyricLineIndex = -1;
     statusNotice = "";
     if (mediaMode === "video" && !getYouTubeVideoId(track)) {
       mediaMode = "audio";
@@ -1357,6 +1510,19 @@
 
     if (opts.autoplay === false) {
       isLoadingAudio = false;
+      if (Number.isFinite(opts.startAt) && opts.startAt > 0) {
+        try {
+          const resolved = await resolvePlayableSrc(track);
+          if (reqId === playRequestSeq && resolved && resolved.url) {
+            audioEl.src = resolved.url;
+            audioEl.load();
+            audioEl.addEventListener("loadedmetadata", function onMeta() {
+              audioEl.removeEventListener("loadedmetadata", onMeta);
+              audioEl.currentTime = Math.min(opts.startAt, Number.isFinite(audioEl.duration) ? audioEl.duration : opts.startAt);
+            });
+          }
+        } catch (_) {}
+      }
       syncBottomMiniPlayer();
       renderView();
       return;
@@ -1389,6 +1555,19 @@
         try {
           audioEl.src = candidates[i];
           audioEl.load();
+          if (Number.isFinite(opts.startAt) && opts.startAt > 0) {
+            await new Promise(resolve => {
+              const onLoaded = () => {
+                audioEl.removeEventListener("loadedmetadata", onLoaded);
+                try {
+                  audioEl.currentTime = Math.min(opts.startAt, Number.isFinite(audioEl.duration) ? audioEl.duration : opts.startAt);
+                } catch (_) {}
+                resolve();
+              };
+              audioEl.addEventListener("loadedmetadata", onLoaded, { once: true });
+              setTimeout(resolve, 600);
+            });
+          }
           await audioEl.play();
           played = true;
           break;
@@ -1467,6 +1646,9 @@
     }
     if (curEl) curEl.textContent = formatTime(audioEl.currentTime);
     if (durEl) durEl.textContent = formatTime(audioEl.duration);
+    if (showLyrics) {
+      syncLyricsScroll(audioEl.currentTime);
+    }
   });
 
   audioEl.addEventListener("play", () => {
@@ -1491,6 +1673,10 @@
       const target = currentTrack || allTracks[0] || null;
       closeKebabMenu();
 
+      if (action === "go-site-top") {
+        goToGoogleSiteTopWhilePlaying();
+        return;
+      }
       if (action === "go-queue-list") {
         openQueueListPage();
         return;
@@ -1756,6 +1942,9 @@
     const playing = isAudioActivelyPlaying();
     const upNext = getUpNextTrack();
     const lyricsText = getTrackLyrics(t);
+    const parsedLyrics = parseSyncedLyrics(lyricsText);
+    const curLyricIdx = getActiveLyricIndex(parsedLyrics, audioEl.currentTime);
+    activeLyricLineIndex = curLyricIdx;
     const isRepeatOn = repeatMode !== "off";
     const repeatLabel = getRepeatLabel();
     const seekPct = (Number.isFinite(audioEl.duration) && audioEl.duration > 0)
@@ -1837,6 +2026,7 @@
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
           <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">再生中のリスト</button>
+          <button type="button" class="ytm-pill-btn" id="siteTopBtn">サイトトップ</button>
           <a class="ytm-pill-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
           <a class="ytm-pill-btn" href="${escapeHtml(getAmazonMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Amazon Music</a>
         </div>
@@ -1866,7 +2056,13 @@
       ${showLyrics ? `
         <section class="ytm-sub-panel">
           <div class="ytm-sub-title">歌詞 — ${escapeHtml(t.title || "")}</div>
-          <div class="ytm-lyrics">${lyricsText ? escapeHtml(lyricsText) : "この曲の歌詞データはまだ登録されていません。"}</div>
+          <div id="lyricsBox" class="ytm-lyrics">${parsedLyrics.length
+            ? parsedLyrics.map((lineObj, idx) => {
+                const isActive = idx === curLyricIdx;
+                const seekAttr = lineObj.hasTime && Number.isFinite(lineObj.time) ? ` data-seek-sec="${lineObj.time}"` : "";
+                return `<div class="ytm-lyric-line ${isActive ? "is-active" : ""}"${seekAttr}>${escapeHtml(lineObj.text)}</div>`;
+              }).join("")
+            : "この曲の歌詞データはまだ登録されていません。"}</div>
         </section>
       ` : ""}
     `;
@@ -1886,6 +2082,7 @@
       slider.oninput = () => {
         if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
           audioEl.currentTime = (Number(slider.value) / 1000) * audioEl.duration;
+          syncLyricsScroll(audioEl.currentTime);
         }
       };
     }
@@ -1900,9 +2097,42 @@
     document.getElementById("repeatBtn").onclick = () => { cycleRepeatMode(); renderView(); };
     document.getElementById("likeBtn").onclick = () => toggleLike(t);
     document.getElementById("saveBtn").onclick = () => toggleSaved(t);
-    document.getElementById("lyricsBtn").onclick = () => { showLyrics = !showLyrics; renderView(); };
+    document.getElementById("lyricsBtn").onclick = () => {
+      showLyrics = !showLyrics;
+      activeLyricLineIndex = -1;
+      renderView();
+      if (showLyrics) {
+        setTimeout(() => syncLyricsScroll(audioEl.currentTime), 30);
+      }
+    };
     document.getElementById("pipBtn").onclick = () => openMiniPipWindow(t);
     document.getElementById("inlineQueueBtn").onclick = openQueueListPage;
+    document.getElementById("siteTopBtn").onclick = goToGoogleSiteTopWhilePlaying;
+
+    const lyricsBox = document.getElementById("lyricsBox");
+    if (lyricsBox) {
+      lyricsBox.querySelectorAll("[data-seek-sec]").forEach(lineEl => {
+        lineEl.onclick = async () => {
+          const sec = Number(lineEl.getAttribute("data-seek-sec"));
+          if (!Number.isFinite(sec)) return;
+          if (!audioEl.src) {
+            await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, startAt: sec });
+            return;
+          }
+          audioEl.currentTime = sec;
+          if (audioEl.paused) {
+            try { await audioEl.play(); } catch (_) {}
+          }
+          syncLyricsScroll(sec);
+        };
+      });
+      if (curLyricIdx >= 0) {
+        const activeEl = lyricsBox.querySelectorAll(".ytm-lyric-line")[curLyricIdx];
+        if (activeEl) {
+          lyricsBox.scrollTop = Math.max(0, activeEl.offsetTop - lyricsBox.clientHeight / 2 + activeEl.clientHeight / 2);
+        }
+      }
+    }
 
     const upNextRow = document.getElementById("upNextRow");
     if (upNextRow && upNext) {
@@ -1938,6 +2168,24 @@
     let targetKey = (sp.get("track") || "").trim();
     let queueKeys = [];
     let autoplay = sp.get("autoplay") === "1";
+    let resumeSec = 0;
+
+    try {
+      const rawReturn = sessionStorage.getItem(RETURN_STATE_KEY);
+      if (rawReturn) {
+        const retData = JSON.parse(rawReturn);
+        if (retData && Date.now() - (retData.ts || 0) < 3600000) {
+          targetKey = targetKey || String(retData.trackKey || "");
+          if (!queueKeys.length && Array.isArray(retData.queueKeys)) queueKeys = retData.queueKeys;
+          if (retData.repeatMode) repeatMode = retData.repeatMode;
+          if (typeof retData.shuffleMode === "boolean") shuffleMode = retData.shuffleMode;
+          if (retData.mediaMode) mediaMode = retData.mediaMode;
+          if (Number.isFinite(retData.currentTime) && retData.currentTime > 0) resumeSec = retData.currentTime;
+          autoplay = autoplay || Boolean(retData.wasPlaying);
+        }
+        sessionStorage.removeItem(RETURN_STATE_KEY);
+      }
+    } catch (_) {}
 
     try {
       const raw = sessionStorage.getItem(JUMP_STORAGE_KEY);
@@ -1958,7 +2206,8 @@
     if (targetTrack) {
       await playTrack(targetTrack, {
         autoplay: !artistParam && !albumParam && autoplay,
-        queue: customQueue.length ? customQueue : allTracks
+        queue: customQueue.length ? customQueue : allTracks,
+        startAt: resumeSec
       });
     } else {
       syncBottomMiniPlayer();
