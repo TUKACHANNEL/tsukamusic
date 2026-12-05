@@ -690,7 +690,7 @@
 <script>
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
-  const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tukachannel/";
+  const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
@@ -1002,9 +1002,20 @@
 
   function goToGoogleSiteTopWhilePlaying() {
     savePlaybackSnapshotForSiteReturn();
-    const targetUrl = GOOGLE_SITE_TOP_URL;
+    const targetUrl = String(GOOGLE_SITE_TOP_URL || "").trim();
+    if (!targetUrl) {
+      statusNotice = "GOOGLE_SITE_TOP_URL が設定されていません。";
+      renderView();
+      return;
+    }
     try {
-      window.location.href = targetUrl;
+      if (window.top && window.top !== window) {
+        window.top.location.href = targetUrl;
+        return;
+      }
+    } catch (_) {}
+    try {
+      window.location.assign(targetUrl);
     } catch (_) {
       window.open(targetUrl, "_top");
     }
