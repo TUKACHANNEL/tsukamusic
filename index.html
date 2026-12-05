@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
 <title>TSUKAmusic</title>
 <style>
-- { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     min-height: 100dvh;
     background: #ffffff;
@@ -123,7 +123,7 @@
     position: absolute;
     top: 44px;
     right: 0;
-    width: 244px;
+    width: 256px;
     background: #ffffff;
     border: 1px solid #e5e5e5;
     border-radius: 14px;
@@ -152,6 +152,14 @@
     justify-content: space-between;
   }
   .ytm-menu-item:hover { background: #f5f5f5; }
+  .ytm-menu-note {
+    padding: 8px 12px;
+    border-top: 1px solid #efefef;
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #606060;
+  }
 
   .ytm-main {
     flex: 1;
@@ -555,16 +563,77 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     padding: 10px 12px;
     background: #f9f9f9;
     border: 1px solid #efefef;
     border-radius: 12px;
     cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
   }
   .ytm-list-item.is-playing {
     background: #f2f2f2;
     border-color: #0f0f0f;
+  }
+  .ytm-list-item.is-dragging {
+    opacity: 0.55;
+    transform: scale(0.99);
+  }
+  .ytm-list-item.is-drag-over {
+    border-top: 3px solid #0f0f0f;
+    background: #f1f1f1;
+  }
+  .ytm-drag-handle {
+    width: 26px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #777777;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    cursor: grab;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    touch-action: none;
+  }
+  .ytm-drag-handle:hover {
+    background: #ececec;
+    color: #0f0f0f;
+  }
+  .ytm-drag-handle:active {
+    cursor: grabbing;
+  }
+  .ytm-reorder-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ytm-move-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid #e2e2e2;
+    background: #ffffff;
+    color: #0f0f0f;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+  .ytm-move-btn:hover:not(:disabled) {
+    background: #ececec;
+  }
+  .ytm-move-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
   .ytm-list-index {
     width: 22px;
@@ -675,11 +744,12 @@
         <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
-        <button type="button" class="ytm-menu-item" data-action="add-playlist">再生リストに追加</button>
-        <button type="button" class="ytm-menu-item" data-action="add-pickup">ピックアップに追加</button>
-        <button type="button" class="ytm-menu-item" data-action="toggle-save" id="menuSaveLabel">オフラインに保存</button>
+        <button type="button" class="ytm-menu-item" data-action="add-playlist">再生リストに追加（端末内のみ）</button>
+        <button type="button" class="ytm-menu-item" data-action="add-pickup">ピックアップに追加（端末内のみ）</button>
+        <button type="button" class="ytm-menu-item" data-action="toggle-save" id="menuSaveLabel">この端末にオフライン保存</button>
         <button type="button" class="ytm-menu-item" data-action="go-album">アルバムに移動</button>
         <button type="button" class="ytm-menu-item" data-action="go-artist">アーティスト画面へ移動</button>
+        <div class="ytm-menu-note">プレイリスト・高評価・保存は各端末のブラウザ内にのみ保存され、他の人には共有されません。</div>
       </div>
     </div>
   </header>
@@ -1003,7 +1073,7 @@
   function escapeHtml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function loadJson(key, fallback) {
+  function loadLocalPrivateJson(key, fallback) {
     try {
       const v = JSON.parse(localStorage.getItem(key) || "null");
       return v ?? fallback;
@@ -1011,10 +1081,51 @@
       return fallback;
     }
   }
-  function saveJson(key, val) {
+  function saveLocalPrivateJson(key, val) {
     try {
       localStorage.setItem(key, JSON.stringify(val));
     } catch (_) {}
+  }
+
+  function syncSavedPlaylistOrderIfMatched(nextQueue, playlistName) {
+    const cleanName = String(playlistName || "").trim();
+    if (!cleanName || !Array.isArray(nextQueue) || !nextQueue.length) return;
+    const pls = loadLocalPrivateJson(KEY_PLAYLISTS, []);
+    if (!Array.isArray(pls) || !pls.length) return;
+    const idx = pls.findIndex(pl => pl && String(pl.name || "").trim() === cleanName);
+    if (idx >= 0) {
+      pls[idx] = {
+        ...pls[idx],
+        tracks: nextQueue.map(t => getTrackKey(t))
+      };
+      saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+    }
+  }
+
+  function reorderQueueItem(fromIdx, toIdx, options) {
+    const opts = options || {};
+    const q = (playbackQueue.length ? playbackQueue : allTracks).slice();
+    const len = q.length;
+    if (fromIdx < 0 || fromIdx >= len || toIdx < 0 || toIdx >= len || fromIdx === toIdx) return;
+
+    const [moved] = q.splice(fromIdx, 1);
+    q.splice(toIdx, 0, moved);
+
+    playbackQueue = q;
+    if (currentTrack) {
+      const found = playbackQueue.findIndex(item => getTrackKey(item) === getTrackKey(currentTrack));
+      queueIndex = found >= 0 ? found : 0;
+    } else {
+      queueIndex = 0;
+    }
+
+    syncSavedPlaylistOrderIfMatched(playbackQueue, activePlaylistName);
+    persistLivePlaybackState();
+
+    if (!opts.silentNotice) {
+      statusNotice = `「${moved.title || "Untitled"}」を ${toIdx + 1} 番目に移動しました。再生はそのまま継続しています。`;
+    }
+    renderView();
   }
 
   function isAudioActivelyPlaying() {
@@ -1069,7 +1180,6 @@
     const targetUrl = buildPlaylistsTargetUrl(playlistName);
     const stillPlaying = isAudioActivelyPlaying();
 
-    // 再生中の場合は別タブ/別ウィンドウで開いて元の再生を途切れさせない
     if (stillPlaying) {
       try {
         const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
@@ -1403,7 +1513,7 @@
 
   function addTrackToFirstPlaylist(track) {
     if (!track) return;
-    const pls = loadJson(KEY_PLAYLISTS, []);
+    const pls = loadLocalPrivateJson(KEY_PLAYLISTS, []);
     const k = getTrackKey(track);
     if (!pls.length) {
       pls.push({ id: `pl_${Date.now()}`, name: "マイプレイリスト", tracks: [k] });
@@ -1411,27 +1521,27 @@
       pls[0].tracks = Array.isArray(pls[0].tracks) ? pls[0].tracks : [];
       if (!pls[0].tracks.includes(k)) pls[0].tracks.push(k);
     }
-    saveJson(KEY_PLAYLISTS, pls);
-    statusNotice = `「${track.title || "Untitled"}」を再生リストに追加しました。`;
+    saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+    statusNotice = `「${track.title || "Untitled"}」をこの端末の再生リストに追加しました（他の人には見えません）。`;
     renderView();
   }
 
   function addTrackToPickup(track) {
     if (!track) return;
     const k = getTrackKey(track);
-    const slots = loadJson(KEY_CUSTOM_SLOTS, {});
+    const slots = loadLocalPrivateJson(KEY_CUSTOM_SLOTS, {});
     const nextSlots = (slots && typeof slots === "object") ? slots : {};
     nextSlots.taste = k;
     if (!nextSlots.top) nextSlots.top = k;
-    saveJson(KEY_CUSTOM_SLOTS, nextSlots);
-    statusNotice = `「${track.title || "Untitled"}」をピックアップに追加しました。`;
+    saveLocalPrivateJson(KEY_CUSTOM_SLOTS, nextSlots);
+    statusNotice = `「${track.title || "Untitled"}」をこの端末のピックアップに追加しました（他の人には見えません）。`;
     renderView();
   }
 
   async function toggleSaved(track) {
     if (!track) return;
     const key = getTrackKey(track);
-    const set = new Set(loadJson(KEY_SAVED, []));
+    const set = new Set(loadLocalPrivateJson(KEY_SAVED, []));
     const cacheUrl = getOfflineCacheKeyUrl(track);
     const driveId = getDriveFileId(track);
 
@@ -1440,13 +1550,13 @@
       if ("caches" in window && cacheUrl) {
         try { const c = await caches.open(OFFLINE_CACHE_NAME); await c.delete(cacheUrl); } catch (_) {}
       }
-      statusNotice = "オフライン保存を解除しました。";
-      saveJson(KEY_SAVED, Array.from(set));
+      statusNotice = "この端末のオフライン保存を解除しました。";
+      saveLocalPrivateJson(KEY_SAVED, Array.from(set));
       renderView();
       return;
     }
 
-    statusNotice = "オフライン用に音声データを保存しています...";
+    statusNotice = "この端末のオフライン領域へ音声データを保存しています...";
     renderView();
 
     try {
@@ -1464,8 +1574,8 @@
         }
       }
       set.add(key);
-      saveJson(KEY_SAVED, Array.from(set));
-      statusNotice = "オフラインに保存しました。";
+      saveLocalPrivateJson(KEY_SAVED, Array.from(set));
+      statusNotice = "この端末にオフライン保存しました（他の人には見えません）。";
     } catch (err) {
       statusNotice = `オフライン保存に失敗しました: ${err && err.message ? err.message : String(err)}`;
     }
@@ -1524,12 +1634,12 @@
 
   function recordPlay(track) {
     const key = getTrackKey(track);
-    const allMonths = loadJson(KEY_MONTHLY_PLAYS, {});
+    const allMonths = loadLocalPrivateJson(KEY_MONTHLY_PLAYS, {});
     const ym = getMonthKey();
     const cur = (allMonths && typeof allMonths === "object" && allMonths[ym]) ? allMonths[ym] : {};
     cur[key] = (Number(cur[key]) || 0) + 1;
     allMonths[ym] = cur;
-    saveJson(KEY_MONTHLY_PLAYS, allMonths);
+    saveLocalPrivateJson(KEY_MONTHLY_PLAYS, allMonths);
   }
 
   function syncMediaSession(track) {
@@ -1788,8 +1898,8 @@
 
   function syncKebabSaveText(track) {
     if (!track) return;
-    const isSaved = new Set(loadJson(KEY_SAVED, [])).has(getTrackKey(track));
-    menuSaveLabel.textContent = isSaved ? "オフライン保存を解除" : "オフラインに保存";
+    const isSaved = new Set(loadLocalPrivateJson(KEY_SAVED, [])).has(getTrackKey(track));
+    menuSaveLabel.textContent = isSaved ? "この端末の保存を解除" : "この端末にオフライン保存";
   }
 
   kebabMenu.querySelectorAll("[data-action]").forEach(btn => {
@@ -1831,9 +1941,9 @@
 
   function toggleLike(track) {
     const key = getTrackKey(track);
-    const set = new Set(loadJson(KEY_LIKES, []));
+    const set = new Set(loadLocalPrivateJson(KEY_LIKES, []));
     if (set.has(key)) set.delete(key); else set.add(key);
-    saveJson(KEY_LIKES, Array.from(set));
+    saveLocalPrivateJson(KEY_LIKES, Array.from(set));
     renderView();
   }
 
@@ -1855,22 +1965,30 @@
       ${statusNotice ? `<div class="ytm-notice">${escapeHtml(statusNotice)}</div>` : ""}
 
       <section class="ytm-sub-panel">
-        <div class="ytm-sub-title">${activePlaylistName ? `プレイリスト「${escapeHtml(activePlaylistName)}」` : "再生中のプレイリスト / キュー一覧"}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <div class="ytm-sub-title" style="margin-bottom:0;">${activePlaylistName ? `プレイリスト「${escapeHtml(activePlaylistName)}」` : "再生中のプレイリスト / キュー一覧"}</div>
+          <span style="font-size:11px;color:#606060;font-weight:700;">⋮⋮ ドラッグまたは ↑↓ で順番を入れ替え</span>
+        </div>
         ${q.length
-          ? `<div class="ytm-list">${q.map((item, idx) => {
+          ? `<div class="ytm-list" id="queueReorderList">${q.map((item, idx) => {
               const k = getTrackKey(item);
               const active = k === curKey;
               return `
-                <div class="ytm-list-item ${active ? "is-playing" : ""}" data-queue-item-idx="${idx}">
+                <div class="ytm-list-item ${active ? "is-playing" : ""}" data-queue-item-idx="${idx}" draggable="true">
+                  <button type="button" class="ytm-drag-handle" data-drag-idx="${idx}" title="ドラッグして順番を入れ替え" aria-label="順番を入れ替え">⋮⋮</button>
                   <div class="ytm-list-index">${active && playing ? "▶" : idx + 1}</div>
-                  <div class="ytm-next-left">
+                  <div class="ytm-next-left" data-play-queue-idx="${idx}">
                     <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
                     <div class="ytm-text-col">
                       <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
                       <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
                     </div>
                   </div>
-                  <button type="button" class="ytm-pill-btn ${active ? "is-on" : ""}">${active && playing ? "再生中" : "▶"}</button>
+                  <div class="ytm-reorder-btns">
+                    <button type="button" class="ytm-move-btn" data-move-up-idx="${idx}" title="1つ上へ移動" aria-label="1つ上へ移動" ${idx === 0 ? "disabled" : ""}>↑</button>
+                    <button type="button" class="ytm-move-btn" data-move-down-idx="${idx}" title="1つ下へ移動" aria-label="1つ下へ移動" ${idx === q.length - 1 ? "disabled" : ""}>↓</button>
+                    <button type="button" class="ytm-pill-btn ${active ? "is-on" : ""}" data-play-queue-idx="${idx}">${active && playing ? "再生中" : "▶"}</button>
+                  </div>
                 </div>
               `;
             }).join("")}</div>`
@@ -1880,12 +1998,129 @@
 
     document.getElementById("backFromQueueBtn").onclick = backToPlayerView;
     document.getElementById("queueToPlaylistsBtn").onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
-    mainEl.querySelectorAll("[data-queue-item-idx]").forEach(el => {
-      el.onclick = () => {
-        const item = q[Number(el.getAttribute("data-queue-item-idx"))];
+
+    mainEl.querySelectorAll("[data-play-queue-idx]").forEach(el => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        const item = q[Number(el.getAttribute("data-play-queue-idx"))];
         if (item) playTrack(item, { autoplay: true, queue: q, playlistName: activePlaylistName });
       };
     });
+
+    mainEl.querySelectorAll("[data-move-up-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-move-up-idx"));
+        reorderQueueItem(idx, idx - 1);
+      };
+    });
+
+    mainEl.querySelectorAll("[data-move-down-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-move-down-idx"));
+        reorderQueueItem(idx, idx + 1);
+      };
+    });
+
+    const listContainer = document.getElementById("queueReorderList");
+    if (listContainer) {
+      let draggedIdx = -1;
+      let dragOverIdx = -1;
+
+      const clearDragClasses = () => {
+        listContainer.querySelectorAll(".ytm-list-item").forEach(row => {
+          row.classList.remove("is-dragging", "is-drag-over");
+        });
+      };
+
+      listContainer.querySelectorAll(".ytm-list-item[data-queue-item-idx]").forEach(row => {
+        row.addEventListener("dragstart", (e) => {
+          draggedIdx = Number(row.getAttribute("data-queue-item-idx"));
+          row.classList.add("is-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", String(draggedIdx)); } catch (_) {}
+          }
+        });
+
+        row.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          const targetIdx = Number(row.getAttribute("data-queue-item-idx"));
+          if (targetIdx !== dragOverIdx) {
+            listContainer.querySelectorAll(".ytm-list-item").forEach(r => r.classList.remove("is-drag-over"));
+            row.classList.add("is-drag-over");
+            dragOverIdx = targetIdx;
+          }
+          if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = "move";
+          }
+        });
+
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("is-drag-over");
+        });
+
+        row.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const targetIdx = Number(row.getAttribute("data-queue-item-idx"));
+          const from = draggedIdx >= 0 ? draggedIdx : Number((e.dataTransfer && e.dataTransfer.getData("text/plain")) || -1);
+          clearDragClasses();
+          draggedIdx = -1;
+          dragOverIdx = -1;
+          if (from >= 0 && targetIdx >= 0 && from !== targetIdx) {
+            reorderQueueItem(from, targetIdx);
+          }
+        });
+
+        row.addEventListener("dragend", () => {
+          clearDragClasses();
+          draggedIdx = -1;
+          dragOverIdx = -1;
+        });
+      });
+
+      listContainer.querySelectorAll(".ytm-drag-handle").forEach(handle => {
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.pointerType !== "touch") return;
+          e.preventDefault();
+          const startRow = handle.closest(".ytm-list-item");
+          if (!startRow) return;
+          const startIdx = Number(startRow.getAttribute("data-queue-item-idx"));
+          let currentTargetIdx = startIdx;
+          startRow.classList.add("is-dragging");
+
+          const onPointerMove = (moveEv) => {
+            const rows = Array.from(listContainer.querySelectorAll(".ytm-list-item[data-queue-item-idx]"));
+            rows.forEach(r => r.classList.remove("is-drag-over"));
+            for (let i = 0; i < rows.length; i++) {
+              const rect = rows[i].getBoundingClientRect();
+              if (moveEv.clientY >= rect.top && moveEv.clientY <= rect.bottom) {
+                currentTargetIdx = Number(rows[i].getAttribute("data-queue-item-idx"));
+                if (currentTargetIdx !== startIdx) {
+                  rows[i].classList.add("is-drag-over");
+                }
+                break;
+              }
+            }
+          };
+
+          const onPointerUp = () => {
+            document.removeEventListener("pointermove", onPointerMove);
+            document.removeEventListener("pointerup", onPointerUp);
+            document.removeEventListener("pointercancel", onPointerUp);
+            clearDragClasses();
+            if (startIdx >= 0 && currentTargetIdx >= 0 && startIdx !== currentTargetIdx) {
+              reorderQueueItem(startIdx, currentTargetIdx);
+            }
+          };
+
+          document.addEventListener("pointermove", onPointerMove);
+          document.addEventListener("pointerup", onPointerUp);
+          document.addEventListener("pointercancel", onPointerUp);
+        });
+      });
+    }
   }
 
   function renderArtistView(artistName, tracks) {
@@ -2070,8 +2305,8 @@
     const artistName = getArtistName(t);
     const ytId = getYouTubeVideoId(t);
     const isVideoActive = mediaMode === "video" && Boolean(ytId);
-    const isLiked = new Set(loadJson(KEY_LIKES, [])).has(key);
-    const isSaved = new Set(loadJson(KEY_SAVED, [])).has(key);
+    const isLiked = new Set(loadLocalPrivateJson(KEY_LIKES, [])).has(key);
+    const isSaved = new Set(loadLocalPrivateJson(KEY_SAVED, [])).has(key);
     const playing = isAudioActivelyPlaying();
     const upNext = getUpNextTrack();
     const lyricsText = getTrackLyrics(t);
@@ -2161,8 +2396,8 @@
         `}
 
         <div class="ytm-sub-actions">
-          <button type="button" class="ytm-pill-btn ${isLiked ? "is-on" : ""}" id="likeBtn">♥ ${isLiked ? "高評価済" : "高評価"}</button>
-          <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn">${isSaved ? "保存済" : "保存"}</button>
+          <button type="button" class="ytm-pill-btn ${isLiked ? "is-on" : ""}" id="likeBtn" title="この端末のみに高評価保存">♥ ${isLiked ? "高評価済" : "高評価"}</button>
+          <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn" title="この端末のみにオフライン保存">${isSaved ? "端末保存済" : "端末保存"}</button>
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
           <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ プレイリスト</button>
