@@ -15,7 +15,7 @@
     background: #ffffff;
     color: #0f0f0f;
     font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding-bottom: 108px;
+    padding-bottom: 124px;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -101,6 +101,11 @@
     border: 1px solid #efefef;
     border-radius: 12px;
   }
+  .tm-card.is-selected,
+  .tm-card.is-playing {
+    background: #f2f2f2;
+    border-color: #0f0f0f;
+  }
   .tm-card-left {
     display: flex;
     align-items: center;
@@ -141,6 +146,8 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .tm-icon-btn {
     padding: 6px 10px;
@@ -152,6 +159,9 @@
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
   }
   .tm-icon-btn.is-on {
     background: #0f0f0f;
@@ -187,6 +197,41 @@
     background: #ffffff;
   }
 
+  .tm-detail-box,
+  .tm-info-panel {
+    margin-top: 16px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+  }
+  .tm-service-links {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .tm-service-link {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #d4d4d4;
+    background: #f9f9f9;
+    color: #0f0f0f;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .tm-lyrics-text {
+    margin-top: 10px;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    color: #0f0f0f;
+  }
+
   .tm-empty {
     padding: 20px;
     text-align: center;
@@ -209,7 +254,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
   .tm-now {
     min-width: 0;
@@ -256,7 +301,12 @@
     <div id="nowTitle" class="tm-now-title">未再生</div>
     <div id="nowSub" class="tm-now-sub">曲を選択して再生してください</div>
   </div>
-  <button type="button" id="togglePlayBtn" class="tm-play-btn">再生/停止</button>
+  <div class="tm-actions">
+    <button type="button" id="toggleLyricsBtn" class="tm-icon-btn">歌詞</button>
+    <a id="barAppleMusicLink" class="tm-icon-btn" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">Apple Music</a>
+    <a id="barAmazonMusicLink" class="tm-icon-btn" href="https://music.amazon.co.jp/" target="_blank" rel="noopener noreferrer">Amazon Music</a>
+    <button type="button" id="togglePlayBtn" class="tm-play-btn">再生/停止</button>
+  </div>
   <audio id="audioEl" preload="none"></audio>
 </div>
 
@@ -279,11 +329,19 @@
   const nowTitleEl = document.getElementById("nowTitle");
   const nowSubEl = document.getElementById("nowSub");
   const togglePlayBtn = document.getElementById("togglePlayBtn");
+  const toggleLyricsBtn = document.getElementById("toggleLyricsBtn");
+  const barAppleMusicLink = document.getElementById("barAppleMusicLink");
+  const barAmazonMusicLink = document.getElementById("barAmazonMusicLink");
   const statusEl = document.getElementById("networkStatus");
 
   let allTracks = [];
   let activeTab = "catalog";
+  let selectedPlaylistId = "";
   let currentTrack = null;
+  let inspectedTrack = null;
+  let showLyricsPanel = false;
+  let playbackQueue = [];
+  let queueIndex = -1;
 
   function updateOnlineBadge() {
     statusEl.textContent = navigator.onLine ? "オンライン" : "オフライン";
@@ -309,10 +367,40 @@
     return !id ? fallbackCover : `https://lh3.googleusercontent.com/d/${id}=s240`;
   }
 
+  function getPlaylistCoverUrl(playlist, trackMap) {
+    const trackKeys = Array.isArray(playlist && playlist.tracks) ? playlist.tracks : [];
+    const firstTrack = trackKeys.length ? trackMap.get(trackKeys[0]) : null;
+    return firstTrack && firstTrack.coverId ? getCoverUrl(firstTrack.coverId) : fallbackCover;
+  }
+
   function getAudioStreamUrl(t) {
     if (t.audioUrl) return String(t.audioUrl);
     if (t.audioId) return `https://docs.google.com/uc?export=download&id=${encodeURIComponent(t.audioId)}`;
     return "";
+  }
+
+  function getAppleMusicUrl(t) {
+    if (t && t.appleMusicUrl) return String(t.appleMusicUrl);
+    const q = encodeURIComponent(`${(t && t.title) || ""} ${(t && t.artist) || ""}`.trim());
+    return q ? `https://music.apple.com/jp/search?term=${q}` : "https://music.apple.com/";
+  }
+
+  function getAmazonMusicUrl(t) {
+    if (t && t.amazonMusicUrl) return String(t.amazonMusicUrl);
+    const q = encodeURIComponent(`${(t && t.title) || ""} ${(t && t.artist) || ""}`.trim());
+    return q ? `https://music.amazon.co.jp/search/${q}` : "https://music.amazon.co.jp/";
+  }
+
+  function getTrackLyrics(t) {
+    if (!t) return "";
+    return String(t.lyrics || t.lyric || t.歌词 || "").trim();
+  }
+
+  function syncPlayerBarLinks(track) {
+    const target = track || currentTrack || inspectedTrack;
+    barAppleMusicLink.href = getAppleMusicUrl(target);
+    barAmazonMusicLink.href = getAmazonMusicUrl(target);
+    toggleLyricsBtn.classList.toggle("is-on", showLyricsPanel);
   }
 
   function escapeHtml(s) {
@@ -424,13 +512,26 @@
 
   function addTrackToFirstPlaylist(track) {
     const pls = getPlaylists();
+    const k = getTrackKey(track);
     if (!pls.length) {
-      pls.push({ id: `pl_${Date.now()}`, name: "マイプレイリスト", tracks: [getTrackKey(track)] });
+      const newId = `pl_${Date.now()}`;
+      pls.push({ id: newId, name: "マイプレイリスト", tracks: [k] });
+      selectedPlaylistId = newId;
     } else {
-      const k = getTrackKey(track);
-      pls[0].tracks = Array.isArray(pls[0].tracks) ? pls[0].tracks : [];
-      if (!pls[0].tracks.includes(k)) pls[0].tracks.push(k);
+      const targetPl = pls.find(p => p.id === selectedPlaylistId) || pls[0];
+      targetPl.tracks = Array.isArray(targetPl.tracks) ? targetPl.tracks : [];
+      if (!targetPl.tracks.includes(k)) targetPl.tracks.push(k);
+      selectedPlaylistId = targetPl.id;
     }
+    saveJson(KEY_PLAYLISTS, pls);
+    renderActiveTab();
+  }
+
+  function removeTrackFromPlaylist(playlistId, trackKey) {
+    const pls = getPlaylists();
+    const targetPl = pls.find(p => p.id === playlistId);
+    if (!targetPl || !Array.isArray(targetPl.tracks)) return;
+    targetPl.tracks = targetPl.tracks.filter(k => k !== trackKey);
     saveJson(KEY_PLAYLISTS, pls);
     renderActiveTab();
   }
@@ -438,9 +539,20 @@
   async function playTrack(track, options) {
     if (!track) return;
     const opts = options || {};
+    if (Array.isArray(opts.queue) && opts.queue.length) {
+      playbackQueue = opts.queue;
+      queueIndex = Math.max(0, playbackQueue.findIndex(t => getTrackKey(t) === getTrackKey(track)));
+    } else {
+      playbackQueue = [track];
+      queueIndex = 0;
+    }
+
     currentTrack = track;
+    inspectedTrack = track;
     nowTitleEl.textContent = track.title || "Untitled";
     nowSubEl.textContent = track.artist || "TSUKA CHANNEL";
+    syncPlayerBarLinks(track);
+    renderActiveTab();
 
     const src = await resolveAudioSrc(track);
     if (src) {
@@ -454,9 +566,16 @@
     }
   }
 
+  audioEl.addEventListener("ended", async () => {
+    if (playbackQueue.length > 1 && queueIndex + 1 < playbackQueue.length) {
+      const nextTrack = playbackQueue[queueIndex + 1];
+      await playTrack(nextTrack, { autoplay: true, queue: playbackQueue });
+    }
+  });
+
   togglePlayBtn.addEventListener("click", async () => {
     if (!audioEl.src && allTracks[0]) {
-      await playTrack(allTracks[0], { autoplay: true });
+      await playTrack(allTracks[0], { autoplay: true, queue: allTracks });
       return;
     }
     if (audioEl.paused) {
@@ -466,21 +585,52 @@
     }
   });
 
+  toggleLyricsBtn.addEventListener("click", () => {
+    if (!inspectedTrack) inspectedTrack = currentTrack || allTracks[0] || null;
+    showLyricsPanel = !showLyricsPanel;
+    syncPlayerBarLinks(inspectedTrack);
+    renderActiveTab();
+  });
+
+  function renderTrackInfoAndLyricsPanel() {
+    const target = inspectedTrack || currentTrack || allTracks[0] || null;
+    if (!target) return "";
+    const lyricsText = getTrackLyrics(target);
+    const appleUrl = getAppleMusicUrl(target);
+    const amazonUrl = getAmazonMusicUrl(target);
+
+    return `
+      <div class="tm-info-panel">
+        <div class="tm-title">${escapeHtml(target.title || "Untitled")} — ${escapeHtml(target.artist || "TSUKA CHANNEL")}</div>
+        <div class="tm-service-links">
+          <a class="tm-service-link" href="${escapeHtml(appleUrl)}" target="_blank" rel="noopener noreferrer">Apple Music で開く</a>
+          <a class="tm-service-link" href="${escapeHtml(amazonUrl)}" target="_blank" rel="noopener noreferrer">Amazon Music で開く</a>
+          <button type="button" class="tm-icon-btn ${showLyricsPanel ? "is-on" : ""}" id="inlineLyricsToggle">${showLyricsPanel ? "歌詞を隠す" : "歌詞を見る"}</button>
+        </div>
+        ${showLyricsPanel
+          ? `<div class="tm-lyrics-text">${lyricsText ? escapeHtml(lyricsText) : "この曲の歌詞データはまだ登録されていません。"}</div>`
+          : ""}
+      </div>
+    `;
+  }
+
   function renderTrackList(list, emptyMsg, extraBadgeFn) {
     if (!list.length) {
       return `<div class="tm-empty">${escapeHtml(emptyMsg)}</div>`;
     }
     const likeSet = new Set(getLikes());
     const savedSet = new Set(getSaved());
+    const currentKey = currentTrack ? getTrackKey(currentTrack) : "";
 
-    return `<div class="tm-list">${list.map(t => {
+    return `<div class="tm-list">${list.map((t, idx) => {
       const k = getTrackKey(t);
       const isLiked = likeSet.has(k);
       const isSaved = savedSet.has(k);
-      const badge = extraBadgeFn ? extraBadgeFn(t) : "";
+      const isPlaying = currentKey === k;
+      const badge = extraBadgeFn ? extraBadgeFn(t, idx) : "";
       const subText = badge ? `${badge} · ${t.artist || "TSUKA CHANNEL"}` : (t.artist || "TSUKA CHANNEL");
       return `
-        <div class="tm-card">
+        <div class="tm-card ${isPlaying ? "is-playing" : ""}">
           <div class="tm-card-left" data-play-key="${escapeHtml(k)}">
             <img class="tm-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
             <div class="tm-meta">
@@ -489,14 +639,60 @@
             </div>
           </div>
           <div class="tm-actions">
+            <button type="button" class="tm-icon-btn" data-lyrics-key="${escapeHtml(k)}">歌詞</button>
             <button type="button" class="tm-icon-btn ${isLiked ? "is-on" : ""}" data-like-key="${escapeHtml(k)}">♥</button>
             <button type="button" class="tm-icon-btn ${isSaved ? "is-on" : ""}" data-save-key="${escapeHtml(k)}">${isSaved ? "保存済" : "保存"}</button>
             <button type="button" class="tm-icon-btn" data-pl-key="${escapeHtml(k)}">+PL</button>
-            <button type="button" class="tm-play-btn" data-play-key="${escapeHtml(k)}">再生</button>
+            <button type="button" class="tm-play-btn" data-play-key="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
           </div>
         </div>
       `;
     }).join("")}</div>`;
+  }
+
+  function renderPlaylistDetail(playlist, trackMap) {
+    if (!playlist) return "";
+    const trackKeys = Array.isArray(playlist.tracks) ? playlist.tracks : [];
+    const tracksInPl = trackKeys.map(k => trackMap.get(k)).filter(Boolean);
+    const firstKey = tracksInPl[0] ? getTrackKey(tracksInPl[0]) : "";
+    const currentKey = currentTrack ? getTrackKey(currentTrack) : "";
+
+    const rowsHtml = tracksInPl.length
+      ? `<div class="tm-list">${tracksInPl.map((t, index) => {
+          const k = getTrackKey(t);
+          const isPlaying = currentKey === k;
+          return `
+            <div class="tm-card ${isPlaying ? "is-playing" : ""}">
+              <div class="tm-card-left" data-pl-play-key="${escapeHtml(k)}">
+                <img class="tm-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
+                <div class="tm-meta">
+                  <div class="tm-title">${escapeHtml(`${index + 1}. ${t.title || "Untitled"}`)}</div>
+                  <div class="tm-sub">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
+                </div>
+              </div>
+              <div class="tm-actions">
+                <button type="button" class="tm-icon-btn" data-lyrics-key="${escapeHtml(k)}">歌詞</button>
+                <button type="button" class="tm-icon-btn" data-remove-pl-id="${escapeHtml(playlist.id)}" data-remove-track-key="${escapeHtml(k)}">除外</button>
+                <button type="button" class="tm-play-btn" data-pl-play-key="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
+              </div>
+            </div>
+          `;
+        }).join("")}</div>`
+      : `<div class="tm-empty">このプレイリストにはまだ曲がありません。曲一覧などの「+PL」から追加できます。</div>`;
+
+    return `
+      <div class="tm-detail-box">
+        <div class="tm-card-left" style="cursor:default;margin-bottom:12px;">
+          <img class="tm-cover" src="${escapeHtml(getPlaylistCoverUrl(playlist, trackMap))}" alt="">
+          <div class="tm-meta" style="flex:1;">
+            <div class="tm-title">${escapeHtml(playlist.name || "名称未設定")}</div>
+            <div class="tm-sub">収録曲 ${tracksInPl.length}曲（先頭曲のカバーを表示）</div>
+          </div>
+          ${firstKey ? `<button type="button" class="tm-play-btn" data-pl-play-key="${escapeHtml(firstKey)}">先頭から再生</button>` : ""}
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
   }
 
   function renderActiveTab() {
@@ -510,20 +706,31 @@
       mainEl.innerHTML = `
         <h2 class="tm-section-title">すべての曲</h2>
         ${renderTrackList(allTracks, "曲データがありません。")}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
     } else if (activeTab === "playlists") {
       const pls = getPlaylists();
+      if (!selectedPlaylistId && pls[0]) {
+        selectedPlaylistId = pls[0].id;
+      }
+      const activePl = pls.find(p => p.id === selectedPlaylistId) || pls[0] || null;
+
       const cardsHtml = pls.length
         ? `<div class="tm-list">${pls.map((pl, idx) => {
+            const trackCount = (pl.tracks || []).length;
             const firstTrackKey = (pl.tracks || [])[0];
+            const isSelected = activePl && pl.id === activePl.id;
             return `
-              <div class="tm-card">
-                <div class="tm-meta">
-                  <div class="tm-title">${escapeHtml(pl.name || `プレイリスト ${idx + 1}`)}</div>
-                  <div class="tm-sub">${(pl.tracks || []).length}曲</div>
+              <div class="tm-card ${isSelected ? "is-selected" : ""}">
+                <div class="tm-card-left" data-select-pl="${escapeHtml(pl.id)}">
+                  <img class="tm-cover" src="${escapeHtml(getPlaylistCoverUrl(pl, trackMap))}" alt="">
+                  <div class="tm-meta">
+                    <div class="tm-title">${escapeHtml(pl.name || `プレイリスト ${idx + 1}`)}</div>
+                    <div class="tm-sub">${trackCount}曲 · タップで中身を表示</div>
+                  </div>
                 </div>
                 <div class="tm-actions">
-                  ${firstTrackKey ? `<button type="button" class="tm-play-btn" data-play-key="${escapeHtml(firstTrackKey)}">再生</button>` : ""}
+                  ${firstTrackKey ? `<button type="button" class="tm-play-btn" data-select-pl="${escapeHtml(pl.id)}" data-pl-play-key="${escapeHtml(firstTrackKey)}">再生</button>` : ""}
                 </div>
               </div>
             `;
@@ -537,6 +744,8 @@
           <button type="submit" class="tm-play-btn">作成</button>
         </form>
         ${cardsHtml}
+        ${activePl ? renderPlaylistDetail(activePl, trackMap) : ""}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
 
       const form = document.getElementById("createPlForm");
@@ -547,22 +756,61 @@
           const name = (input && input.value || "").trim();
           if (!name) return;
           const next = getPlaylists();
-          next.push({ id: `pl_${Date.now()}`, name, tracks: [] });
+          const newId = `pl_${Date.now()}`;
+          next.push({ id: newId, name, tracks: [] });
+          selectedPlaylistId = newId;
           saveJson(KEY_PLAYLISTS, next);
           renderActiveTab();
         };
       }
+
+      mainEl.querySelectorAll("[data-select-pl]").forEach(el => {
+        el.onclick = (e) => {
+          const plId = el.getAttribute("data-select-pl");
+          selectedPlaylistId = plId;
+          const playKey = el.getAttribute("data-pl-play-key");
+          if (playKey) {
+            e.stopPropagation();
+            const plObj = getPlaylists().find(p => p.id === plId);
+            const q = ((plObj && plObj.tracks) || []).map(k => trackMap.get(k)).filter(Boolean);
+            const t = trackMap.get(playKey);
+            if (t) playTrack(t, { autoplay: true, queue: q });
+            return;
+          }
+          renderActiveTab();
+        };
+      });
+
+      mainEl.querySelectorAll("[data-pl-play-key]").forEach(el => {
+        if (el.hasAttribute("data-select-pl")) return;
+        el.onclick = () => {
+          const plObj = getPlaylists().find(p => p.id === selectedPlaylistId);
+          const q = ((plObj && plObj.tracks) || []).map(k => trackMap.get(k)).filter(Boolean);
+          const t = trackMap.get(el.getAttribute("data-pl-play-key"));
+          if (t) playTrack(t, { autoplay: true, queue: q });
+        };
+      });
+
+      mainEl.querySelectorAll("[data-remove-pl-id]").forEach(btn => {
+        btn.onclick = () => {
+          const plId = btn.getAttribute("data-remove-pl-id");
+          const tKey = btn.getAttribute("data-remove-track-key");
+          removeTrackFromPlaylist(plId, tKey);
+        };
+      });
     } else if (activeTab === "likes") {
       const items = getLikes().map(k => trackMap.get(k)).filter(Boolean);
       mainEl.innerHTML = `
         <h2 class="tm-section-title">高評価した曲</h2>
         ${renderTrackList(items, "高評価した曲がまだありません。")}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
     } else if (activeTab === "saved") {
       const items = getSaved().map(k => trackMap.get(k)).filter(Boolean);
       mainEl.innerHTML = `
         <h2 class="tm-section-title">保存した曲（オフライン再生）</h2>
         ${renderTrackList(items, "オフライン保存された曲がまだありません。", () => "オフライン保存")}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
     } else if (activeTab === "recap") {
       const monthPlays = getMonthPlaysMap()[getMonthKey()] || {};
@@ -580,6 +828,7 @@
             return `#${idx + 1}（${ranked[idx].count}回再生）`;
           }
         )}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
     } else if (activeTab === "pickup") {
       const slots = loadJson(KEY_CUSTOM_SLOTS, {});
@@ -589,13 +838,25 @@
       mainEl.innerHTML = `
         <h2 class="tm-section-title">ピックアップ（一番再生・好み）</h2>
         ${renderTrackList(pickupItems, "ピックアップ対象の曲がありません。", (t, idx) => idx === 0 ? "一番再生" : "あなたの好み")}
+        ${renderTrackInfoAndLyricsPanel()}
       `;
     }
 
     mainEl.querySelectorAll("[data-play-key]").forEach(el => {
       el.onclick = () => {
         const t = trackMap.get(el.getAttribute("data-play-key"));
-        if (t) playTrack(t, { autoplay: true });
+        if (t) playTrack(t, { autoplay: true, queue: allTracks });
+      };
+    });
+    mainEl.querySelectorAll("[data-lyrics-key]").forEach(btn => {
+      btn.onclick = () => {
+        const t = trackMap.get(btn.getAttribute("data-lyrics-key"));
+        if (!t) return;
+        const sameTrack = inspectedTrack && getTrackKey(inspectedTrack) === getTrackKey(t);
+        inspectedTrack = t;
+        showLyricsPanel = sameTrack ? !showLyricsPanel : true;
+        syncPlayerBarLinks(t);
+        renderActiveTab();
       };
     });
     mainEl.querySelectorAll("[data-like-key]").forEach(el => {
@@ -616,6 +877,15 @@
         if (t) addTrackToFirstPlaylist(t);
       };
     });
+
+    const inlineToggle = document.getElementById("inlineLyricsToggle");
+    if (inlineToggle) {
+      inlineToggle.onclick = () => {
+        showLyricsPanel = !showLyricsPanel;
+        syncPlayerBarLinks(inspectedTrack);
+        renderActiveTab();
+      };
+    }
   }
 
   function applyUrlRoute() {
@@ -640,7 +910,10 @@
 
     if (trackKey) {
       const target = allTracks.find(t => getTrackKey(t) === trackKey);
-      if (target) playTrack(target, { autoplay: false });
+      if (target) {
+        inspectedTrack = target;
+        playTrack(target, { autoplay: false });
+      }
     }
   }
 
@@ -660,6 +933,10 @@
       allTracks = [];
     }
     window.allTracks = allTracks;
+    if (!inspectedTrack && allTracks[0]) {
+      inspectedTrack = allTracks[0];
+    }
+    syncPlayerBarLinks(inspectedTrack);
     applyUrlRoute();
   }
 
