@@ -740,6 +740,7 @@
       <div id="networkStatus" class="ytm-badge">オンライン</div>
       <button type="button" id="kebabBtn" class="ytm-kebab-btn" aria-label="メニュー" aria-expanded="false">⋮</button>
       <div id="kebabMenu" class="ytm-kebab-menu" role="menu">
+        <button type="button" class="ytm-menu-item" data-action="go-likes">高評価した曲へ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-playlists">プレイリストへ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
@@ -787,6 +788,7 @@
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
   const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
   const PLAYLISTS_PAGE_URL = "./playlists.html";
+  const LIKES_PAGE_URL = "./likes.html";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
@@ -1185,6 +1187,29 @@
         const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
         if (opened) {
           statusNotice = `再生を維持したままプレイリスト画面を別タブで開きました${activePlaylistName ? `（♪ ${activePlaylistName}）` : ""}。`;
+          renderView();
+          return;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      window.location.assign(targetUrl);
+    } catch (_) {
+      window.location.href = targetUrl;
+    }
+  }
+
+  function goToLikesPageWhilePlaying() {
+    savePlaybackSnapshotForSiteReturn();
+    const targetUrl = new URL(LIKES_PAGE_URL, window.location.href).toString();
+    const stillPlaying = isAudioActivelyPlaying();
+
+    if (stillPlaying) {
+      try {
+        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+        if (opened) {
+          statusNotice = "再生を維持したまま高評価した曲一覧を別タブで開きました。";
           renderView();
           return;
         }
@@ -1908,6 +1933,10 @@
       const target = currentTrack || allTracks[0] || null;
       closeKebabMenu();
 
+      if (action === "go-likes") {
+        goToLikesPageWhilePlaying();
+        return;
+      }
       if (action === "go-playlists") {
         goToPlaylistsPageWhilePlaying(activePlaylistName);
         return;
@@ -2397,6 +2426,7 @@
 
         <div class="ytm-sub-actions">
           <button type="button" class="ytm-pill-btn ${isLiked ? "is-on" : ""}" id="likeBtn" title="この端末のみに高評価保存">♥ ${isLiked ? "高評価済" : "高評価"}</button>
+          <button type="button" class="ytm-pill-btn" id="likesListJumpBtn" title="高評価した曲一覧へ移動">♥ 高評価した曲</button>
           <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn" title="この端末のみにオフライン保存">${isSaved ? "端末保存済" : "端末保存"}</button>
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
@@ -2456,6 +2486,10 @@
     const playlistsJumpBtn = document.getElementById("playlistsJumpBtn");
     if (playlistsJumpBtn) {
       playlistsJumpBtn.onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
+    }
+    const likesListJumpBtn = document.getElementById("likesListJumpBtn");
+    if (likesListJumpBtn) {
+      likesListJumpBtn.onclick = () => goToLikesPageWhilePlaying();
     }
 
     const slider = document.getElementById("seekSlider");
