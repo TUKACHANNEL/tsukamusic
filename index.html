@@ -15,30 +15,44 @@
     background: #ffffff;
     color: #0f0f0f;
     font-family: 'Roboto', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-    padding-bottom: 124px;
+    padding-bottom: 104px;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .tm-header {
+  .ytm-top {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
+    background: #ffffff;
     border-bottom: 1px solid #efefef;
-    padding: 12px 16px;
+  }
+  .ytm-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 12px 16px 8px;
     gap: 10px;
   }
-  .tm-brand {
-    font-size: 18px;
+  .ytm-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
     font-weight: 900;
     letter-spacing: -0.02em;
-    color: #0f0f0f;
   }
-  .tm-status {
+  .ytm-logo-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #0f0f0f;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .ytm-badge {
     font-size: 11px;
     font-weight: 700;
     color: #606060;
@@ -48,15 +62,13 @@
     white-space: nowrap;
   }
 
-  .tm-nav {
+  .ytm-tabs {
     display: flex;
     gap: 6px;
-    padding: 10px 16px;
+    padding: 4px 16px 12px;
     overflow-x: auto;
-    border-bottom: 1px solid #efefef;
-    background: #ffffff;
   }
-  .tm-nav-btn {
+  .ytm-tab {
     padding: 7px 14px;
     border-radius: 999px;
     border: 1px solid #e5e5e5;
@@ -68,94 +80,89 @@
     cursor: pointer;
     font-family: inherit;
   }
-  .tm-nav-btn.is-active {
+  .ytm-tab.is-active {
     background: #0f0f0f;
     color: #ffffff;
     border-color: #0f0f0f;
   }
 
-  .tm-main {
-    max-width: 820px;
+  .ytm-container {
+    max-width: 860px;
     margin: 0 auto;
     padding: 16px;
   }
-  .tm-section-title {
-    font-size: 16px;
-    font-weight: 900;
-    margin-bottom: 12px;
-    color: #0f0f0f;
-  }
 
-  .tm-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .tm-card {
+  .ytm-now-card {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 18px;
+    padding: 16px;
     background: #f9f9f9;
     border: 1px solid #efefef;
-    border-radius: 12px;
+    border-radius: 20px;
+    margin-bottom: 18px;
   }
-  .tm-card.is-selected,
-  .tm-card.is-playing {
-    background: #f2f2f2;
-    border-color: #0f0f0f;
+  @media (max-width: 600px) {
+    .ytm-now-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
-  .tm-card-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    flex: 1;
-    cursor: pointer;
-  }
-  .tm-cover {
-    width: 48px;
-    height: 48px;
-    border-radius: 8px;
+  .ytm-hero-art {
+    width: 148px;
+    height: 148px;
+    border-radius: 14px;
     object-fit: cover;
     background: #e5e5e5;
     flex-shrink: 0;
   }
-  .tm-meta {
+  .ytm-hero-info {
+    flex: 1;
     min-width: 0;
+    width: 100%;
   }
-  .tm-title {
-    font-size: 14px;
+  .ytm-hero-kicker {
+    font-size: 11px;
     font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .tm-sub {
-    font-size: 12px;
     color: #606060;
-    margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-bottom: 4px;
   }
-
-  .tm-actions {
+  .ytm-hero-title {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.3;
+    color: #0f0f0f;
+  }
+  .ytm-hero-artist {
+    font-size: 13px;
+    color: #606060;
+    margin-top: 4px;
+  }
+  .ytm-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
+    gap: 8px;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    margin-top: 12px;
   }
-  .tm-icon-btn {
-    padding: 6px 10px;
+  .ytm-primary-btn {
+    padding: 8px 18px;
     border-radius: 999px;
-    border: 1px solid #dcdcdc;
+    border: none;
+    background: #0f0f0f;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ytm-chip-btn {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid #d8d8d8;
     background: #ffffff;
     color: #0f0f0f;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
@@ -163,86 +170,171 @@
     display: inline-flex;
     align-items: center;
   }
-  .tm-icon-btn.is-on {
+  .ytm-chip-btn.is-on {
     background: #0f0f0f;
     color: #ffffff;
     border-color: #0f0f0f;
   }
-  .tm-play-btn {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: none;
-    background: #0f0f0f;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: inherit;
-  }
 
-  .tm-pl-form {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .tm-input {
-    flex: 1;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid #d4d4d4;
-    border-radius: 10px;
-    font-size: 13px;
-    font-family: inherit;
-    color: #0f0f0f;
-    background: #ffffff;
-  }
-
-  .tm-detail-box,
-  .tm-info-panel {
-    margin-top: 16px;
-    padding: 14px;
+  .ytm-panel {
+    margin-bottom: 18px;
+    padding: 14px 16px;
     background: #ffffff;
     border: 1px solid #e5e5e5;
-    border-radius: 12px;
+    border-radius: 16px;
   }
-  .tm-service-links {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-  }
-  .tm-service-link {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid #d4d4d4;
-    background: #f9f9f9;
-    color: #0f0f0f;
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .tm-lyrics-text {
-    margin-top: 10px;
-    padding: 12px;
-    background: #f9f9f9;
-    border-radius: 10px;
+  .ytm-lyrics {
     font-size: 13px;
-    line-height: 1.75;
+    line-height: 1.8;
     white-space: pre-wrap;
     color: #0f0f0f;
   }
 
-  .tm-empty {
+  .ytm-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .ytm-section-title {
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  /* YouTube Music 風 プレイリスト詳細ヘッダー */
+  .ytm-pl-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px;
+    background: #f9f9f9;
+    border: 1px solid #efefef;
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .ytm-pl-banner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .ytm-pl-cover {
+    width: 112px;
+    height: 112px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #e5e5e5;
+    flex-shrink: 0;
+  }
+  .ytm-pl-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f0f0f;
+  }
+  .ytm-pl-meta {
+    font-size: 12px;
+    color: #606060;
+    margin-top: 4px;
+  }
+  .ytm-track-index {
+    width: 22px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #606060;
+    flex-shrink: 0;
+  }
+
+  .ytm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ytm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #f9f9f9;
+    border: 1px solid #efefef;
+    border-radius: 14px;
+  }
+  .ytm-row.is-selected,
+  .ytm-row.is-playing {
+    background: #f2f2f2;
+    border-color: #0f0f0f;
+  }
+  .ytm-row-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .ytm-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #e5e5e5;
+    flex-shrink: 0;
+  }
+  .ytm-row-text {
+    min-width: 0;
+  }
+  .ytm-row-title {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ytm-row-sub {
+    font-size: 12px;
+    color: #606060;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ytm-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .ytm-pl-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ytm-input {
+    flex: 1;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid #d4d4d4;
+    background: #ffffff;
+    color: #0f0f0f;
+    font-size: 13px;
+    font-family: inherit;
+  }
+
+  .ytm-empty {
     padding: 20px;
     text-align: center;
     font-size: 13px;
     color: #606060;
     background: #f9f9f9;
     border: 1px solid #efefef;
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
-  .tm-player-bar {
+  .ytm-mini-bar {
     position: fixed;
     left: 0;
     right: 0;
@@ -250,24 +342,35 @@
     z-index: 30;
     background: #ffffff;
     border-top: 1px solid #e5e5e5;
-    padding: 10px 16px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
   }
-  .tm-now {
+  .ytm-mini-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     min-width: 0;
     flex: 1;
   }
-  .tm-now-title {
+  .ytm-mini-cover {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #e5e5e5;
+    flex-shrink: 0;
+  }
+  .ytm-mini-title {
     font-size: 13px;
     font-weight: 900;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .tm-now-sub {
+  .ytm-mini-sub {
     font-size: 11px;
     color: #606060;
     white-space: nowrap;
@@ -278,34 +381,42 @@
 </head>
 <body>
 
-<header class="tm-header">
-  <div class="tm-brand">TSUKAmusic</div>
-  <div id="networkStatus" class="tm-status">オンライン</div>
-</header>
+<div class="ytm-top">
+  <header class="ytm-header">
+    <div class="ytm-logo">
+      <span class="ytm-logo-mark">▶</span>
+      <span>TSUKAmusic</span>
+    </div>
+    <div id="networkStatus" class="ytm-badge">オンライン</div>
+  </header>
 
-<nav id="tabNav" class="tm-nav" aria-label="メインタブ">
-  <button type="button" class="tm-nav-btn is-active" data-tab="catalog">曲一覧</button>
-  <button type="button" class="tm-nav-btn" data-tab="playlists">プレイリスト</button>
-  <button type="button" class="tm-nav-btn" data-tab="likes">高評価</button>
-  <button type="button" class="tm-nav-btn" data-tab="saved">保存（オフライン）</button>
-  <button type="button" class="tm-nav-btn" data-tab="recap">月別まとめ</button>
-  <button type="button" class="tm-nav-btn" data-tab="pickup">ピックアップ</button>
-</nav>
+  <nav id="tabNav" class="ytm-tabs" aria-label="タブ">
+    <button type="button" class="ytm-tab is-active" data-tab="catalog">曲一覧</button>
+    <button type="button" class="ytm-tab" data-tab="playlists">プレイリスト</button>
+    <button type="button" class="ytm-tab" data-tab="likes">高評価</button>
+    <button type="button" class="ytm-tab" data-tab="saved">保存（オフライン）</button>
+    <button type="button" class="ytm-tab" data-tab="recap">月別まとめ</button>
+    <button type="button" class="ytm-tab" data-tab="pickup">ピックアップ</button>
+  </nav>
+</div>
 
-<main id="appMain" class="tm-main">
-  <div class="tm-empty">曲データを読み込み中...</div>
+<main id="appMain" class="ytm-container">
+  <div class="ytm-empty">曲データを読み込み中...</div>
 </main>
 
-<div class="tm-player-bar">
-  <div class="tm-now">
-    <div id="nowTitle" class="tm-now-title">未再生</div>
-    <div id="nowSub" class="tm-now-sub">曲を選択して再生してください</div>
+<div class="ytm-mini-bar">
+  <div class="ytm-mini-left">
+    <img id="miniCover" class="ytm-mini-cover" src="" alt="">
+    <div class="ytm-row-text">
+      <div id="miniTitle" class="ytm-mini-title">未再生</div>
+      <div id="miniSub" class="ytm-mini-sub">曲を選択して再生</div>
+    </div>
   </div>
-  <div class="tm-actions">
-    <button type="button" id="toggleLyricsBtn" class="tm-icon-btn">歌詞</button>
-    <a id="barAppleMusicLink" class="tm-icon-btn" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">Apple Music</a>
-    <a id="barAmazonMusicLink" class="tm-icon-btn" href="https://music.amazon.co.jp/" target="_blank" rel="noopener noreferrer">Amazon Music</a>
-    <button type="button" id="togglePlayBtn" class="tm-play-btn">再生/停止</button>
+  <div class="ytm-row-actions">
+    <button type="button" id="miniLyricsBtn" class="ytm-chip-btn">歌詞</button>
+    <a id="miniAppleLink" class="ytm-chip-btn" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">Apple</a>
+    <a id="miniAmazonLink" class="ytm-chip-btn" href="https://music.amazon.co.jp/" target="_blank" rel="noopener noreferrer">Amazon</a>
+    <button type="button" id="miniToggleBtn" class="ytm-primary-btn">再生/停止</button>
   </div>
   <audio id="audioEl" preload="none"></audio>
 </div>
@@ -321,25 +432,30 @@
   const KEY_MONTHLY_PLAYS = "tsukamusic_private_monthly_plays_v1";
   const KEY_CUSTOM_SLOTS = "tsukamusic_private_custom_slots_v1";
 
-  const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23e5e5e5'/%3E%3C/svg%3E";
+  const fallbackCover = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Crect width='160' height='160' fill='%23e5e5e5'/%3E%3C/svg%3E";
 
   const navButtons = Array.from(document.querySelectorAll("#tabNav [data-tab]"));
   const mainEl = document.getElementById("appMain");
   const audioEl = document.getElementById("audioEl");
-  const nowTitleEl = document.getElementById("nowTitle");
-  const nowSubEl = document.getElementById("nowSub");
-  const togglePlayBtn = document.getElementById("togglePlayBtn");
-  const toggleLyricsBtn = document.getElementById("toggleLyricsBtn");
-  const barAppleMusicLink = document.getElementById("barAppleMusicLink");
-  const barAmazonMusicLink = document.getElementById("barAmazonMusicLink");
   const statusEl = document.getElementById("networkStatus");
+
+  const miniCoverEl = document.getElementById("miniCover");
+  const miniTitleEl = document.getElementById("miniTitle");
+  const miniSubEl = document.getElementById("miniSub");
+  const miniToggleBtn = document.getElementById("miniToggleBtn");
+  const miniLyricsBtn = document.getElementById("miniLyricsBtn");
+  const miniAppleLink = document.getElementById("miniAppleLink");
+  const miniAmazonLink = document.getElementById("miniAmazonLink");
+
+  miniCoverEl.src = fallbackCover;
 
   let allTracks = [];
   let activeTab = "catalog";
+  let openedPlaylistId = "";
   let selectedPlaylistId = "";
   let currentTrack = null;
-  let inspectedTrack = null;
-  let showLyricsPanel = false;
+  let activeTrackView = null;
+  let showLyrics = false;
   let playbackQueue = [];
   let queueIndex = -1;
 
@@ -364,16 +480,17 @@
   }
 
   function getCoverUrl(id) {
-    return !id ? fallbackCover : `https://lh3.googleusercontent.com/d/${id}=s240`;
+    return !id ? fallbackCover : `https://lh3.googleusercontent.com/d/${id}=s320`;
   }
 
   function getPlaylistCoverUrl(playlist, trackMap) {
-    const trackKeys = Array.isArray(playlist && playlist.tracks) ? playlist.tracks : [];
-    const firstTrack = trackKeys.length ? trackMap.get(trackKeys[0]) : null;
-    return firstTrack && firstTrack.coverId ? getCoverUrl(firstTrack.coverId) : fallbackCover;
+    const keys = Array.isArray(playlist && playlist.tracks) ? playlist.tracks : [];
+    const first = keys.length ? trackMap.get(keys[0]) : null;
+    return first && first.coverId ? getCoverUrl(first.coverId) : fallbackCover;
   }
 
   function getAudioStreamUrl(t) {
+    if (!t) return "";
     if (t.audioUrl) return String(t.audioUrl);
     if (t.audioId) return `https://docs.google.com/uc?export=download&id=${encodeURIComponent(t.audioId)}`;
     return "";
@@ -394,13 +511,6 @@
   function getTrackLyrics(t) {
     if (!t) return "";
     return String(t.lyrics || t.lyric || t.歌词 || "").trim();
-  }
-
-  function syncPlayerBarLinks(track) {
-    const target = track || currentTrack || inspectedTrack;
-    barAppleMusicLink.href = getAppleMusicUrl(target);
-    barAmazonMusicLink.href = getAmazonMusicUrl(target);
-    toggleLyricsBtn.classList.toggle("is-on", showLyricsPanel);
   }
 
   function escapeHtml(s) {
@@ -456,6 +566,16 @@
     saveJson(KEY_MONTHLY_PLAYS, allMonths);
   }
 
+  function syncPlayerChrome(track) {
+    const t = track || currentTrack || activeTrackView || allTracks[0] || null;
+    miniCoverEl.src = t && t.coverId ? getCoverUrl(t.coverId) : fallbackCover;
+    miniTitleEl.textContent = (currentTrack && currentTrack.title) || (t && t.title) || "未再生";
+    miniSubEl.textContent = (currentTrack && currentTrack.artist) || (t && t.artist) || "曲を選択して再生";
+    miniAppleLink.href = getAppleMusicUrl(t);
+    miniAmazonLink.href = getAmazonMusicUrl(t);
+    miniLyricsBtn.classList.toggle("is-on", showLyrics);
+  }
+
   async function resolveAudioSrc(track) {
     const url = getAudioStreamUrl(track);
     if (!url) return "";
@@ -472,70 +592,6 @@
     return url;
   }
 
-  async function toggleOfflineSave(track) {
-    const key = getTrackKey(track);
-    const saved = new Set(getSaved());
-    const url = getAudioStreamUrl(track);
-
-    if (saved.has(key)) {
-      saved.delete(key);
-      if ("caches" in window && url) {
-        try {
-          const cache = await caches.open(OFFLINE_CACHE_NAME);
-          await cache.delete(url);
-        } catch (_) {}
-      }
-    } else {
-      saved.add(key);
-      if ("caches" in window && url) {
-        try {
-          const cache = await caches.open(OFFLINE_CACHE_NAME);
-          await cache.add(url);
-        } catch (_) {}
-      }
-    }
-    saveJson(KEY_SAVED, Array.from(saved));
-    renderActiveTab();
-  }
-
-  function toggleLike(track) {
-    const key = getTrackKey(track);
-    const likes = new Set(getLikes());
-    if (likes.has(key)) {
-      likes.delete(key);
-    } else {
-      likes.add(key);
-    }
-    saveJson(KEY_LIKES, Array.from(likes));
-    renderActiveTab();
-  }
-
-  function addTrackToFirstPlaylist(track) {
-    const pls = getPlaylists();
-    const k = getTrackKey(track);
-    if (!pls.length) {
-      const newId = `pl_${Date.now()}`;
-      pls.push({ id: newId, name: "マイプレイリスト", tracks: [k] });
-      selectedPlaylistId = newId;
-    } else {
-      const targetPl = pls.find(p => p.id === selectedPlaylistId) || pls[0];
-      targetPl.tracks = Array.isArray(targetPl.tracks) ? targetPl.tracks : [];
-      if (!targetPl.tracks.includes(k)) targetPl.tracks.push(k);
-      selectedPlaylistId = targetPl.id;
-    }
-    saveJson(KEY_PLAYLISTS, pls);
-    renderActiveTab();
-  }
-
-  function removeTrackFromPlaylist(playlistId, trackKey) {
-    const pls = getPlaylists();
-    const targetPl = pls.find(p => p.id === playlistId);
-    if (!targetPl || !Array.isArray(targetPl.tracks)) return;
-    targetPl.tracks = targetPl.tracks.filter(k => k !== trackKey);
-    saveJson(KEY_PLAYLISTS, pls);
-    renderActiveTab();
-  }
-
   async function playTrack(track, options) {
     if (!track) return;
     const opts = options || {};
@@ -548,11 +604,9 @@
     }
 
     currentTrack = track;
-    inspectedTrack = track;
-    nowTitleEl.textContent = track.title || "Untitled";
-    nowSubEl.textContent = track.artist || "TSUKA CHANNEL";
-    syncPlayerBarLinks(track);
-    renderActiveTab();
+    activeTrackView = track;
+    syncPlayerChrome(track);
+    renderApp();
 
     const src = await resolveAudioSrc(track);
     if (src) {
@@ -566,14 +620,20 @@
     }
   }
 
-  audioEl.addEventListener("ended", async () => {
-    if (playbackQueue.length > 1 && queueIndex + 1 < playbackQueue.length) {
-      const nextTrack = playbackQueue[queueIndex + 1];
-      await playTrack(nextTrack, { autoplay: true, queue: playbackQueue });
+  async function stepQueue(delta) {
+    if (!playbackQueue.length) {
+      if (allTracks.length) await playTrack(allTracks[0], { autoplay: true, queue: allTracks });
+      return;
     }
+    const nextIdx = (queueIndex + delta + playbackQueue.length) % playbackQueue.length;
+    await playTrack(playbackQueue[nextIdx], { autoplay: true, queue: playbackQueue });
+  }
+
+  audioEl.addEventListener("ended", () => {
+    stepQueue(1);
   });
 
-  togglePlayBtn.addEventListener("click", async () => {
+  miniToggleBtn.addEventListener("click", async () => {
     if (!audioEl.src && allTracks[0]) {
       await playTrack(allTracks[0], { autoplay: true, queue: allTracks });
       return;
@@ -585,232 +645,247 @@
     }
   });
 
-  toggleLyricsBtn.addEventListener("click", () => {
-    if (!inspectedTrack) inspectedTrack = currentTrack || allTracks[0] || null;
-    showLyricsPanel = !showLyricsPanel;
-    syncPlayerBarLinks(inspectedTrack);
-    renderActiveTab();
+  miniLyricsBtn.addEventListener("click", () => {
+    if (!activeTrackView) activeTrackView = currentTrack || allTracks[0] || null;
+    showLyrics = !showLyrics;
+    syncPlayerChrome(activeTrackView);
+    renderApp();
   });
 
-  function renderTrackInfoAndLyricsPanel() {
-    const target = inspectedTrack || currentTrack || allTracks[0] || null;
-    if (!target) return "";
-    const lyricsText = getTrackLyrics(target);
-    const appleUrl = getAppleMusicUrl(target);
-    const amazonUrl = getAmazonMusicUrl(target);
+  function toggleLike(track) {
+    const key = getTrackKey(track);
+    const set = new Set(getLikes());
+    if (set.has(key)) set.delete(key); else set.add(key);
+    saveJson(KEY_LIKES, Array.from(set));
+    renderApp();
+  }
+
+  async function toggleSaved(track) {
+    const key = getTrackKey(track);
+    const set = new Set(getSaved());
+    const url = getAudioStreamUrl(track);
+    if (set.has(key)) {
+      set.delete(key);
+      if ("caches" in window && url) {
+        try {
+          const cache = await caches.open(OFFLINE_CACHE_NAME);
+          await cache.delete(url);
+        } catch (_) {}
+      }
+    } else {
+      set.add(key);
+      if ("caches" in window && url) {
+        try {
+          const cache = await caches.open(OFFLINE_CACHE_NAME);
+          await cache.add(url);
+        } catch (_) {}
+      }
+    }
+    saveJson(KEY_SAVED, Array.from(set));
+    renderApp();
+  }
+
+  function addTrackToPlaylist(track) {
+    const pls = getPlaylists();
+    const k = getTrackKey(track);
+    if (!pls.length) {
+      const id = `pl_${Date.now()}`;
+      pls.push({ id, name: "マイプレイリスト", tracks: [k] });
+      selectedPlaylistId = id;
+    } else {
+      const target = pls.find(p => p.id === (openedPlaylistId || selectedPlaylistId)) || pls[0];
+      target.tracks = Array.isArray(target.tracks) ? target.tracks : [];
+      if (!target.tracks.includes(k)) target.tracks.push(k);
+      selectedPlaylistId = target.id;
+    }
+    saveJson(KEY_PLAYLISTS, pls);
+    renderApp();
+  }
+
+  function removeTrackFromPlaylist(plId, trackKey) {
+    const pls = getPlaylists();
+    const target = pls.find(p => p.id === plId);
+    if (!target || !Array.isArray(target.tracks)) return;
+    target.tracks = target.tracks.filter(k => k !== trackKey);
+    saveJson(KEY_PLAYLISTS, pls);
+    renderApp();
+  }
+
+  function renderHeroCard() {
+    const t = activeTrackView || currentTrack || allTracks[0] || null;
+    if (!t) return "";
+    const key = getTrackKey(t);
+    const isLiked = new Set(getLikes()).has(key);
+    const isSaved = new Set(getSaved()).has(key);
+    const isCurrentPlaying = currentTrack && getTrackKey(currentTrack) === key && !audioEl.paused;
 
     return `
-      <div class="tm-info-panel">
-        <div class="tm-title">${escapeHtml(target.title || "Untitled")} — ${escapeHtml(target.artist || "TSUKA CHANNEL")}</div>
-        <div class="tm-service-links">
-          <a class="tm-service-link" href="${escapeHtml(appleUrl)}" target="_blank" rel="noopener noreferrer">Apple Music で開く</a>
-          <a class="tm-service-link" href="${escapeHtml(amazonUrl)}" target="_blank" rel="noopener noreferrer">Amazon Music で開く</a>
-          <button type="button" class="tm-icon-btn ${showLyricsPanel ? "is-on" : ""}" id="inlineLyricsToggle">${showLyricsPanel ? "歌詞を隠す" : "歌詞を見る"}</button>
+      <section class="ytm-now-card">
+        <img class="ytm-hero-art" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
+        <div class="ytm-hero-info">
+          <div class="ytm-hero-kicker">${currentTrack && getTrackKey(currentTrack) === key ? "NOW PLAYING" : "SELECTED TRACK"}</div>
+          <div class="ytm-hero-title">${escapeHtml(t.title || "Untitled")}</div>
+          <div class="ytm-hero-artist">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
+          <div class="ytm-controls">
+            <button type="button" class="ytm-chip-btn" id="heroPrevBtn">◀ 前へ</button>
+            <button type="button" class="ytm-primary-btn" id="heroPlayBtn">${isCurrentPlaying ? "一時停止" : "再生"}</button>
+            <button type="button" class="ytm-chip-btn" id="heroNextBtn">次へ ▶</button>
+            <button type="button" class="ytm-chip-btn ${isLiked ? "is-on" : ""}" id="heroLikeBtn">♥ 高評価</button>
+            <button type="button" class="ytm-chip-btn ${isSaved ? "is-on" : ""}" id="heroSaveBtn">${isSaved ? "保存済" : "オフライン保存"}</button>
+            <button type="button" class="ytm-chip-btn" id="heroPlBtn">+ プレイリスト</button>
+            <button type="button" class="ytm-chip-btn ${showLyrics ? "is-on" : ""}" id="heroLyricsBtn">歌詞</button>
+            <a class="ytm-chip-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
+            <a class="ytm-chip-btn" href="${escapeHtml(getAmazonMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Amazon Music</a>
+          </div>
         </div>
-        ${showLyricsPanel
-          ? `<div class="tm-lyrics-text">${lyricsText ? escapeHtml(lyricsText) : "この曲の歌詞データはまだ登録されていません。"}</div>`
-          : ""}
-      </div>
+      </section>
+      ${showLyrics ? `
+        <section class="ytm-panel">
+          <div class="ytm-section-head">
+            <span class="ytm-section-title">歌詞 — ${escapeHtml(t.title || "")}</span>
+          </div>
+          <div class="ytm-lyrics">${getTrackLyrics(t) ? escapeHtml(getTrackLyrics(t)) : "この曲の歌詞データはまだ登録されていません。"}</div>
+        </section>
+      ` : ""}
     `;
   }
 
-  function renderTrackList(list, emptyMsg, extraBadgeFn) {
+  function renderTrackRows(list, emptyText, badgeFn) {
     if (!list.length) {
-      return `<div class="tm-empty">${escapeHtml(emptyMsg)}</div>`;
+      return `<div class="ytm-empty">${escapeHtml(emptyText)}</div>`;
     }
-    const likeSet = new Set(getLikes());
-    const savedSet = new Set(getSaved());
-    const currentKey = currentTrack ? getTrackKey(currentTrack) : "";
-
-    return `<div class="tm-list">${list.map((t, idx) => {
+    const curKey = currentTrack ? getTrackKey(currentTrack) : "";
+    return `<div class="ytm-list">${list.map((t, idx) => {
       const k = getTrackKey(t);
-      const isLiked = likeSet.has(k);
-      const isSaved = savedSet.has(k);
-      const isPlaying = currentKey === k;
-      const badge = extraBadgeFn ? extraBadgeFn(t, idx) : "";
-      const subText = badge ? `${badge} · ${t.artist || "TSUKA CHANNEL"}` : (t.artist || "TSUKA CHANNEL");
+      const isPlaying = curKey === k;
+      const badge = badgeFn ? badgeFn(t, idx) : "";
+      const sub = badge ? `${badge} · ${t.artist || "TSUKA CHANNEL"}` : (t.artist || "TSUKA CHANNEL");
       return `
-        <div class="tm-card ${isPlaying ? "is-playing" : ""}">
-          <div class="tm-card-left" data-play-key="${escapeHtml(k)}">
-            <img class="tm-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
-            <div class="tm-meta">
-              <div class="tm-title">${escapeHtml(t.title || "Untitled")}</div>
-              <div class="tm-sub">${escapeHtml(subText)}</div>
+        <div class="ytm-row ${isPlaying ? "is-playing" : ""}">
+          <div class="ytm-row-main" data-play-key="${escapeHtml(k)}">
+            <img class="ytm-thumb" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
+            <div class="ytm-row-text">
+              <div class="ytm-row-title">${escapeHtml(t.title || "Untitled")}</div>
+              <div class="ytm-row-sub">${escapeHtml(sub)}</div>
             </div>
           </div>
-          <div class="tm-actions">
-            <button type="button" class="tm-icon-btn" data-lyrics-key="${escapeHtml(k)}">歌詞</button>
-            <button type="button" class="tm-icon-btn ${isLiked ? "is-on" : ""}" data-like-key="${escapeHtml(k)}">♥</button>
-            <button type="button" class="tm-icon-btn ${isSaved ? "is-on" : ""}" data-save-key="${escapeHtml(k)}">${isSaved ? "保存済" : "保存"}</button>
-            <button type="button" class="tm-icon-btn" data-pl-key="${escapeHtml(k)}">+PL</button>
-            <button type="button" class="tm-play-btn" data-play-key="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
+          <div class="ytm-row-actions">
+            <button type="button" class="ytm-chip-btn" data-inspect-key="${escapeHtml(k)}">歌詞/共有</button>
+            <button type="button" class="ytm-primary-btn" data-play-key="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
           </div>
         </div>
       `;
     }).join("")}</div>`;
   }
 
-  function renderPlaylistDetail(playlist, trackMap) {
-    if (!playlist) return "";
-    const trackKeys = Array.isArray(playlist.tracks) ? playlist.tracks : [];
-    const tracksInPl = trackKeys.map(k => trackMap.get(k)).filter(Boolean);
-    const firstKey = tracksInPl[0] ? getTrackKey(tracksInPl[0]) : "";
-    const currentKey = currentTrack ? getTrackKey(currentTrack) : "";
+  function renderPlaylistSection(trackMap) {
+    const pls = getPlaylists();
+    const openedPl = openedPlaylistId ? pls.find(p => p.id === openedPlaylistId) : null;
 
-    const rowsHtml = tracksInPl.length
-      ? `<div class="tm-list">${tracksInPl.map((t, index) => {
-          const k = getTrackKey(t);
-          const isPlaying = currentKey === k;
+    if (openedPl) {
+      const tracksInPl = (openedPl.tracks || []).map(k => trackMap.get(k)).filter(Boolean);
+      const curKey = currentTrack ? getTrackKey(currentTrack) : "";
+
+      return `
+        <div class="ytm-section-head">
+          <button type="button" class="ytm-chip-btn" id="backToPlaylistsBtn">← プレイリスト一覧へ</button>
+          <span class="ytm-badge">${tracksInPl.length}曲</span>
+        </div>
+        <div class="ytm-pl-banner">
+          <img class="ytm-pl-cover" src="${escapeHtml(getPlaylistCoverUrl(openedPl, trackMap))}" alt="">
+          <div class="ytm-hero-info">
+            <div class="ytm-hero-kicker">PLAYLIST · 先頭曲カバー</div>
+            <div class="ytm-pl-title">${escapeHtml(openedPl.name || "名称未設定")}</div>
+            <div class="ytm-pl-meta">${tracksInPl.length}曲</div>
+            <div class="ytm-controls">
+              ${tracksInPl.length ? `<button type="button" class="ytm-primary-btn" id="playAllPlBtn">▶ すべて再生</button>` : ""}
+              ${tracksInPl.length > 1 ? `<button type="button" class="ytm-chip-btn" id="shufflePlBtn">🔀 シャッフル再生</button>` : ""}
+            </div>
+          </div>
+        </div>
+        ${tracksInPl.length
+          ? `<div class="ytm-list">${tracksInPl.map((t, i) => {
+              const k = getTrackKey(t);
+              const isPlaying = curKey === k;
+              return `
+                <div class="ytm-row ${isPlaying ? "is-playing" : ""}">
+                  <div class="ytm-row-main" data-pl-play="${escapeHtml(k)}">
+                    <span class="ytm-track-index">${isPlaying ? "▶" : String(i + 1)}</span>
+                    <img class="ytm-thumb" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
+                    <div class="ytm-row-text">
+                      <div class="ytm-row-title">${escapeHtml(t.title || "Untitled")}</div>
+                      <div class="ytm-row-sub">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
+                    </div>
+                  </div>
+                  <div class="ytm-row-actions">
+                    <button type="button" class="ytm-chip-btn" data-inspect-key="${escapeHtml(k)}">歌詞/共有</button>
+                    <button type="button" class="ytm-chip-btn" data-remove-pl="${escapeHtml(openedPl.id)}" data-remove-track="${escapeHtml(k)}">除外</button>
+                    <button type="button" class="ytm-primary-btn" data-pl-play="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}</div>`
+          : `<div class="ytm-empty">このプレイリストにはまだ曲がありません。曲一覧などの「+ プレイリスト」から追加してください。</div>`}
+      `;
+    }
+
+    const listHtml = pls.length
+      ? `<div class="ytm-list">${pls.map((pl, idx) => {
+          const keys = Array.isArray(pl.tracks) ? pl.tracks : [];
+          const firstKey = keys[0] || "";
           return `
-            <div class="tm-card ${isPlaying ? "is-playing" : ""}">
-              <div class="tm-card-left" data-pl-play-key="${escapeHtml(k)}">
-                <img class="tm-cover" src="${escapeHtml(getCoverUrl(t.coverId))}" alt="">
-                <div class="tm-meta">
-                  <div class="tm-title">${escapeHtml(`${index + 1}. ${t.title || "Untitled"}`)}</div>
-                  <div class="tm-sub">${escapeHtml(t.artist || "TSUKA CHANNEL")}</div>
+            <div class="ytm-row">
+              <div class="ytm-row-main" data-open-pl="${escapeHtml(pl.id)}">
+                <img class="ytm-thumb" src="${escapeHtml(getPlaylistCoverUrl(pl, trackMap))}" alt="">
+                <div class="ytm-row-text">
+                  <div class="ytm-row-title">${escapeHtml(pl.name || `プレイリスト ${idx + 1}`)}</div>
+                  <div class="ytm-row-sub">${keys.length}曲 · タップして中身を開く</div>
                 </div>
               </div>
-              <div class="tm-actions">
-                <button type="button" class="tm-icon-btn" data-lyrics-key="${escapeHtml(k)}">歌詞</button>
-                <button type="button" class="tm-icon-btn" data-remove-pl-id="${escapeHtml(playlist.id)}" data-remove-track-key="${escapeHtml(k)}">除外</button>
-                <button type="button" class="tm-play-btn" data-pl-play-key="${escapeHtml(k)}">${isPlaying ? "再生中" : "再生"}</button>
+              <div class="ytm-row-actions">
+                <button type="button" class="ytm-chip-btn" data-open-pl="${escapeHtml(pl.id)}">中身を見る</button>
+                ${firstKey ? `<button type="button" class="ytm-primary-btn" data-open-pl="${escapeHtml(pl.id)}" data-pl-play="${escapeHtml(firstKey)}">再生</button>` : ""}
               </div>
             </div>
           `;
         }).join("")}</div>`
-      : `<div class="tm-empty">このプレイリストにはまだ曲がありません。曲一覧などの「+PL」から追加できます。</div>`;
+      : `<div class="ytm-empty">プレイリストがありません。上のフォームから作成してください。</div>`;
 
     return `
-      <div class="tm-detail-box">
-        <div class="tm-card-left" style="cursor:default;margin-bottom:12px;">
-          <img class="tm-cover" src="${escapeHtml(getPlaylistCoverUrl(playlist, trackMap))}" alt="">
-          <div class="tm-meta" style="flex:1;">
-            <div class="tm-title">${escapeHtml(playlist.name || "名称未設定")}</div>
-            <div class="tm-sub">収録曲 ${tracksInPl.length}曲（先頭曲のカバーを表示）</div>
-          </div>
-          ${firstKey ? `<button type="button" class="tm-play-btn" data-pl-play-key="${escapeHtml(firstKey)}">先頭から再生</button>` : ""}
-        </div>
-        ${rowsHtml}
-      </div>
+      <form id="createPlForm" class="ytm-pl-form">
+        <input id="plNameInput" class="ytm-input" type="text" placeholder="新しいプレイリスト名" maxlength="40">
+        <button type="submit" class="ytm-primary-btn">作成</button>
+      </form>
+      ${listHtml}
     `;
   }
 
-  function renderActiveTab() {
-    navButtons.forEach(btn => {
-      btn.classList.toggle("is-active", btn.getAttribute("data-tab") === activeTab);
-    });
-
+  function renderApp() {
+    navButtons.forEach(b => b.classList.toggle("is-active", b.getAttribute("data-tab") === activeTab));
     const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
 
+    let bodySection = "";
     if (activeTab === "catalog") {
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">すべての曲</h2>
-        ${renderTrackList(allTracks, "曲データがありません。")}
-        ${renderTrackInfoAndLyricsPanel()}
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">すべての曲</h2></div>
+        ${renderTrackRows(allTracks, "曲データがありません。")}
       `;
     } else if (activeTab === "playlists") {
-      const pls = getPlaylists();
-      if (!selectedPlaylistId && pls[0]) {
-        selectedPlaylistId = pls[0].id;
-      }
-      const activePl = pls.find(p => p.id === selectedPlaylistId) || pls[0] || null;
-
-      const cardsHtml = pls.length
-        ? `<div class="tm-list">${pls.map((pl, idx) => {
-            const trackCount = (pl.tracks || []).length;
-            const firstTrackKey = (pl.tracks || [])[0];
-            const isSelected = activePl && pl.id === activePl.id;
-            return `
-              <div class="tm-card ${isSelected ? "is-selected" : ""}">
-                <div class="tm-card-left" data-select-pl="${escapeHtml(pl.id)}">
-                  <img class="tm-cover" src="${escapeHtml(getPlaylistCoverUrl(pl, trackMap))}" alt="">
-                  <div class="tm-meta">
-                    <div class="tm-title">${escapeHtml(pl.name || `プレイリスト ${idx + 1}`)}</div>
-                    <div class="tm-sub">${trackCount}曲 · タップで中身を表示</div>
-                  </div>
-                </div>
-                <div class="tm-actions">
-                  ${firstTrackKey ? `<button type="button" class="tm-play-btn" data-select-pl="${escapeHtml(pl.id)}" data-pl-play-key="${escapeHtml(firstTrackKey)}">再生</button>` : ""}
-                </div>
-              </div>
-            `;
-          }).join("")}</div>`
-        : `<div class="tm-empty">プレイリストがありません。上のフォームから作成してください。</div>`;
-
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">プレイリスト</h2>
-        <form id="createPlForm" class="tm-pl-form">
-          <input id="plNameInput" class="tm-input" type="text" placeholder="新しいプレイリスト名" maxlength="40">
-          <button type="submit" class="tm-play-btn">作成</button>
-        </form>
-        ${cardsHtml}
-        ${activePl ? renderPlaylistDetail(activePl, trackMap) : ""}
-        ${renderTrackInfoAndLyricsPanel()}
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">プレイリスト</h2></div>
+        ${renderPlaylistSection(trackMap)}
       `;
-
-      const form = document.getElementById("createPlForm");
-      if (form) {
-        form.onsubmit = (e) => {
-          e.preventDefault();
-          const input = document.getElementById("plNameInput");
-          const name = (input && input.value || "").trim();
-          if (!name) return;
-          const next = getPlaylists();
-          const newId = `pl_${Date.now()}`;
-          next.push({ id: newId, name, tracks: [] });
-          selectedPlaylistId = newId;
-          saveJson(KEY_PLAYLISTS, next);
-          renderActiveTab();
-        };
-      }
-
-      mainEl.querySelectorAll("[data-select-pl]").forEach(el => {
-        el.onclick = (e) => {
-          const plId = el.getAttribute("data-select-pl");
-          selectedPlaylistId = plId;
-          const playKey = el.getAttribute("data-pl-play-key");
-          if (playKey) {
-            e.stopPropagation();
-            const plObj = getPlaylists().find(p => p.id === plId);
-            const q = ((plObj && plObj.tracks) || []).map(k => trackMap.get(k)).filter(Boolean);
-            const t = trackMap.get(playKey);
-            if (t) playTrack(t, { autoplay: true, queue: q });
-            return;
-          }
-          renderActiveTab();
-        };
-      });
-
-      mainEl.querySelectorAll("[data-pl-play-key]").forEach(el => {
-        if (el.hasAttribute("data-select-pl")) return;
-        el.onclick = () => {
-          const plObj = getPlaylists().find(p => p.id === selectedPlaylistId);
-          const q = ((plObj && plObj.tracks) || []).map(k => trackMap.get(k)).filter(Boolean);
-          const t = trackMap.get(el.getAttribute("data-pl-play-key"));
-          if (t) playTrack(t, { autoplay: true, queue: q });
-        };
-      });
-
-      mainEl.querySelectorAll("[data-remove-pl-id]").forEach(btn => {
-        btn.onclick = () => {
-          const plId = btn.getAttribute("data-remove-pl-id");
-          const tKey = btn.getAttribute("data-remove-track-key");
-          removeTrackFromPlaylist(plId, tKey);
-        };
-      });
     } else if (activeTab === "likes") {
       const items = getLikes().map(k => trackMap.get(k)).filter(Boolean);
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">高評価した曲</h2>
-        ${renderTrackList(items, "高評価した曲がまだありません。")}
-        ${renderTrackInfoAndLyricsPanel()}
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">高評価した曲</h2></div>
+        ${renderTrackRows(items, "高評価した曲がまだありません。")}
       `;
     } else if (activeTab === "saved") {
       const items = getSaved().map(k => trackMap.get(k)).filter(Boolean);
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">保存した曲（オフライン再生）</h2>
-        ${renderTrackList(items, "オフライン保存された曲がまだありません。", () => "オフライン保存")}
-        ${renderTrackInfoAndLyricsPanel()}
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">保存した曲（オフライン）</h2></div>
+        ${renderTrackRows(items, "オフライン保存された曲がまだありません。", () => "オフライン保存")}
       `;
     } else if (activeTab === "recap") {
       const monthPlays = getMonthPlaysMap()[getMonthKey()] || {};
@@ -818,28 +893,59 @@
         .map(([k, c]) => ({ track: trackMap.get(k), count: Number(c) || 0 }))
         .filter(x => x.track && x.count > 0)
         .sort((a, b) => b.count - a.count);
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">月別まとめ（再生ランキング）</h2>
-        ${renderTrackList(
-          ranked.map(x => x.track),
-          "今月の再生記録がまだありません。",
-          (t) => {
-            const idx = ranked.findIndex(x => getTrackKey(x.track) === getTrackKey(t));
-            return `#${idx + 1}（${ranked[idx].count}回再生）`;
-          }
-        )}
-        ${renderTrackInfoAndLyricsPanel()}
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">月別まとめ（再生ランキング）</h2></div>
+        ${renderTrackRows(ranked.map(x => x.track), "今月の再生記録がまだありません。", (t) => {
+          const idx = ranked.findIndex(x => getTrackKey(x.track) === getTrackKey(t));
+          return `#${idx + 1}（${ranked[idx].count}回再生）`;
+        })}
       `;
     } else if (activeTab === "pickup") {
       const slots = loadJson(KEY_CUSTOM_SLOTS, {});
-      const topTrack = trackMap.get(slots.top) || allTracks[0];
-      const tasteTrack = trackMap.get(slots.taste) || allTracks[1] || allTracks[0];
-      const pickupItems = [topTrack, tasteTrack].filter(Boolean);
-      mainEl.innerHTML = `
-        <h2 class="tm-section-title">ピックアップ（一番再生・好み）</h2>
-        ${renderTrackList(pickupItems, "ピックアップ対象の曲がありません。", (t, idx) => idx === 0 ? "一番再生" : "あなたの好み")}
-        ${renderTrackInfoAndLyricsPanel()}
+      const topT = trackMap.get(slots.top) || allTracks[0];
+      const tasteT = trackMap.get(slots.taste) || allTracks[1] || allTracks[0];
+      const list = [topT, tasteT].filter(Boolean);
+      bodySection = `
+        <div class="ytm-section-head"><h2 class="ytm-section-title">ピックアップ</h2></div>
+        ${renderTrackRows(list, "ピックアップ対象の曲がありません。", (t, idx) => idx === 0 ? "一番再生" : "あなたの好み")}
       `;
+    }
+
+    mainEl.innerHTML = `${renderHeroCard()}${bodySection}`;
+
+    const heroTarget = activeTrackView || currentTrack || allTracks[0] || null;
+    const heroPrevBtn = document.getElementById("heroPrevBtn");
+    const heroNextBtn = document.getElementById("heroNextBtn");
+    const heroPlayBtn = document.getElementById("heroPlayBtn");
+    const heroLikeBtn = document.getElementById("heroLikeBtn");
+    const heroSaveBtn = document.getElementById("heroSaveBtn");
+    const heroPlBtn = document.getElementById("heroPlBtn");
+    const heroLyricsBtn = document.getElementById("heroLyricsBtn");
+
+    if (heroPrevBtn) heroPrevBtn.onclick = () => stepQueue(-1);
+    if (heroNextBtn) heroNextBtn.onclick = () => stepQueue(1);
+    if (heroPlayBtn && heroTarget) {
+      heroPlayBtn.onclick = async () => {
+        const same = currentTrack && getTrackKey(currentTrack) === getTrackKey(heroTarget);
+        if (same && audioEl.src) {
+          if (audioEl.paused) { try { await audioEl.play(); } catch (_) {} }
+          else { audioEl.pause(); }
+          renderApp();
+        } else {
+          await playTrack(heroTarget, { autoplay: true, queue: allTracks });
+        }
+      };
+    }
+    if (heroLikeBtn && heroTarget) heroLikeBtn.onclick = () => toggleLike(heroTarget);
+    if (heroSaveBtn && heroTarget) heroSaveBtn.onclick = () => toggleSaved(heroTarget);
+    if (heroPlBtn && heroTarget) heroPlBtn.onclick = () => addTrackToPlaylist(heroTarget);
+    if (heroLyricsBtn && heroTarget) {
+      heroLyricsBtn.onclick = () => {
+        activeTrackView = heroTarget;
+        showLyrics = !showLyrics;
+        syncPlayerChrome(heroTarget);
+        renderApp();
+      };
     }
 
     mainEl.querySelectorAll("[data-play-key]").forEach(el => {
@@ -848,44 +954,91 @@
         if (t) playTrack(t, { autoplay: true, queue: allTracks });
       };
     });
-    mainEl.querySelectorAll("[data-lyrics-key]").forEach(btn => {
+
+    mainEl.querySelectorAll("[data-inspect-key]").forEach(btn => {
       btn.onclick = () => {
-        const t = trackMap.get(btn.getAttribute("data-lyrics-key"));
+        const t = trackMap.get(btn.getAttribute("data-inspect-key"));
         if (!t) return;
-        const sameTrack = inspectedTrack && getTrackKey(inspectedTrack) === getTrackKey(t);
-        inspectedTrack = t;
-        showLyricsPanel = sameTrack ? !showLyricsPanel : true;
-        syncPlayerBarLinks(t);
-        renderActiveTab();
-      };
-    });
-    mainEl.querySelectorAll("[data-like-key]").forEach(el => {
-      el.onclick = () => {
-        const t = trackMap.get(el.getAttribute("data-like-key"));
-        if (t) toggleLike(t);
-      };
-    });
-    mainEl.querySelectorAll("[data-save-key]").forEach(el => {
-      el.onclick = () => {
-        const t = trackMap.get(el.getAttribute("data-save-key"));
-        if (t) toggleOfflineSave(t);
-      };
-    });
-    mainEl.querySelectorAll("[data-pl-key]").forEach(el => {
-      el.onclick = () => {
-        const t = trackMap.get(el.getAttribute("data-pl-key"));
-        if (t) addTrackToFirstPlaylist(t);
+        const same = activeTrackView && getTrackKey(activeTrackView) === getTrackKey(t);
+        activeTrackView = t;
+        showLyrics = same ? !showLyrics : true;
+        syncPlayerChrome(t);
+        renderApp();
       };
     });
 
-    const inlineToggle = document.getElementById("inlineLyricsToggle");
-    if (inlineToggle) {
-      inlineToggle.onclick = () => {
-        showLyricsPanel = !showLyricsPanel;
-        syncPlayerBarLinks(inspectedTrack);
-        renderActiveTab();
+    const createForm = document.getElementById("createPlForm");
+    if (createForm) {
+      createForm.onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.getElementById("plNameInput");
+        const name = (input && input.value || "").trim();
+        if (!name) return;
+        const pls = getPlaylists();
+        const id = `pl_${Date.now()}`;
+        pls.push({ id, name, tracks: [] });
+        selectedPlaylistId = id;
+        openedPlaylistId = id;
+        saveJson(KEY_PLAYLISTS, pls);
+        renderApp();
       };
     }
+
+    const backBtn = document.getElementById("backToPlaylistsBtn");
+    if (backBtn) {
+      backBtn.onclick = () => {
+        openedPlaylistId = "";
+        renderApp();
+      };
+    }
+
+    const activeOpenedPl = openedPlaylistId ? getPlaylists().find(p => p.id === openedPlaylistId) : null;
+    const openedQueue = activeOpenedPl ? (activeOpenedPl.tracks || []).map(k => trackMap.get(k)).filter(Boolean) : [];
+
+    const playAllPlBtn = document.getElementById("playAllPlBtn");
+    if (playAllPlBtn && openedQueue.length) {
+      playAllPlBtn.onclick = () => playTrack(openedQueue[0], { autoplay: true, queue: openedQueue });
+    }
+
+    const shufflePlBtn = document.getElementById("shufflePlBtn");
+    if (shufflePlBtn && openedQueue.length > 1) {
+      shufflePlBtn.onclick = () => {
+        const shuffled = openedQueue.slice().sort(() => Math.random() - 0.5);
+        playTrack(shuffled[0], { autoplay: true, queue: shuffled });
+      };
+    }
+
+    mainEl.querySelectorAll("[data-open-pl]").forEach(el => {
+      el.onclick = (e) => {
+        const plId = el.getAttribute("data-open-pl");
+        openedPlaylistId = plId;
+        selectedPlaylistId = plId;
+        const playKey = el.getAttribute("data-pl-play");
+        if (playKey) {
+          e.stopPropagation();
+          const pl = getPlaylists().find(p => p.id === plId);
+          const q = ((pl && pl.tracks) || []).map(k => trackMap.get(k)).filter(Boolean);
+          const t = trackMap.get(playKey);
+          if (t) playTrack(t, { autoplay: true, queue: q });
+          return;
+        }
+        renderApp();
+      };
+    });
+
+    mainEl.querySelectorAll("[data-pl-play]").forEach(el => {
+      if (el.hasAttribute("data-open-pl")) return;
+      el.onclick = () => {
+        const t = trackMap.get(el.getAttribute("data-pl-play"));
+        if (t) playTrack(t, { autoplay: true, queue: openedQueue.length ? openedQueue : allTracks });
+      };
+    });
+
+    mainEl.querySelectorAll("[data-remove-pl]").forEach(btn => {
+      btn.onclick = () => {
+        removeTrackFromPlaylist(btn.getAttribute("data-remove-pl"), btn.getAttribute("data-remove-track"));
+      };
+    });
   }
 
   function applyUrlRoute() {
@@ -894,33 +1047,29 @@
     const rawView = (sp.get("view") || "").trim().toLowerCase();
     const trackKey = (sp.get("track") || "").trim();
 
-    if (rawView === "offline" || rawTab === "saved" || rawTab === "offline") {
-      activeTab = "saved";
-    } else if (rawView === "ranking" || rawTab === "recap" || rawTab === "ranking") {
-      activeTab = "recap";
-    } else if (rawTab === "playlists" || rawTab === "playlist") {
-      activeTab = "playlists";
-    } else if (rawTab === "likes" || rawTab === "liked") {
-      activeTab = "likes";
-    } else if (rawTab === "top" || rawTab === "taste" || rawTab === "pickup") {
-      activeTab = "pickup";
-    }
-
-    renderActiveTab();
+    if (rawView === "offline" || rawTab === "saved" || rawTab === "offline") activeTab = "saved";
+    else if (rawView === "ranking" || rawTab === "recap" || rawTab === "ranking") activeTab = "recap";
+    else if (rawTab === "playlists" || rawTab === "playlist") activeTab = "playlists";
+    else if (rawTab === "likes" || rawTab === "liked") activeTab = "likes";
+    else if (rawTab === "top" || rawTab === "taste" || rawTab === "pickup") activeTab = "pickup";
 
     if (trackKey) {
       const target = allTracks.find(t => getTrackKey(t) === trackKey);
       if (target) {
-        inspectedTrack = target;
-        playTrack(target, { autoplay: false });
+        activeTrackView = target;
+        playTrack(target, { autoplay: false, queue: allTracks });
+        return;
       }
     }
+    syncPlayerChrome(activeTrackView || allTracks[0] || null);
+    renderApp();
   }
 
   navButtons.forEach(btn => {
     btn.addEventListener("click", () => {
       activeTab = btn.getAttribute("data-tab") || "catalog";
-      renderActiveTab();
+      if (activeTab !== "playlists") openedPlaylistId = "";
+      renderApp();
     });
   });
 
@@ -933,10 +1082,7 @@
       allTracks = [];
     }
     window.allTracks = allTracks;
-    if (!inspectedTrack && allTracks[0]) {
-      inspectedTrack = allTracks[0];
-    }
-    syncPlayerBarLinks(inspectedTrack);
+    if (!activeTrackView && allTracks[0]) activeTrackView = allTracks[0];
     applyUrlRoute();
   }
 
