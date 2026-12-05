@@ -743,6 +743,7 @@
         <button type="button" class="ytm-menu-item" data-action="go-likes">高評価した曲へ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-playlists">プレイリストへ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-history">再生履歴へ移動（再生維持）</button>
+        <button type="button" class="ytm-menu-item" data-action="go-pickup">ピックアップ・保存済みへ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
@@ -791,6 +792,7 @@
   const PLAYLISTS_PAGE_URL = "./playlists.html";
   const LIKES_PAGE_URL = "./likes.html";
   const HISTORY_PAGE_URL = "./history.html";
+  const PICKUP_PAGE_URL = "./pickup.html";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
@@ -1240,6 +1242,29 @@
         const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
         if (opened) {
           statusNotice = "再生を維持したまま再生履歴を別タブで開きました。";
+          renderView();
+          return;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      window.location.assign(targetUrl);
+    } catch (_) {
+      window.location.href = targetUrl;
+    }
+  }
+
+  function goToPickupPageWhilePlaying() {
+    savePlaybackSnapshotForSiteReturn();
+    const targetUrl = new URL(PICKUP_PAGE_URL, window.location.href).toString();
+    const stillPlaying = isAudioActivelyPlaying();
+
+    if (stillPlaying) {
+      try {
+        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+        if (opened) {
+          statusNotice = "再生を維持したままピックアップ・保存済み画面を別タブで開きました。";
           renderView();
           return;
         }
@@ -1982,6 +2007,10 @@
         goToHistoryPageWhilePlaying();
         return;
       }
+      if (action === "go-pickup") {
+        goToPickupPageWhilePlaying();
+        return;
+      }
       if (action === "go-site-top") {
         goToGoogleSiteTopWhilePlaying();
         return;
@@ -2473,6 +2502,7 @@
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
           <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ プレイリスト</button>
           <button type="button" class="ytm-pill-btn" id="historyJumpBtn" title="再生履歴へ移動">再生履歴</button>
+          <button type="button" class="ytm-pill-btn" id="pickupJumpBtn" title="ピックアップ・保存済みへ移動">ピックアップ・保存</button>
           <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">再生中のリスト</button>
           <button type="button" class="ytm-pill-btn" id="siteTopBtn">サイトトップ</button>
           <a class="ytm-pill-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
@@ -2536,6 +2566,10 @@
     const historyJumpBtn = document.getElementById("historyJumpBtn");
     if (historyJumpBtn) {
       historyJumpBtn.onclick = () => goToHistoryPageWhilePlaying();
+    }
+    const pickupJumpBtn = document.getElementById("pickupJumpBtn");
+    if (pickupJumpBtn) {
+      pickupJumpBtn.onclick = () => goToPickupPageWhilePlaying();
     }
 
     const slider = document.getElementById("seekSlider");
