@@ -84,8 +84,20 @@
     font-weight: 900;
     color: #0f0f0f;
     background: #ececec;
-    padding: 4px 12px;
+    padding: 5px 12px;
     border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid #dcdcdc;
+    transition: background 0.15s ease;
+  }
+  .ytm-playlist-badge:hover {
+    background: #e0e0e0;
+  }
+  .ytm-playlist-badge.is-empty {
+    color: #606060;
+    background: #f5f5f5;
+    border-color: #e8e8e8;
+    font-weight: 700;
   }
 
   .ytm-kebab-btn {
@@ -659,6 +671,7 @@
       <div id="networkStatus" class="ytm-badge">オンライン</div>
       <button type="button" id="kebabBtn" class="ytm-kebab-btn" aria-label="メニュー" aria-expanded="false">⋮</button>
       <div id="kebabMenu" class="ytm-kebab-menu" role="menu">
+        <button type="button" class="ytm-menu-item" data-action="go-playlists">プレイリストへ移動（再生維持）</button>
         <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
         <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
@@ -677,7 +690,7 @@
 </div>
 
 <div id="bottomMiniPlayer" class="ytm-bottom-mini">
-  <div id="miniExpandTap" class="ytm-mini-tap" title="全画面プレーヤーへ戻る">
+  <div id="miniExpandTap" class="ytm-mini-tap" title="タップでプレーヤーへ戻る">
     <img id="miniArt" class="ytm-mini-art" src="" alt="">
     <div class="ytm-text-col">
       <div id="miniTrackTitle" class="ytm-row-title">未再生</div>
@@ -703,6 +716,7 @@
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
   const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
+  const PLAYLISTS_PAGE_URL = "./playlists.html";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
@@ -1041,6 +1055,39 @@
     } catch (_) {}
   }
 
+  function buildPlaylistsTargetUrl(playlistName) {
+    const u = new URL(PLAYLISTS_PAGE_URL, window.location.href);
+    const cleanName = String(playlistName || activePlaylistName || "").trim();
+    if (cleanName) {
+      u.searchParams.set("playlist", cleanName);
+    }
+    return u.toString();
+  }
+
+  function goToPlaylistsPageWhilePlaying(playlistName) {
+    savePlaybackSnapshotForSiteReturn();
+    const targetUrl = buildPlaylistsTargetUrl(playlistName);
+    const stillPlaying = isAudioActivelyPlaying();
+
+    // 再生中の場合は別タブ/別ウィンドウで開いて元の再生を途切れさせない
+    if (stillPlaying) {
+      try {
+        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+        if (opened) {
+          statusNotice = `再生を維持したままプレイリスト画面を別タブで開きました${activePlaylistName ? `（♪ ${activePlaylistName}）` : ""}。`;
+          renderView();
+          return;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      window.location.assign(targetUrl);
+    } catch (_) {
+      window.location.href = targetUrl;
+    }
+  }
+
   window.addEventListener("pagehide", persistLivePlaybackState);
   window.addEventListener("beforeunload", persistLivePlaybackState);
   setInterval(() => {
@@ -1241,7 +1288,7 @@
     miniTrackTitleEl.textContent = t ? (t.title || "Untitled") : "未再生";
     const plSuffix = activePlaylistName ? ` · ♪ ${activePlaylistName}` : "";
     miniTrackArtistEl.textContent = t
-      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)}${plSuffix} · プレーヤーへ戻る`)
+      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)}${plSuffix} · タップでプレーヤーを表示`)
       : "タップでプレーヤーを表示";
     syncPlayButtonsUI();
   }
@@ -1751,6 +1798,10 @@
       const target = currentTrack || allTracks[0] || null;
       closeKebabMenu();
 
+      if (action === "go-playlists") {
+        goToPlaylistsPageWhilePlaying(activePlaylistName);
+        return;
+      }
       if (action === "go-site-top") {
         goToGoogleSiteTopWhilePlaying();
         return;
@@ -1796,7 +1847,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <button type="button" class="ytm-pill-btn" id="backFromQueueBtn">← プレーヤーに戻る</button>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          ${activePlaylistName ? `<span class="ytm-badge">♪ ${escapeHtml(activePlaylistName)}</span>` : ""}
+          <button type="button" class="ytm-pill-btn" id="queueToPlaylistsBtn">♪ ${activePlaylistName ? `${escapeHtml(activePlaylistName)} を開く` : "プレイリスト一覧へ"}</button>
           <span class="ytm-badge">再生中のリスト · ${q.length}曲</span>
         </div>
       </div>
@@ -1828,6 +1879,7 @@
     `;
 
     document.getElementById("backFromQueueBtn").onclick = backToPlayerView;
+    document.getElementById("queueToPlaylistsBtn").onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
     mainEl.querySelectorAll("[data-queue-item-idx]").forEach(el => {
       el.onclick = () => {
         const item = q[Number(el.getAttribute("data-queue-item-idx"))];
@@ -2057,9 +2109,13 @@
 
         <div class="ytm-track-title">${escapeHtml(t.title || "Untitled")}</div>
         <span class="ytm-track-artist" id="artistJumpBtn" title="アーティスト画面へ移動">${escapeHtml(artistName)} ›</span>
-        ${activePlaylistName
-          ? `<div><span class="ytm-playlist-badge" id="playlistBadgeJump" title="再生中のプレイリスト一覧を見る">♪ プレイリスト: ${escapeHtml(activePlaylistName)}</span></div>`
-          : ""}
+        <div>
+          <button type="button" class="ytm-playlist-badge ${activePlaylistName ? "" : "is-empty"}" id="playlistBadgeJump" title="タップしてプレイリストへ移動">
+            ${activePlaylistName
+              ? `♪ 再生中のプレイリスト: ${escapeHtml(activePlaylistName)} ›`
+              : `♪ プレイリスト一覧へ ›`}
+          </button>
+        </div>
 
         ${!isVideoActive ? `
           <div class="ytm-seek-box">
@@ -2109,6 +2165,7 @@
           <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn">${isSaved ? "保存済" : "保存"}</button>
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
+          <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ プレイリスト</button>
           <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">再生中のリスト</button>
           <button type="button" class="ytm-pill-btn" id="siteTopBtn">サイトトップ</button>
           <a class="ytm-pill-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
@@ -2159,8 +2216,11 @@
     document.getElementById("artistJumpBtn").onclick = () => openArtistPage(artistName);
     const playlistBadgeEl = document.getElementById("playlistBadgeJump");
     if (playlistBadgeEl) {
-      playlistBadgeEl.style.cursor = "pointer";
-      playlistBadgeEl.onclick = openQueueListPage;
+      playlistBadgeEl.onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
+    }
+    const playlistsJumpBtn = document.getElementById("playlistsJumpBtn");
+    if (playlistsJumpBtn) {
+      playlistsJumpBtn.onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
     }
 
     const slider = document.getElementById("seekSlider");
