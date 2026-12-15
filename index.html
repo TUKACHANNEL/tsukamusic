@@ -25,7 +25,7 @@
     flex-direction: column;
     justify-content: space-between;
     background: #ffffff;
-    padding-bottom: 88px;
+    padding-bottom: 92px;
   }
 
   .ytm-header {
@@ -64,7 +64,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .ytm-badge {
     font-size: 11px;
@@ -123,7 +123,7 @@
     position: absolute;
     top: 44px;
     right: 0;
-    width: 256px;
+    width: 268px;
     background: #ffffff;
     border: 1px solid #e5e5e5;
     border-radius: 14px;
@@ -133,6 +133,8 @@
     display: none;
     flex-direction: column;
     gap: 2px;
+    max-height: 80dvh;
+    overflow-y: auto;
   }
   .ytm-kebab-menu.is-open { display: flex; }
   .ytm-menu-item {
@@ -320,10 +322,20 @@
   }
   .ytm-track-artist:hover { color: #0f0f0f; }
 
+  .ytm-play-count-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #606060;
+  }
+
   .ytm-seek-box {
     width: 100%;
     max-width: 540px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
   .ytm-seek-slider {
     width: 100%;
@@ -419,7 +431,7 @@
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 18px;
-    max-width: 620px;
+    max-width: 660px;
   }
   .ytm-pill-btn {
     padding: 8px 14px;
@@ -650,6 +662,70 @@
     color: #606060;
   }
 
+  .ytm-input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ytm-text-input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #dcdcdc;
+    font-size: 13px;
+    font-family: inherit;
+    background: #ffffff;
+    color: #0f0f0f;
+  }
+  .ytm-release-badge {
+    font-size: 11px;
+    font-weight: 900;
+    color: #ffffff;
+    background: #0f0f0f;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* アプリ内フローティング小窓（PiP非対応ブラウザ・スマホ用） */
+  .ytm-floating-pip {
+    position: fixed;
+    right: 14px;
+    bottom: 84px;
+    width: min(320px, calc(100vw - 28px));
+    background: #ffffff;
+    border: 1px solid #d8d8d8;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    padding: 10px 12px;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    touch-action: none;
+  }
+  .ytm-floating-pip.is-open {
+    display: flex;
+  }
+  .ytm-fpip-art {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #e5e5e5;
+    flex-shrink: 0;
+  }
+  .ytm-fpip-body {
+    flex: 1;
+    min-width: 0;
+  }
+  .ytm-fpip-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
   .ytm-bottom-mini {
     position: fixed;
     left: 0;
@@ -736,23 +812,27 @@
     </div>
 
     <div class="ytm-header-right">
-      <button type="button" id="openQueuePageBtn" class="ytm-pill-btn">再生中のリスト</button>
+      <button type="button" id="openUpcomingHeaderBtn" class="ytm-pill-btn">配信予約</button>
+      <button type="button" id="openQueuePageBtn" class="ytm-pill-btn">リスト</button>
       <div id="networkStatus" class="ytm-badge">オンライン</div>
       <button type="button" id="kebabBtn" class="ytm-kebab-btn" aria-label="メニュー" aria-expanded="false">⋮</button>
       <div id="kebabMenu" class="ytm-kebab-menu" role="menu">
-        <button type="button" class="ytm-menu-item" data-action="go-likes">高評価した曲へ移動（再生維持）</button>
-        <button type="button" class="ytm-menu-item" data-action="go-playlists">プレイリストへ移動（再生維持）</button>
-        <button type="button" class="ytm-menu-item" data-action="go-history">再生履歴へ移動（再生維持）</button>
-        <button type="button" class="ytm-menu-item" data-action="go-pickup">ピックアップ・保存済みへ移動（再生維持）</button>
-        <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
-        <button type="button" class="ytm-menu-item" data-action="go-queue-list">再生中のリスト一覧を見る</button>
+        <button type="button" class="ytm-menu-item" data-action="view-player">プレーヤー画面へ戻る</button>
+        <button type="button" class="ytm-menu-item" data-action="view-queue">再生中のリスト・曲順配置</button>
+        <button type="button" class="ytm-menu-item" data-action="view-playlists">マイプレイリスト（再生継続）</button>
+        <button type="button" class="ytm-menu-item" data-action="view-likes">高評価した曲（再生継続）</button>
+        <button type="button" class="ytm-menu-item" data-action="view-ranking">みんなの人気ランキング（共通）</button>
+        <button type="button" class="ytm-menu-item" data-action="view-upcoming">配信予約・COMING SOON</button>
+        <button type="button" class="ytm-menu-item" data-action="view-pickup">ピックアップ・オフライン保存</button>
+        <button type="button" class="ytm-menu-item" data-action="view-history">この端末の再生履歴</button>
         <button type="button" class="ytm-menu-item" data-action="play-next">次に再生</button>
-        <button type="button" class="ytm-menu-item" data-action="add-playlist">再生リストに追加（端末内のみ）</button>
-        <button type="button" class="ytm-menu-item" data-action="add-pickup">ピックアップに追加（端末内のみ）</button>
+        <button type="button" class="ytm-menu-item" data-action="add-playlist">マイプレイリストに追加（保存）</button>
+        <button type="button" class="ytm-menu-item" data-action="add-pickup">ピックアップに追加（保存）</button>
         <button type="button" class="ytm-menu-item" data-action="toggle-save" id="menuSaveLabel">この端末にオフライン保存</button>
         <button type="button" class="ytm-menu-item" data-action="go-album">アルバムに移動</button>
         <button type="button" class="ytm-menu-item" data-action="go-artist">アーティスト画面へ移動</button>
-        <div class="ytm-menu-note">プレイリスト・高評価・履歴・保存は各端末のブラウザ内にのみ保存され、他の人には共有されません。</div>
+        <button type="button" class="ytm-menu-item" data-action="go-site-top">Googleサイトトップへ戻る</button>
+        <div class="ytm-menu-note">画面切替はすべてアプリ内で行われるため、バックグラウンド再生は途切れません。</div>
       </div>
     </div>
   </header>
@@ -760,6 +840,21 @@
   <main id="appMain" class="ytm-main">
     <div class="ytm-empty">プレーヤーを読み込み中...</div>
   </main>
+</div>
+
+<!-- スマホ・非対応ブラウザ用のフローティング小窓 -->
+<div id="floatingPipBox" class="ytm-floating-pip" aria-label="ミニ小窓プレーヤー">
+  <img id="fpipArt" class="ytm-fpip-art" src="" alt="">
+  <div class="ytm-fpip-body">
+    <div id="fpipTitle" class="ytm-row-title">未再生</div>
+    <div id="fpipSub" class="ytm-row-sub">小窓再生中</div>
+    <div class="ytm-fpip-controls">
+      <button type="button" id="fpipPrevBtn" class="ytm-move-btn" title="前の曲">⏮</button>
+      <button type="button" id="fpipPlayBtn" class="ytm-pill-btn is-on" style="padding:4px 12px;">▶</button>
+      <button type="button" id="fpipNextBtn" class="ytm-move-btn" title="次の曲">⏭</button>
+      <button type="button" id="fpipCloseBtn" class="ytm-move-btn" style="margin-left:auto;" title="小窓を閉じる">×</button>
+    </div>
+  </div>
 </div>
 
 <div id="bottomMiniPlayer" class="ytm-bottom-mini">
@@ -789,17 +884,15 @@
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
   const GOOGLE_SITE_TOP_URL = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
-  const PLAYLISTS_PAGE_URL = "./playlists.html";
-  const LIKES_PAGE_URL = "./likes.html";
-  const HISTORY_PAGE_URL = "./history.html";
-  const PICKUP_PAGE_URL = "./pickup.html";
   const OFFLINE_CACHE_NAME = "tsukamusic-audio-cache-v1";
+
   const KEY_PLAYLISTS = "tsukamusic_private_playlists_v1";
   const KEY_LIKES = "tsukamusic_private_likes_v1";
   const KEY_SAVED = "tsukamusic_private_saved_v1";
   const KEY_MONTHLY_PLAYS = "tsukamusic_private_monthly_plays_v1";
   const KEY_HISTORY = "tsukamusic_private_history_v1";
   const KEY_CUSTOM_SLOTS = "tsukamusic_private_custom_slots_v1";
+  const KEY_PERSISTED_QUEUE = "tsukamusic_persisted_queue_v1";
   const JUMP_STORAGE_KEY = "tsukamusic_jump_play_v1";
   const RETURN_STATE_KEY = "tsukamusic_return_playback_v1";
   const LAST_SESSION_KEY = "tsukamusic_last_session_v1";
@@ -820,6 +913,7 @@
   const mainEl = document.getElementById("appMain");
   const brandHomeEl = document.getElementById("brandHome");
   const openQueuePageBtn = document.getElementById("openQueuePageBtn");
+  const openUpcomingHeaderBtn = document.getElementById("openUpcomingHeaderBtn");
   const kebabBtn = document.getElementById("kebabBtn");
   const kebabMenu = document.getElementById("kebabMenu");
   const menuSaveLabel = document.getElementById("menuSaveLabel");
@@ -834,9 +928,20 @@
   const miniPlayBtn = document.getElementById("miniPlayBtn");
   const miniNextBtn = document.getElementById("miniNextBtn");
 
+  const floatingPipBox = document.getElementById("floatingPipBox");
+  const fpipArt = document.getElementById("fpipArt");
+  const fpipTitle = document.getElementById("fpipTitle");
+  const fpipSub = document.getElementById("fpipSub");
+  const fpipPrevBtn = document.getElementById("fpipPrevBtn");
+  const fpipPlayBtn = document.getElementById("fpipPlayBtn");
+  const fpipNextBtn = document.getElementById("fpipNextBtn");
+  const fpipCloseBtn = document.getElementById("fpipCloseBtn");
+
   miniArtEl.src = fallbackCover;
+  fpipArt.src = fallbackCover;
 
   let allTracks = [];
+  let upcomingTracks = [];
   let artistsMap = new Map();
   let blobUrlMemoryCache = new Map();
   let blobDataMemoryCache = new Map();
@@ -845,6 +950,7 @@
   let activeArtist = "";
   let activeAlbum = "";
   let activePlaylistName = "";
+  let selectedPlaylistId = "";
   let playbackQueue = [];
   let queueIndex = -1;
   let mediaMode = "audio";
@@ -857,14 +963,17 @@
   let playRequestSeq = 0;
   let activePipWindow = null;
   let activeLyricLineIndex = -1;
+  const lastCountedPlayMap = new Map();
 
   function setActivePlaylist(name) {
     activePlaylistName = String(name || "").trim();
     try {
       if (activePlaylistName) {
         sessionStorage.setItem(ACTIVE_PL_STORAGE_KEY, JSON.stringify({ name: activePlaylistName }));
+        localStorage.setItem(ACTIVE_PL_STORAGE_KEY, JSON.stringify({ name: activePlaylistName }));
       } else {
         sessionStorage.removeItem(ACTIVE_PL_STORAGE_KEY);
+        localStorage.removeItem(ACTIVE_PL_STORAGE_KEY);
       }
     } catch (_) {}
   }
@@ -898,6 +1007,12 @@
     if (!t) return "";
     const audioRaw = pickAudioRaw(t);
     return String(audioRaw || t.id || `${t.title || ""}_${t.artist || ""}`);
+  }
+  function getSharedPlayCount(t) {
+    if (!t || typeof t !== "object") return 0;
+    const raw = t.playCount ?? t.play_count ?? t.plays ?? t.count ?? t.totalPlays ?? t["再生回数"] ?? t["総再生回数"] ?? 0;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
   }
   function getArtistName(t) {
     return String((t && t.artist) || "TSUKA CHANNEL").trim() || "TSUKA CHANNEL";
@@ -1006,18 +1121,10 @@
           const fracStr = String(m[3] || "0");
           const frac = Number(fracStr) / Math.pow(10, fracStr.length);
           const timeSec = mins * 60 + secs + frac;
-          parsed.push({
-            time: timeSec,
-            text: cleanLine || "♪",
-            hasTime: true
-          });
+          parsed.push({ time: timeSec, text: cleanLine || "♪", hasTime: true });
         });
       } else if (line.trim().length > 0) {
-        parsed.push({
-          time: null,
-          text: line.trim(),
-          hasTime: false
-        });
+        parsed.push({ time: null, text: line.trim(), hasTime: false });
       }
     });
 
@@ -1027,26 +1134,20 @@
       if (b.hasTime) return 1;
       return 0;
     });
-
     return parsed;
   }
   function getActiveLyricIndex(lines, curSec) {
     if (!Array.isArray(lines) || !lines.length) return -1;
     const timedIndices = [];
     for (let i = 0; i < lines.length; i++) {
-      if (lines[i].hasTime && Number.isFinite(lines[i].time)) {
-        timedIndices.push(i);
-      }
+      if (lines[i].hasTime && Number.isFinite(lines[i].time)) timedIndices.push(i);
     }
     if (timedIndices.length) {
       let currentIdx = -1;
       for (let j = 0; j < timedIndices.length; j++) {
         const idx = timedIndices[j];
-        if (curSec >= lines[idx].time - 0.15) {
-          currentIdx = idx;
-        } else {
-          break;
-        }
+        if (curSec >= lines[idx].time - 0.15) currentIdx = idx;
+        else break;
       }
       return currentIdx;
     }
@@ -1066,9 +1167,7 @@
     activeLyricLineIndex = nextIdx;
 
     const lineEls = container.querySelectorAll(".ytm-lyric-line");
-    lineEls.forEach((el, idx) => {
-      el.classList.toggle("is-active", idx === nextIdx);
-    });
+    lineEls.forEach((el, idx) => el.classList.toggle("is-active", idx === nextIdx));
     if (nextIdx >= 0 && lineEls[nextIdx]) {
       const targetEl = lineEls[nextIdx];
       const desiredTop = targetEl.offsetTop - container.clientHeight / 2 + targetEl.clientHeight / 2;
@@ -1098,8 +1197,20 @@
     } catch (_) {}
   }
 
+  /* 配置した曲順・キューを確実に端末内へ永続化（次回開いても消えない） */
+  function savePersistedQueueState(queueList, playlistName) {
+    if (!Array.isArray(queueList) || !queueList.length) return;
+    const keys = queueList.map(t => getTrackKey(t)).filter(Boolean);
+    saveLocalPrivateJson(KEY_PERSISTED_QUEUE, {
+      ts: Date.now(),
+      queueKeys: keys,
+      playlistName: String(playlistName || "").trim()
+    });
+  }
+
   function syncSavedPlaylistOrderIfMatched(nextQueue, playlistName) {
     const cleanName = String(playlistName || "").trim();
+    savePersistedQueueState(nextQueue, cleanName);
     if (!cleanName || !Array.isArray(nextQueue) || !nextQueue.length) return;
     const pls = loadLocalPrivateJson(KEY_PLAYLISTS, []);
     if (!Array.isArray(pls) || !pls.length) return;
@@ -1134,7 +1245,7 @@
     persistLivePlaybackState();
 
     if (!opts.silentNotice) {
-      statusNotice = `「${moved.title || "Untitled"}」を ${toIdx + 1} 番目に移動しました。再生はそのまま継続しています。`;
+      statusNotice = `「${moved.title || "Untitled"}」を ${toIdx + 1} 番目に配置しました（次回開いてもこの配置が保持されます）。`;
     }
     renderView();
   }
@@ -1163,137 +1274,16 @@
     } catch (_) {}
   }
 
-  function savePlaybackSnapshotForSiteReturn() {
-    persistLivePlaybackState();
-    try {
-      const q = playbackQueue.length ? playbackQueue : allTracks;
-      sessionStorage.setItem(JUMP_STORAGE_KEY, JSON.stringify({
-        ts: Date.now(),
-        trackKey: currentTrack ? getTrackKey(currentTrack) : "",
-        queueKeys: q.map(t => getTrackKey(t)),
-        playlistName: activePlaylistName,
-        autoplay: isAudioActivelyPlaying()
-      }));
-    } catch (_) {}
-  }
-
-  function buildPlaylistsTargetUrl(playlistName) {
-    const u = new URL(PLAYLISTS_PAGE_URL, window.location.href);
-    const cleanName = String(playlistName || activePlaylistName || "").trim();
-    if (cleanName) {
-      u.searchParams.set("playlist", cleanName);
-    }
-    return u.toString();
-  }
-
-  function goToPlaylistsPageWhilePlaying(playlistName) {
-    savePlaybackSnapshotForSiteReturn();
-    const targetUrl = buildPlaylistsTargetUrl(playlistName);
-    const stillPlaying = isAudioActivelyPlaying();
-
-    if (stillPlaying) {
-      try {
-        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
-        if (opened) {
-          statusNotice = `再生を維持したままプレイリスト画面を別タブで開きました${activePlaylistName ? `（♪ ${activePlaylistName}）` : ""}。`;
-          renderView();
-          return;
-        }
-      } catch (_) {}
-    }
-
-    try {
-      window.location.assign(targetUrl);
-    } catch (_) {
-      window.location.href = targetUrl;
-    }
-  }
-
-  function goToLikesPageWhilePlaying() {
-    savePlaybackSnapshotForSiteReturn();
-    const targetUrl = new URL(LIKES_PAGE_URL, window.location.href).toString();
-    const stillPlaying = isAudioActivelyPlaying();
-
-    if (stillPlaying) {
-      try {
-        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
-        if (opened) {
-          statusNotice = "再生を維持したまま高評価した曲一覧を別タブで開きました。";
-          renderView();
-          return;
-        }
-      } catch (_) {}
-    }
-
-    try {
-      window.location.assign(targetUrl);
-    } catch (_) {
-      window.location.href = targetUrl;
-    }
-  }
-
-  function goToHistoryPageWhilePlaying() {
-    savePlaybackSnapshotForSiteReturn();
-    const targetUrl = new URL(HISTORY_PAGE_URL, window.location.href).toString();
-    const stillPlaying = isAudioActivelyPlaying();
-
-    if (stillPlaying) {
-      try {
-        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
-        if (opened) {
-          statusNotice = "再生を維持したまま再生履歴を別タブで開きました。";
-          renderView();
-          return;
-        }
-      } catch (_) {}
-    }
-
-    try {
-      window.location.assign(targetUrl);
-    } catch (_) {
-      window.location.href = targetUrl;
-    }
-  }
-
-  function goToPickupPageWhilePlaying() {
-    savePlaybackSnapshotForSiteReturn();
-    const targetUrl = new URL(PICKUP_PAGE_URL, window.location.href).toString();
-    const stillPlaying = isAudioActivelyPlaying();
-
-    if (stillPlaying) {
-      try {
-        const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
-        if (opened) {
-          statusNotice = "再生を維持したままピックアップ・保存済み画面を別タブで開きました。";
-          renderView();
-          return;
-        }
-      } catch (_) {}
-    }
-
-    try {
-      window.location.assign(targetUrl);
-    } catch (_) {
-      window.location.href = targetUrl;
-    }
-  }
-
   window.addEventListener("pagehide", persistLivePlaybackState);
   window.addEventListener("beforeunload", persistLivePlaybackState);
   setInterval(() => {
-    if (isAudioActivelyPlaying()) {
-      persistLivePlaybackState();
-    }
+    if (isAudioActivelyPlaying()) persistLivePlaybackState();
   }, 3000);
 
   function goToGoogleSiteTopWhilePlaying() {
-    savePlaybackSnapshotForSiteReturn();
+    persistLivePlaybackState();
     const targetUrl = String(GOOGLE_SITE_TOP_URL || "").trim();
-    if (!targetUrl) {
-      statusNotice = "GOOGLE_SITE_TOP_URL が設定されていません。";
-      renderView();
-      return;
-    }
+    if (!targetUrl) return;
     try {
       if (window.top && window.top !== window) {
         window.top.location.href = targetUrl;
@@ -1312,17 +1302,13 @@
     const binary = atob(cleanB64);
     const len = binary.length;
     const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
+    for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
     return new Blob([bytes], { type: mimeType || "audio/mpeg" });
   }
 
   async function fetchAudioBlobViaGas(driveId) {
     if (!driveId) return null;
-    if (blobDataMemoryCache.has(driveId)) {
-      return blobDataMemoryCache.get(driveId);
-    }
+    if (blobDataMemoryCache.has(driveId)) return blobDataMemoryCache.get(driveId);
     const endpoint = getGasAudioEndpoint(driveId);
 
     if ("caches" in window) {
@@ -1340,9 +1326,7 @@
     if (!navigator.onLine) return null;
 
     const res = await fetch(`${endpoint}&_t=${Date.now()}`);
-    if (!res.ok) {
-      throw new Error(`GAS getAudio HTTP ${res.status}`);
-    }
+    if (!res.ok) throw new Error(`GAS getAudio HTTP ${res.status}`);
     const json = await res.json();
     if (!json || json.ok === false || !json.data) {
       throw new Error((json && (json.error || json.message)) || "GAS getAudio 応答に音声データ(data)が含まれていません");
@@ -1460,6 +1444,15 @@
     return repeatMode === "one" ? ICONS.repeatOne : ICONS.repeatAll;
   }
 
+  function syncFloatingPipUI() {
+    const t = currentTrack || allTracks[0] || null;
+    const playing = isAudioActivelyPlaying();
+    fpipArt.src = t && t.coverId ? getCoverUrl(t.coverId) : fallbackCover;
+    fpipTitle.textContent = t ? (t.title || "Untitled") : "未再生";
+    fpipSub.textContent = t ? `${getArtistName(t)} · 小窓再生` : "小窓プレーヤー";
+    fpipPlayBtn.textContent = playing ? "❚❚" : "▶";
+  }
+
   function syncPlayButtonsUI() {
     const playing = isAudioActivelyPlaying();
     const mainPlayBtn = document.getElementById("playPauseBtn");
@@ -1470,6 +1463,7 @@
     }
     miniPlayBtn.innerHTML = playing ? ICONS.pause : ICONS.play;
     miniPlayBtn.setAttribute("aria-label", playing ? "一時停止" : "再生");
+    syncFloatingPipUI();
   }
 
   function syncBottomMiniPlayer() {
@@ -1478,7 +1472,7 @@
     miniTrackTitleEl.textContent = t ? (t.title || "Untitled") : "未再生";
     const plSuffix = activePlaylistName ? ` · ♪ ${activePlaylistName}` : "";
     miniTrackArtistEl.textContent = t
-      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)}${plSuffix} · タップでプレーヤーを表示`)
+      ? (isLoadingAudio ? `${getArtistName(t)} · 音声を取得中...` : `${getArtistName(t)}${plSuffix} · バックグラウンド再生対応`)
       : "タップでプレーヤーを表示";
     syncPlayButtonsUI();
   }
@@ -1496,19 +1490,52 @@
   });
   document.addEventListener("click", closeKebabMenu);
 
-  function openQueueListPage() {
-    activeView = "queueList";
-    activeArtist = "";
-    activeAlbum = "";
+  function switchInAppView(viewName) {
+    activeView = viewName;
+    if (viewName !== "artist") activeArtist = "";
+    if (viewName !== "album") activeAlbum = "";
     renderView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  openQueuePageBtn.addEventListener("click", openQueueListPage);
-  miniExpandTap.addEventListener("click", backToPlayerView);
+  openQueuePageBtn.addEventListener("click", () => switchInAppView("queueList"));
+  openUpcomingHeaderBtn.addEventListener("click", () => switchInAppView("upcoming"));
+  miniExpandTap.addEventListener("click", () => switchInAppView("player"));
   miniPrevBtn.addEventListener("click", () => stepQueue(-1));
   miniNextBtn.addEventListener("click", () => stepQueue(1));
   miniPlayBtn.addEventListener("click", () => togglePlayCurrent());
+
+  fpipPrevBtn.addEventListener("click", () => stepQueue(-1));
+  fpipNextBtn.addEventListener("click", () => stepQueue(1));
+  fpipPlayBtn.addEventListener("click", () => togglePlayCurrent());
+  fpipCloseBtn.addEventListener("click", () => floatingPipBox.classList.remove("is-open"));
+
+  /* フローティング小窓のドラッグ移動 */
+  (function enableFloatingPipDrag() {
+    let dragging = false;
+    let startX = 0, startY = 0, origRight = 14, origBottom = 84;
+    floatingPipBox.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = floatingPipBox.getBoundingClientRect();
+      origRight = window.innerWidth - rect.right;
+      origBottom = window.innerHeight - rect.bottom;
+      floatingPipBox.setPointerCapture(e.pointerId);
+    });
+    floatingPipBox.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const nextRight = Math.max(8, Math.min(window.innerWidth - 180, origRight - dx));
+      const nextBottom = Math.max(76, Math.min(window.innerHeight - 100, origBottom - dy));
+      floatingPipBox.style.right = `${nextRight}px`;
+      floatingPipBox.style.bottom = `${nextBottom}px`;
+    });
+    floatingPipBox.addEventListener("pointerup", () => { dragging = false; });
+    floatingPipBox.addEventListener("pointercancel", () => { dragging = false; });
+  })();
 
   async function togglePlayCurrent() {
     const t = currentTrack || allTracks[0] || null;
@@ -1517,9 +1544,7 @@
       renderView();
       return;
     }
-    if (mediaMode === "video" && getYouTubeVideoId(t)) {
-      return;
-    }
+    if (mediaMode === "video" && getYouTubeVideoId(t)) return;
     const sameTrack = currentTrack && getTrackKey(currentTrack) === getTrackKey(t);
     if (!sameTrack || !audioEl.src) {
       await playTrack(t, { autoplay: true, queue: playbackQueue.length ? playbackQueue : allTracks, playlistName: activePlaylistName });
@@ -1586,8 +1611,9 @@
     q.splice(insertAt, 0, track);
     playbackQueue = q;
     queueIndex = Math.max(0, playbackQueue.findIndex(item => currentTrack && getTrackKey(item) === getTrackKey(currentTrack)));
+    savePersistedQueueState(playbackQueue, activePlaylistName);
     persistLivePlaybackState();
-    statusNotice = `「${track.title || "Untitled"}」を次に再生するように設定しました。`;
+    statusNotice = `「${track.title || "Untitled"}」を次に再生するように配置しました（保存済み）。`;
     renderView();
   }
 
@@ -1602,7 +1628,7 @@
       if (!pls[0].tracks.includes(k)) pls[0].tracks.push(k);
     }
     saveLocalPrivateJson(KEY_PLAYLISTS, pls);
-    statusNotice = `「${track.title || "Untitled"}」をこの端末の再生リストに追加しました（他の人には見えません）。`;
+    statusNotice = `「${track.title || "Untitled"}」をマイプレイリストに保存しました（次回開いても消えません）。`;
     renderView();
   }
 
@@ -1614,7 +1640,7 @@
     nextSlots.taste = k;
     if (!nextSlots.top) nextSlots.top = k;
     saveLocalPrivateJson(KEY_CUSTOM_SLOTS, nextSlots);
-    statusNotice = `「${track.title || "Untitled"}」をこの端末のピックアップに追加しました（他の人には見えません）。`;
+    statusNotice = `「${track.title || "Untitled"}」をピックアップに保存しました（次回開いても消えません）。`;
     renderView();
   }
 
@@ -1655,7 +1681,7 @@
       }
       set.add(key);
       saveLocalPrivateJson(KEY_SAVED, Array.from(set));
-      statusNotice = "この端末にオフライン保存しました（他の人には見えません）。";
+      statusNotice = "この端末にオフライン保存しました。";
     } catch (err) {
       statusNotice = `オフライン保存に失敗しました: ${err && err.message ? err.message : String(err)}`;
     }
@@ -1669,12 +1695,6 @@
     activeView = "artist";
     activeArtist = clean;
     activeAlbum = "";
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.set("artist", clean);
-      u.searchParams.delete("album");
-      window.history.replaceState({}, "", u.toString());
-    } catch (_) {}
     renderView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1686,32 +1706,18 @@
     activeView = "album";
     activeAlbum = resolved;
     activeArtist = "";
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.set("album", resolved);
-      u.searchParams.delete("artist");
-      window.history.replaceState({}, "", u.toString());
-    } catch (_) {}
     renderView();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function backToPlayerView() {
     persistLivePlaybackState();
-    activeView = "player";
-    activeArtist = "";
-    activeAlbum = "";
-    try {
-      const u = new URL(window.location.href);
-      u.searchParams.delete("artist");
-      u.searchParams.delete("album");
-      window.history.replaceState({}, "", u.toString());
-    } catch (_) {}
-    renderView();
+    switchInAppView("player");
   }
 
   brandHomeEl.addEventListener("click", backToPlayerView);
 
+  /* 再生回数をGAS（みんな共通）と端末内履歴へ記録 */
   function recordPlay(track) {
     const key = getTrackKey(track);
     if (!key) return;
@@ -1727,6 +1733,22 @@
     const list = Array.isArray(prevHist) ? prevHist.slice() : [];
     list.unshift({ trackKey: key, playedAt: formatPlayedAt(new Date()) });
     saveLocalPrivateJson(KEY_HISTORY, list.slice(0, 100));
+
+    // GAS側へ共通再生回数を送信（同じ曲の30秒以内の連打は抑制）
+    const now = Date.now();
+    const lastTs = lastCountedPlayMap.get(key) || 0;
+    if (navigator.onLine && now - lastTs > 30000) {
+      lastCountedPlayMap.set(key, now);
+      fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${now}`)
+        .then(r => r.json())
+        .then(res => {
+          if (res && res.ok && Number.isFinite(Number(res.playCount))) {
+            track.playCount = Number(res.playCount);
+            if (activeView === "player" || activeView === "ranking") renderView();
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   function syncMediaSession(track) {
@@ -1750,11 +1772,15 @@
     } catch (_) {}
   }
 
+  /* 小窓機能：Document PiP 対応ブラウザは別窓PiP、スマホ等はアプリ内フローティング小窓を起動 */
   async function openMiniPipWindow(track) {
     const t = track || currentTrack || allTracks[0] || null;
     if ("documentPictureInPicture" in window && window.documentPictureInPicture) {
       try {
-        if (activePipWindow && !activePipWindow.closed) return;
+        if (activePipWindow && !activePipWindow.closed) {
+          activePipWindow.focus();
+          return;
+        }
         const pipWin = await window.documentPictureInPicture.requestWindow({ width: 360, height: 140 });
         activePipWindow = pipWin;
         pipWin.document.body.innerHTML = `
@@ -1762,16 +1788,19 @@
             <img src="${escapeHtml(getCoverUrl(t && t.coverId))}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;">
             <div style="flex:1;min-width:0;">
               <div style="font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml((t && t.title) || "Untitled")}</div>
-              <div style="font-size:12px;color:#606060;margin-top:2px;">${escapeHtml(getArtistName(t))}${activePlaylistName ? ` · ♪ ${escapeHtml(activePlaylistName)}` : ""}</div>
+              <div style="font-size:12px;color:#606060;margin-top:2px;">${escapeHtml(getArtistName(t))}</div>
               <div style="display:flex;gap:6px;margin-top:8px;">
+                <button id="pipPrev" style="padding:5px 10px;border-radius:999px;border:1px solid #ccc;background:#fff;font-weight:700;font-size:11px;">⏮</button>
                 <button id="pipToggle" style="padding:5px 14px;border-radius:999px;border:none;background:#0f0f0f;color:#fff;font-weight:700;font-size:11px;">${audioEl.paused ? "▶" : "❚❚"}</button>
                 <button id="pipNext" style="padding:5px 10px;border-radius:999px;border:1px solid #ccc;background:#fff;font-weight:700;font-size:11px;">⏭</button>
               </div>
             </div>
           </div>
         `;
+        const bPrev = pipWin.document.getElementById("pipPrev");
         const bToggle = pipWin.document.getElementById("pipToggle");
         const bNext = pipWin.document.getElementById("pipNext");
+        if (bPrev) bPrev.onclick = () => stepQueue(-1);
         if (bNext) bNext.onclick = () => stepQueue(1);
         if (bToggle) {
           bToggle.onclick = async () => {
@@ -1782,8 +1811,12 @@
         return;
       } catch (_) {}
     }
-    persistLivePlaybackState();
-    window.open(window.location.href, "TSUKAmusicMini", "width=380,height=440,noopener=no");
+
+    // スマホ・PiP非対応環境向け：ドラッグ可能なフローティング小窓を表示
+    floatingPipBox.classList.add("is-open");
+    syncFloatingPipUI();
+    statusNotice = "ミニ小窓を表示しました（ドラッグで位置を移動できます）。";
+    renderView();
   }
 
   async function playTrack(track, options) {
@@ -1798,6 +1831,7 @@
     if (Array.isArray(opts.queue) && opts.queue.length) {
       playbackQueue = opts.queue;
       queueIndex = Math.max(0, playbackQueue.findIndex(t => getTrackKey(t) === getTrackKey(track)));
+      savePersistedQueueState(playbackQueue, activePlaylistName);
     } else if (!playbackQueue.length) {
       playbackQueue = allTracks.length ? allTracks : [track];
       queueIndex = Math.max(0, playbackQueue.findIndex(t => getTrackKey(t) === getTrackKey(track)));
@@ -1856,8 +1890,7 @@
 
       if (!resolved || !resolved.url) {
         isLoadingAudio = false;
-        const keys = Object.keys(track || {}).join(", ");
-        statusNotice = `音源ID/URLが見つかりません（audioId="${track.audioId || ""}", audioUrl="${track.audioUrl || ""}" / keys: ${keys}）`;
+        statusNotice = `音源ID/URLが見つかりません（audioId="${track.audioId || ""}"）`;
         syncBottomMiniPlayer();
         renderView();
         return;
@@ -1906,7 +1939,7 @@
     } catch (err) {
       if (reqId !== playRequestSeq) return;
       isLoadingAudio = false;
-      statusNotice = `音声取得エラー（GAS getAudio）: ${err && err.message ? err.message : String(err)}`;
+      statusNotice = `音声取得エラー: ${err && err.message ? err.message : String(err)}`;
     }
 
     syncMediaSession(track);
@@ -1966,9 +1999,7 @@
     }
     if (curEl) curEl.textContent = formatTime(audioEl.currentTime);
     if (durEl) durEl.textContent = formatTime(audioEl.duration);
-    if (showLyrics) {
-      syncLyricsScroll(audioEl.currentTime);
-    }
+    if (showLyrics) syncLyricsScroll(audioEl.currentTime);
   });
 
   audioEl.addEventListener("play", () => {
@@ -1995,35 +2026,19 @@
       const target = currentTrack || allTracks[0] || null;
       closeKebabMenu();
 
-      if (action === "go-likes") {
-        goToLikesPageWhilePlaying();
-        return;
-      }
-      if (action === "go-playlists") {
-        goToPlaylistsPageWhilePlaying(activePlaylistName);
-        return;
-      }
-      if (action === "go-history") {
-        goToHistoryPageWhilePlaying();
-        return;
-      }
-      if (action === "go-pickup") {
-        goToPickupPageWhilePlaying();
-        return;
-      }
-      if (action === "go-site-top") {
-        goToGoogleSiteTopWhilePlaying();
-        return;
-      }
-      if (action === "go-queue-list") {
-        openQueueListPage();
-        return;
-      }
+      if (action === "view-player") { switchInAppView("player"); return; }
+      if (action === "view-queue") { switchInAppView("queueList"); return; }
+      if (action === "view-playlists") { switchInAppView("playlists"); return; }
+      if (action === "view-likes") { switchInAppView("likes"); return; }
+      if (action === "view-ranking") { switchInAppView("ranking"); return; }
+      if (action === "view-upcoming") { switchInAppView("upcoming"); return; }
+      if (action === "view-pickup") { switchInAppView("pickup"); return; }
+      if (action === "view-history") { switchInAppView("history"); return; }
+      if (action === "go-site-top") { goToGoogleSiteTopWhilePlaying(); return; }
       if (!target) return;
 
       if (action === "play-next") {
-        const nextCandidate = getUpNextTrack() || target;
-        queueNextTrack(nextCandidate);
+        queueNextTrack(getUpNextTrack() || target);
       } else if (action === "add-playlist") {
         addTrackToFirstPlaylist(target);
       } else if (action === "add-pickup") {
@@ -2046,6 +2061,7 @@
     renderView();
   }
 
+  /* アプリ内サブ画面1: 再生中のリスト・好きな音楽の配置・追加 */
   function renderQueueListPage() {
     mainEl.classList.add("is-list-page");
     const q = playbackQueue.length ? playbackQueue : allTracks;
@@ -2056,8 +2072,8 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <button type="button" class="ytm-pill-btn" id="backFromQueueBtn">← プレーヤーに戻る</button>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="ytm-pill-btn" id="queueToPlaylistsBtn">♪ ${activePlaylistName ? `${escapeHtml(activePlaylistName)} を開く` : "プレイリスト一覧へ"}</button>
-          <span class="ytm-badge">再生中のリスト · ${q.length}曲</span>
+          <button type="button" class="ytm-pill-btn" id="resetDefaultOrderBtn">全曲順に戻す</button>
+          <span class="ytm-badge">配置保存済 · ${q.length}曲</span>
         </div>
       </div>
 
@@ -2065,8 +2081,8 @@
 
       <section class="ytm-sub-panel">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <div class="ytm-sub-title" style="margin-bottom:0;">${activePlaylistName ? `プレイリスト「${escapeHtml(activePlaylistName)}」` : "再生中のプレイリスト / キュー一覧"}</div>
-          <span style="font-size:11px;color:#606060;font-weight:700;">⋮⋮ ドラッグまたは ↑↓ で順番を入れ替え</span>
+          <div class="ytm-sub-title" style="margin-bottom:0;">${activePlaylistName ? `プレイリスト「${escapeHtml(activePlaylistName)}」` : "好きな曲の配置・再生リスト"}</div>
+          <span style="font-size:11px;color:#606060;font-weight:700;">⋮⋮ ドラッグや ↑↓ の並び順は自動保存されます</span>
         </div>
         ${q.length
           ? `<div class="ytm-list" id="queueReorderList">${q.map((item, idx) => {
@@ -2074,18 +2090,18 @@
               const active = k === curKey;
               return `
                 <div class="ytm-list-item ${active ? "is-playing" : ""}" data-queue-item-idx="${idx}" draggable="true">
-                  <button type="button" class="ytm-drag-handle" data-drag-idx="${idx}" title="ドラッグして順番を入れ替え" aria-label="順番を入れ替え">⋮⋮</button>
+                  <button type="button" class="ytm-drag-handle" data-drag-idx="${idx}" title="ドラッグして順番を入れ替え">⋮⋮</button>
                   <div class="ytm-list-index">${active && playing ? "▶" : idx + 1}</div>
                   <div class="ytm-next-left" data-play-queue-idx="${idx}">
                     <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
                     <div class="ytm-text-col">
                       <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
-                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))} · ${getSharedPlayCount(item)}回再生</div>
                     </div>
                   </div>
                   <div class="ytm-reorder-btns">
-                    <button type="button" class="ytm-move-btn" data-move-up-idx="${idx}" title="1つ上へ移動" aria-label="1つ上へ移動" ${idx === 0 ? "disabled" : ""}>↑</button>
-                    <button type="button" class="ytm-move-btn" data-move-down-idx="${idx}" title="1つ下へ移動" aria-label="1つ下へ移動" ${idx === q.length - 1 ? "disabled" : ""}>↓</button>
+                    <button type="button" class="ytm-move-btn" data-move-up-idx="${idx}" ${idx === 0 ? "disabled" : ""}>↑</button>
+                    <button type="button" class="ytm-move-btn" data-move-down-idx="${idx}" ${idx === q.length - 1 ? "disabled" : ""}>↓</button>
                     <button type="button" class="ytm-pill-btn ${active ? "is-on" : ""}" data-play-queue-idx="${idx}">${active && playing ? "再生中" : "▶"}</button>
                   </div>
                 </div>
@@ -2096,7 +2112,16 @@
     `;
 
     document.getElementById("backFromQueueBtn").onclick = backToPlayerView;
-    document.getElementById("queueToPlaylistsBtn").onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
+    document.getElementById("resetDefaultOrderBtn").onclick = () => {
+      playbackQueue = allTracks.slice();
+      setActivePlaylist("");
+      savePersistedQueueState(playbackQueue, "");
+      if (currentTrack) {
+        queueIndex = Math.max(0, playbackQueue.findIndex(item => getTrackKey(item) === getTrackKey(currentTrack)));
+      }
+      statusNotice = "曲順を標準の全曲リストに戻して保存しました。";
+      renderView();
+    };
 
     mainEl.querySelectorAll("[data-play-queue-idx]").forEach(el => {
       el.onclick = (e) => {
@@ -2126,11 +2151,8 @@
     if (listContainer) {
       let draggedIdx = -1;
       let dragOverIdx = -1;
-
       const clearDragClasses = () => {
-        listContainer.querySelectorAll(".ytm-list-item").forEach(row => {
-          row.classList.remove("is-dragging", "is-drag-over");
-        });
+        listContainer.querySelectorAll(".ytm-list-item").forEach(row => row.classList.remove("is-dragging", "is-drag-over"));
       };
 
       listContainer.querySelectorAll(".ytm-list-item[data-queue-item-idx]").forEach(row => {
@@ -2142,7 +2164,6 @@
             try { e.dataTransfer.setData("text/plain", String(draggedIdx)); } catch (_) {}
           }
         });
-
         row.addEventListener("dragover", (e) => {
           e.preventDefault();
           const targetIdx = Number(row.getAttribute("data-queue-item-idx"));
@@ -2151,15 +2172,8 @@
             row.classList.add("is-drag-over");
             dragOverIdx = targetIdx;
           }
-          if (e.dataTransfer) {
-            e.dataTransfer.dropEffect = "move";
-          }
         });
-
-        row.addEventListener("dragleave", () => {
-          row.classList.remove("is-drag-over");
-        });
-
+        row.addEventListener("dragleave", () => row.classList.remove("is-drag-over"));
         row.addEventListener("drop", (e) => {
           e.preventDefault();
           const targetIdx = Number(row.getAttribute("data-queue-item-idx"));
@@ -2167,11 +2181,8 @@
           clearDragClasses();
           draggedIdx = -1;
           dragOverIdx = -1;
-          if (from >= 0 && targetIdx >= 0 && from !== targetIdx) {
-            reorderQueueItem(from, targetIdx);
-          }
+          if (from >= 0 && targetIdx >= 0 && from !== targetIdx) reorderQueueItem(from, targetIdx);
         });
-
         row.addEventListener("dragend", () => {
           clearDragClasses();
           draggedIdx = -1;
@@ -2196,14 +2207,11 @@
               const rect = rows[i].getBoundingClientRect();
               if (moveEv.clientY >= rect.top && moveEv.clientY <= rect.bottom) {
                 currentTargetIdx = Number(rows[i].getAttribute("data-queue-item-idx"));
-                if (currentTargetIdx !== startIdx) {
-                  rows[i].classList.add("is-drag-over");
-                }
+                if (currentTargetIdx !== startIdx) rows[i].classList.add("is-drag-over");
                 break;
               }
             }
           };
-
           const onPointerUp = () => {
             document.removeEventListener("pointermove", onPointerMove);
             document.removeEventListener("pointerup", onPointerUp);
@@ -2213,13 +2221,302 @@
               reorderQueueItem(startIdx, currentTargetIdx);
             }
           };
-
           document.addEventListener("pointermove", onPointerMove);
           document.addEventListener("pointerup", onPointerUp);
           document.addEventListener("pointercancel", onPointerUp);
         });
       });
     }
+  }
+
+  /* アプリ内サブ画面2: マイプレイリスト（画面切替なし・バックグラウンド再生維持・永続保存） */
+  function renderPlaylistsInAppView() {
+    mainEl.classList.add("is-list-page");
+    let pls = loadLocalPrivateJson(KEY_PLAYLISTS, []);
+    if (!Array.isArray(pls)) pls = [];
+    if (!pls.length) {
+      pls = [{ id: `pl_${Date.now()}`, name: "お気に入り配置", tracks: [] }];
+      saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+    }
+    const activePl = pls.find(p => p.id === selectedPlaylistId) || pls[0];
+    selectedPlaylistId = activePl.id;
+    const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
+    const plTracks = (activePl.tracks || []).map(k => trackMap.get(String(k))).filter(Boolean);
+
+    mainEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="ytm-pill-btn" id="backFromPlBtn">← プレーヤーに戻る</button>
+        <span class="ytm-badge">再生維持中 · 端末内永続保存</span>
+      </div>
+
+      ${statusNotice ? `<div class="ytm-notice">${escapeHtml(statusNotice)}</div>` : ""}
+
+      <section class="ytm-sub-panel">
+        <div class="ytm-sub-title">マイプレイリスト作成・選択</div>
+        <div class="ytm-input-row">
+          <input type="text" id="newPlNameInput" class="ytm-text-input" placeholder="新しいプレイリスト名...">
+          <button type="button" id="createPlBtn" class="ytm-pill-btn is-on">作成</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          ${pls.map(pl => `
+            <button type="button" class="ytm-pill-btn ${pl.id === activePl.id ? "is-on" : ""}" data-select-pl="${escapeHtml(pl.id)}">
+              ♪ ${escapeHtml(pl.name)} (${(pl.tracks || []).length})
+            </button>
+          `).join("")}
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <div class="ytm-sub-title" style="margin-bottom:0;">「${escapeHtml(activePl.name)}」の曲（${plTracks.length}曲）</div>
+          ${plTracks.length ? `<button type="button" id="playPlAllBtn" class="ytm-pill-btn is-on">▶ この配置で再生</button>` : ""}
+        </div>
+
+        ${plTracks.length
+          ? `<div class="ytm-list">${plTracks.map((item, idx) => `
+              <div class="ytm-list-item" data-pl-play-idx="${idx}">
+                <div class="ytm-list-index">${idx + 1}</div>
+                <div class="ytm-next-left">
+                  <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                  <div class="ytm-text-col">
+                    <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                    <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                  </div>
+                </div>
+                <button type="button" class="ytm-move-btn" data-pl-remove-idx="${idx}" title="削除">×</button>
+              </div>
+            `).join("")}</div>`
+          : `<div class="ytm-empty">まだ曲が追加されていません。下の全曲一覧から追加できます。</div>`}
+      </section>
+
+      <section class="ytm-sub-panel">
+        <div class="ytm-sub-title">全曲から「${escapeHtml(activePl.name)}」へ追加</div>
+        <div class="ytm-list">${allTracks.map((item, idx) => {
+          const already = (activePl.tracks || []).includes(getTrackKey(item));
+          return `
+            <div class="ytm-list-item">
+              <div class="ytm-next-left">
+                <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                <div class="ytm-text-col">
+                  <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                  <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                </div>
+              </div>
+              <button type="button" class="ytm-pill-btn ${already ? "is-on" : ""}" data-pl-add-idx="${idx}">
+                ${already ? "追加済" : "＋ 追加"}
+              </button>
+            </div>
+          `;
+        }).join("")}</div>
+      </section>
+    `;
+
+    document.getElementById("backFromPlBtn").onclick = backToPlayerView;
+    document.getElementById("createPlBtn").onclick = () => {
+      const inp = document.getElementById("newPlNameInput");
+      const name = String(inp && inp.value || "").trim();
+      if (!name) return;
+      const nextPl = { id: `pl_${Date.now()}`, name, tracks: [] };
+      pls.push(nextPl);
+      saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+      selectedPlaylistId = nextPl.id;
+      statusNotice = `プレイリスト「${name}」を作成しました。`;
+      renderView();
+    };
+
+    mainEl.querySelectorAll("[data-select-pl]").forEach(btn => {
+      btn.onclick = () => {
+        selectedPlaylistId = btn.getAttribute("data-select-pl") || "";
+        renderView();
+      };
+    });
+
+    const playPlAllBtn = document.getElementById("playPlAllBtn");
+    if (playPlAllBtn && plTracks.length) {
+      playPlAllBtn.onclick = () => {
+        savePersistedQueueState(plTracks, activePl.name);
+        playTrack(plTracks[0], { autoplay: true, queue: plTracks, playlistName: activePl.name });
+      };
+    }
+
+    mainEl.querySelectorAll("[data-pl-play-idx]").forEach(row => {
+      row.onclick = (e) => {
+        if (e.target.closest("[data-pl-remove-idx]")) return;
+        const idx = Number(row.getAttribute("data-pl-play-idx"));
+        if (plTracks[idx]) {
+          savePersistedQueueState(plTracks, activePl.name);
+          playTrack(plTracks[idx], { autoplay: true, queue: plTracks, playlistName: activePl.name });
+        }
+      };
+    });
+
+    mainEl.querySelectorAll("[data-pl-remove-idx]").forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute("data-pl-remove-idx"));
+        activePl.tracks.splice(idx, 1);
+        saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+        renderView();
+      };
+    });
+
+    mainEl.querySelectorAll("[data-pl-add-idx]").forEach(btn => {
+      btn.onclick = () => {
+        const item = allTracks[Number(btn.getAttribute("data-pl-add-idx"))];
+        if (!item) return;
+        const k = getTrackKey(item);
+        activePl.tracks = Array.isArray(activePl.tracks) ? activePl.tracks : [];
+        if (!activePl.tracks.includes(k)) {
+          activePl.tracks.push(k);
+          saveLocalPrivateJson(KEY_PLAYLISTS, pls);
+          statusNotice = `「${item.title || "Untitled"}」を「${activePl.name}」に追加しました。`;
+          renderView();
+        }
+      };
+    });
+  }
+
+  /* アプリ内サブ画面3: みんなの人気ランキング（共通再生回数順） */
+  function renderRankingInAppView() {
+    mainEl.classList.add("is-list-page");
+    const ranked = allTracks.slice().sort((a, b) => getSharedPlayCount(b) - getSharedPlayCount(a));
+
+    mainEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" class="ytm-pill-btn" id="backFromRankBtn">← プレーヤーに戻る</button>
+        <span class="ytm-badge">みんな共通の総再生回数ランキング</span>
+      </div>
+
+      <section class="ytm-sub-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="ytm-sub-title" style="margin-bottom:0;">人気ランキング TOP</div>
+          ${ranked.length ? `<button type="button" id="playRankAllBtn" class="ytm-pill-btn is-on">▶ 1位から再生</button>` : ""}
+        </div>
+        ${ranked.length
+          ? `<div class="ytm-list">${ranked.map((item, idx) => `
+              <div class="ytm-list-item" data-rank-idx="${idx}">
+                <div class="ytm-list-index">${idx + 1}</div>
+                <div class="ytm-next-left">
+                  <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                  <div class="ytm-text-col">
+                    <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                    <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                  </div>
+                </div>
+                <span class="ytm-badge">${getSharedPlayCount(item)}回再生</span>
+              </div>
+            `).join("")}</div>`
+          : `<div class="ytm-empty">曲データがありません。</div>`}
+      </section>
+    `;
+
+    document.getElementById("backFromRankBtn").onclick = backToPlayerView;
+    const playRankAllBtn = document.getElementById("playRankAllBtn");
+    if (playRankAllBtn && ranked.length) {
+      playRankAllBtn.onclick = () => playTrack(ranked[0], { autoplay: true, queue: ranked, playlistName: "人気ランキング" });
+    }
+    mainEl.querySelectorAll("[data-rank-idx]").forEach(row => {
+      row.onclick = () => {
+        const idx = Number(row.getAttribute("data-rank-idx"));
+        if (ranked[idx]) playTrack(ranked[idx], { autoplay: true, queue: ranked, playlistName: "人気ランキング" });
+      };
+    });
+  }
+
+  /* アプリ内サブ画面4: 配信予約・COMING SOON 画面 */
+  function renderUpcomingInAppView() {
+    mainEl.classList.add("is-list-page");
+    mainEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" class="ytm-pill-btn" id="backFromUpcomingBtn">← プレーヤーに戻る</button>
+        <span class="ytm-badge">COMING SOON · 配信予約 ${upcomingTracks.length}件</span>
+      </div>
+
+      <section class="ytm-sub-panel">
+        <div class="ytm-sub-title">配信予約中の楽曲一覧</div>
+        ${upcomingTracks.length
+          ? `<div class="ytm-list">${upcomingTracks.map(item => {
+              const relDate = String(item.releaseDate || item.publishAt || item.scheduledAt || item["公開日時"] || "公開予定").trim();
+              return `
+                <div class="ytm-list-item" style="cursor:default;">
+                  <div class="ytm-next-left">
+                    <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                    <div class="ytm-text-col">
+                      <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                    </div>
+                  </div>
+                  <span class="ytm-release-badge">${escapeHtml(relDate)}</span>
+                </div>
+              `;
+            }).join("")}</div>`
+          : `<div class="ytm-empty">現在、配信予約中の楽曲はありません。<br>スプレッドシートの tracks シートに未来の「公開日時」を設定するとここに表示されます。</div>`}
+      </section>
+    `;
+    document.getElementById("backFromUpcomingBtn").onclick = backToPlayerView;
+  }
+
+  /* アプリ内サブ画面5: 高評価 / ピックアップ・保存 / 履歴（再生維持） */
+  function renderSimplePersonalListView(mode) {
+    mainEl.classList.add("is-list-page");
+    const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
+    let title = "";
+    let list = [];
+
+    if (mode === "likes") {
+      title = "高評価した曲";
+      const keys = loadLocalPrivateJson(KEY_LIKES, []);
+      list = (Array.isArray(keys) ? keys : []).map(k => trackMap.get(String(k))).filter(Boolean);
+    } else if (mode === "pickup") {
+      title = "ピックアップ・オフライン保存済み";
+      const slots = loadLocalPrivateJson(KEY_CUSTOM_SLOTS, {});
+      const saved = loadLocalPrivateJson(KEY_SAVED, []);
+      const combined = [slots && slots.top, slots && slots.taste].concat(Array.isArray(saved) ? saved : []).filter(Boolean);
+      list = Array.from(new Set(combined.map(String))).map(k => trackMap.get(k)).filter(Boolean);
+    } else {
+      title = "この端末の再生履歴";
+      const hist = loadLocalPrivateJson(KEY_HISTORY, []);
+      list = (Array.isArray(hist) ? hist : []).map(h => trackMap.get(String(h && h.trackKey || h))).filter(Boolean);
+    }
+
+    mainEl.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" class="ytm-pill-btn" id="backFromPersonalBtn">← プレーヤーに戻る</button>
+        <span class="ytm-badge">再生維持中 · ${list.length}曲</span>
+      </div>
+
+      <section class="ytm-sub-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="ytm-sub-title" style="margin-bottom:0;">${escapeHtml(title)}</div>
+          ${list.length ? `<button type="button" id="playPersonalAllBtn" class="ytm-pill-btn is-on">▶ すべて再生</button>` : ""}
+        </div>
+        ${list.length
+          ? `<div class="ytm-list">${list.map((item, idx) => `
+              <div class="ytm-list-item" data-personal-idx="${idx}">
+                <div class="ytm-list-index">${idx + 1}</div>
+                <div class="ytm-next-left">
+                  <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
+                  <div class="ytm-text-col">
+                    <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
+                    <div class="ytm-row-sub">${escapeHtml(getArtistName(item))} · ${getSharedPlayCount(item)}回再生</div>
+                  </div>
+                </div>
+                <button type="button" class="ytm-pill-btn">▶</button>
+              </div>
+            `).join("")}</div>`
+          : `<div class="ytm-empty">${escapeHtml(title)}に曲がありません。</div>`}
+      </section>
+    `;
+
+    document.getElementById("backFromPersonalBtn").onclick = backToPlayerView;
+    const playAllBtn = document.getElementById("playPersonalAllBtn");
+    if (playAllBtn && list.length) {
+      playAllBtn.onclick = () => playTrack(list[0], { autoplay: true, queue: list, playlistName: title });
+    }
+    mainEl.querySelectorAll("[data-personal-idx]").forEach(row => {
+      row.onclick = () => {
+        const idx = Number(row.getAttribute("data-personal-idx"));
+        if (list[idx]) playTrack(list[idx], { autoplay: true, queue: list, playlistName: title });
+      };
+    });
   }
 
   function renderArtistView(artistName, tracks) {
@@ -2232,7 +2529,7 @@
     mainEl.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <button type="button" class="ytm-pill-btn" id="backArtistBtn">← プレーヤーに戻る</button>
-        <span class="ytm-badge">スプレッドシート（artists）反映 · ${tracks.length}曲</span>
+        <span class="ytm-badge">ARTIST · ${tracks.length}曲</span>
       </div>
 
       ${statusNotice ? `<div class="ytm-notice">${escapeHtml(statusNotice)}</div>` : ""}
@@ -2243,14 +2540,11 @@
           <div class="ytm-artist-kicker">ARTIST PROFILE</div>
           <h1 class="ytm-artist-heading">${escapeHtml(profile.name)}</h1>
           <div class="ytm-artist-count">収録曲 ${tracks.length}曲</div>
-          ${profile.bio
-            ? `<div class="ytm-artist-bio">${escapeHtml(profile.bio)}</div>`
-            : `<div class="ytm-artist-bio" style="color:#777;">スプレッドシートの artists シートにプロフィールを入力するとここに表示されます。</div>`}
+          ${profile.bio ? `<div class="ytm-artist-bio">${escapeHtml(profile.bio)}</div>` : ""}
 
           <div class="ytm-artist-actions">
             ${tracks.length ? `<button type="button" class="ytm-pill-btn is-on" id="playArtistAllBtn">${ICONS.play} すべて再生</button>` : ""}
             ${tracks.length > 1 ? `<button type="button" class="ytm-pill-btn ${shuffleMode ? "is-on" : ""}" id="shuffleArtistBtn">${ICONS.shuffle} シャッフル再生</button>` : ""}
-            <button type="button" class="ytm-pill-btn" id="openArtistQueueBtn">再生中のリスト</button>
           </div>
         </div>
       </section>
@@ -2268,7 +2562,7 @@
                     <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
                     <div class="ytm-text-col">
                       <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
-                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))} · ${getSharedPlayCount(item)}回再生</div>
                     </div>
                   </div>
                   <button type="button" class="ytm-pill-btn ${active ? "is-on" : ""}">${active && playing ? "再生中" : "▶"}</button>
@@ -2280,13 +2574,10 @@
     `;
 
     document.getElementById("backArtistBtn").onclick = backToPlayerView;
-    document.getElementById("openArtistQueueBtn").onclick = openQueueListPage;
-
     const playAllBtn = document.getElementById("playArtistAllBtn");
     if (playAllBtn && tracks.length) {
       playAllBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks, playlistName: "" });
     }
-
     const shuffleBtn = document.getElementById("shuffleArtistBtn");
     if (shuffleBtn && tracks.length > 1) {
       shuffleBtn.onclick = async () => {
@@ -2295,7 +2586,6 @@
         await playTrack(tracks[pickIdx], { autoplay: true, queue: tracks, playlistName: "" });
       };
     }
-
     mainEl.querySelectorAll("[data-artist-item-idx]").forEach(el => {
       el.onclick = () => {
         const item = tracks[Number(el.getAttribute("data-artist-item-idx"))];
@@ -2316,8 +2606,6 @@
         <span class="ytm-badge">${escapeHtml(labelPrefix)} · ${tracks.length}曲</span>
       </div>
 
-      ${statusNotice ? `<div class="ytm-notice">${escapeHtml(statusNotice)}</div>` : ""}
-
       <section class="ytm-full-player">
         <div class="ytm-cover-stage">
           <img class="ytm-cover-img" src="${escapeHtml(getCoverUrl(coverTrack && coverTrack.coverId))}" alt="">
@@ -2326,7 +2614,6 @@
         <div class="ytm-track-artist" style="text-decoration:none;cursor:default;">収録曲 ${tracks.length}曲</div>
         <div class="ytm-sub-actions">
           ${tracks.length ? `<button type="button" class="ytm-pill-btn is-on" id="playGroupBtn">${ICONS.play} すべて再生</button>` : ""}
-          <button type="button" class="ytm-pill-btn" id="backPlayerBtn2">プレーヤー画面へ</button>
         </div>
       </section>
 
@@ -2343,7 +2630,7 @@
                     <img class="ytm-next-thumb" src="${escapeHtml(getCoverUrl(item.coverId))}" alt="">
                     <div class="ytm-text-col">
                       <div class="ytm-row-title">${escapeHtml(item.title || "Untitled")}</div>
-                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))}</div>
+                      <div class="ytm-row-sub">${escapeHtml(getArtistName(item))} · ${getSharedPlayCount(item)}回再生</div>
                     </div>
                   </div>
                   <button type="button" class="ytm-pill-btn ${active ? "is-on" : ""}">${active && playing ? "再生中" : "▶"}</button>
@@ -2355,7 +2642,6 @@
     `;
 
     document.getElementById("backPlayerBtn").onclick = backToPlayerView;
-    document.getElementById("backPlayerBtn2").onclick = backToPlayerView;
     const playGroupBtn = document.getElementById("playGroupBtn");
     if (playGroupBtn && tracks.length) {
       playGroupBtn.onclick = () => playTrack(tracks[0], { autoplay: true, queue: tracks, playlistName: "" });
@@ -2371,8 +2657,12 @@
   function renderView() {
     syncBottomMiniPlayer();
 
-    if (activeView === "queueList") {
-      renderQueueListPage();
+    if (activeView === "queueList") { renderQueueListPage(); return; }
+    if (activeView === "playlists") { renderPlaylistsInAppView(); return; }
+    if (activeView === "ranking") { renderRankingInAppView(); return; }
+    if (activeView === "upcoming") { renderUpcomingInAppView(); return; }
+    if (activeView === "likes" || activeView === "pickup" || activeView === "history") {
+      renderSimplePersonalListView(activeView);
       return;
     }
     if (activeView === "artist" && activeArtist) {
@@ -2443,11 +2733,12 @@
 
         <div class="ytm-track-title">${escapeHtml(t.title || "Untitled")}</div>
         <span class="ytm-track-artist" id="artistJumpBtn" title="アーティスト画面へ移動">${escapeHtml(artistName)} ›</span>
+        <div class="ytm-play-count-tag">▶ みんな的总再生回数: ${getSharedPlayCount(t)}回</div>
         <div>
-          <button type="button" class="ytm-playlist-badge ${activePlaylistName ? "" : "is-empty"}" id="playlistBadgeJump" title="タップしてプレイリストへ移動">
+          <button type="button" class="ytm-playlist-badge ${activePlaylistName ? "" : "is-empty"}" id="playlistBadgeJump">
             ${activePlaylistName
-              ? `♪ 再生中のプレイリスト: ${escapeHtml(activePlaylistName)} ›`
-              : `♪ プレイリスト一覧へ ›`}
+              ? `♪ 配置中のリスト: ${escapeHtml(activePlaylistName)} ›`
+              : `♪ マイプレイリスト・配置管理 ›`}
           </button>
         </div>
 
@@ -2461,50 +2752,41 @@
           </div>
 
           <div class="ytm-core-controls">
-            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${shuffleMode ? "is-on" : ""}" id="shuffleBtn" title="シャッフル" aria-label="シャッフル" aria-pressed="${shuffleMode}">
+            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${shuffleMode ? "is-on" : ""}" id="shuffleBtn" title="シャッフル">
               ${ICONS.shuffle}
             </button>
-            <button type="button" class="ytm-icon-btn" id="prevBtn" title="前の曲" aria-label="前の曲">
+            <button type="button" class="ytm-icon-btn" id="prevBtn" title="前の曲">
               ${ICONS.prev}
             </button>
-            <button type="button" class="ytm-fab-play ${isLoadingAudio ? "is-loading" : ""}" id="playPauseBtn" title="${playing ? "一時停止" : "再生"}" aria-label="${playing ? "一時停止" : "再生"}">
+            <button type="button" class="ytm-fab-play ${isLoadingAudio ? "is-loading" : ""}" id="playPauseBtn" title="${playing ? "一時停止" : "再生"}">
               ${playing ? ICONS.pause : ICONS.play}
             </button>
-            <button type="button" class="ytm-icon-btn" id="nextBtn" title="次の曲" aria-label="次の曲">
+            <button type="button" class="ytm-icon-btn" id="nextBtn" title="次の曲">
               ${ICONS.next}
             </button>
-            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${isRepeatOn ? "is-on" : ""}" id="repeatBtn" title="${repeatLabel}" aria-label="${repeatLabel}" aria-pressed="${isRepeatOn}">
+            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${isRepeatOn ? "is-on" : ""}" id="repeatBtn" title="${repeatLabel}">
               ${getRepeatIconSvg()}
             </button>
           </div>
         ` : `
           <div class="ytm-core-controls" style="justify-content:center;gap:20px;">
-            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${shuffleMode ? "is-on" : ""}" id="shuffleBtn" title="シャッフル" aria-label="シャッフル" aria-pressed="${shuffleMode}">
-              ${ICONS.shuffle}
-            </button>
-            <button type="button" class="ytm-icon-btn" id="prevBtn" title="前の曲" aria-label="前の曲">
-              ${ICONS.prev}
-            </button>
-            <button type="button" class="ytm-icon-btn" id="nextBtn" title="次の曲" aria-label="次の曲">
-              ${ICONS.next}
-            </button>
-            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${isRepeatOn ? "is-on" : ""}" id="repeatBtn" title="${repeatLabel}" aria-label="${repeatLabel}" aria-pressed="${isRepeatOn}">
-              ${getRepeatIconSvg()}
-            </button>
+            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${shuffleMode ? "is-on" : ""}" id="shuffleBtn">${ICONS.shuffle}</button>
+            <button type="button" class="ytm-icon-btn" id="prevBtn">${ICONS.prev}</button>
+            <button type="button" class="ytm-icon-btn" id="nextBtn">${ICONS.next}</button>
+            <button type="button" class="ytm-icon-btn ytm-toggle-btn ${isRepeatOn ? "is-on" : ""}" id="repeatBtn">${getRepeatIconSvg()}</button>
           </div>
         `}
 
         <div class="ytm-sub-actions">
-          <button type="button" class="ytm-pill-btn ${isLiked ? "is-on" : ""}" id="likeBtn" title="この端末のみに高評価保存">♥ ${isLiked ? "高評価済" : "高評価"}</button>
-          <button type="button" class="ytm-pill-btn" id="likesListJumpBtn" title="高評価した曲一覧へ移動">♥ 高評価した曲</button>
-          <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn" title="この端末のみにオフライン保存">${isSaved ? "端末保存済" : "端末保存"}</button>
+          <button type="button" class="ytm-pill-btn ${isLiked ? "is-on" : ""}" id="likeBtn">♥ ${isLiked ? "高評価済" : "高評価"}</button>
+          <button type="button" class="ytm-pill-btn ${isSaved ? "is-on" : ""}" id="saveBtn">${isSaved ? "端末保存済" : "端末保存"}</button>
           <button type="button" class="ytm-pill-btn ${showLyrics ? "is-on" : ""}" id="lyricsBtn">歌詞</button>
           <button type="button" class="ytm-pill-btn" id="pipBtn">小窓</button>
-          <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ プレイリスト</button>
-          <button type="button" class="ytm-pill-btn" id="historyJumpBtn" title="再生履歴へ移動">再生履歴</button>
-          <button type="button" class="ytm-pill-btn" id="pickupJumpBtn" title="ピックアップ・保存済みへ移動">ピックアップ・保存</button>
-          <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">再生中のリスト</button>
-          <button type="button" class="ytm-pill-btn" id="siteTopBtn">サイトトップ</button>
+          <button type="button" class="ytm-pill-btn" id="rankingJumpBtn">ランキング</button>
+          <button type="button" class="ytm-pill-btn" id="upcomingJumpBtn">配信予約 (${upcomingTracks.length})</button>
+          <button type="button" class="ytm-pill-btn" id="playlistsJumpBtn">♪ マイプレイリスト</button>
+          <button type="button" class="ytm-pill-btn" id="likesListJumpBtn">♥ 高評価一覧</button>
+          <button type="button" class="ytm-pill-btn" id="inlineQueueBtn">曲順配置</button>
           <a class="ytm-pill-btn" href="${escapeHtml(getAppleMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Apple Music</a>
           <a class="ytm-pill-btn" href="${escapeHtml(getAmazonMusicUrl(t))}" target="_blank" rel="noopener noreferrer">Amazon Music</a>
         </div>
@@ -2515,7 +2797,7 @@
       <section class="ytm-next-card">
         <div class="ytm-next-head">
           <span>次に流れる曲（UP NEXT）</span>
-          <span>${shuffleMode ? "シャッフルON" : (repeatMode === "one" ? "1曲リピート" : (repeatMode === "all" ? "全曲リピート" : "キュー順"))}</span>
+          <span>${shuffleMode ? "シャッフルON" : (repeatMode === "one" ? "1曲リピート" : (repeatMode === "all" ? "全曲リピート" : "配置順"))}</span>
         </div>
         ${upNext
           ? `<div class="ytm-next-row" id="upNextRow">
@@ -2551,38 +2833,18 @@
     if (modeVideoBtn) modeVideoBtn.onclick = () => switchMediaMode("video", t);
 
     document.getElementById("artistJumpBtn").onclick = () => openArtistPage(artistName);
-    const playlistBadgeEl = document.getElementById("playlistBadgeJump");
-    if (playlistBadgeEl) {
-      playlistBadgeEl.onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
-    }
-    const playlistsJumpBtn = document.getElementById("playlistsJumpBtn");
-    if (playlistsJumpBtn) {
-      playlistsJumpBtn.onclick = () => goToPlaylistsPageWhilePlaying(activePlaylistName);
-    }
-    const likesListJumpBtn = document.getElementById("likesListJumpBtn");
-    if (likesListJumpBtn) {
-      likesListJumpBtn.onclick = () => goToLikesPageWhilePlaying();
-    }
-    const historyJumpBtn = document.getElementById("historyJumpBtn");
-    if (historyJumpBtn) {
-      historyJumpBtn.onclick = () => goToHistoryPageWhilePlaying();
-    }
-    const pickupJumpBtn = document.getElementById("pickupJumpBtn");
-    if (pickupJumpBtn) {
-      pickupJumpBtn.onclick = () => goToPickupPageWhilePlaying();
-    }
+    document.getElementById("playlistBadgeJump").onclick = () => switchInAppView("playlists");
+    document.getElementById("playlistsJumpBtn").onclick = () => switchInAppView("playlists");
+    document.getElementById("likesListJumpBtn").onclick = () => switchInAppView("likes");
+    document.getElementById("rankingJumpBtn").onclick = () => switchInAppView("ranking");
+    document.getElementById("upcomingJumpBtn").onclick = () => switchInAppView("upcoming");
+    document.getElementById("inlineQueueBtn").onclick = () => switchInAppView("queueList");
 
     const slider = document.getElementById("seekSlider");
     if (slider) {
       slider.onpointerdown = () => { isSeeking = true; };
-      slider.onpointerup = () => {
-        isSeeking = false;
-        persistLivePlaybackState();
-      };
-      slider.onchange = () => {
-        isSeeking = false;
-        persistLivePlaybackState();
-      };
+      slider.onpointerup = () => { isSeeking = false; persistLivePlaybackState(); };
+      slider.onchange = () => { isSeeking = false; persistLivePlaybackState(); };
       slider.oninput = () => {
         if (Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
           audioEl.currentTime = (Number(slider.value) / 1000) * audioEl.duration;
@@ -2598,9 +2860,7 @@
     };
     document.getElementById("prevBtn").onclick = () => stepQueue(-1);
     const playPauseBtn = document.getElementById("playPauseBtn");
-    if (playPauseBtn) {
-      playPauseBtn.onclick = () => togglePlayCurrent();
-    }
+    if (playPauseBtn) playPauseBtn.onclick = () => togglePlayCurrent();
     document.getElementById("nextBtn").onclick = () => stepQueue(1);
     document.getElementById("repeatBtn").onclick = () => {
       cycleRepeatMode();
@@ -2613,13 +2873,9 @@
       showLyrics = !showLyrics;
       activeLyricLineIndex = -1;
       renderView();
-      if (showLyrics) {
-        setTimeout(() => syncLyricsScroll(audioEl.currentTime), 30);
-      }
+      if (showLyrics) setTimeout(() => syncLyricsScroll(audioEl.currentTime), 30);
     };
     document.getElementById("pipBtn").onclick = () => openMiniPipWindow(t);
-    document.getElementById("inlineQueueBtn").onclick = openQueueListPage;
-    document.getElementById("siteTopBtn").onclick = goToGoogleSiteTopWhilePlaying;
 
     const lyricsBox = document.getElementById("lyricsBox");
     if (lyricsBox) {
@@ -2639,12 +2895,6 @@
           syncLyricsScroll(sec);
         };
       });
-      if (curLyricIdx >= 0) {
-        const activeEl = lyricsBox.querySelectorAll(".ytm-lyric-line")[curLyricIdx];
-        if (activeEl) {
-          lyricsBox.scrollTop = Math.max(0, activeEl.offsetTop - lyricsBox.clientHeight / 2 + activeEl.clientHeight / 2);
-        }
-      }
     }
 
     const upNextRow = document.getElementById("upNextRow");
@@ -2659,6 +2909,9 @@
       const res = await fetch(`${GAS_API_URL}?action=getAll&_t=${Date.now()}`);
       const json = await res.json();
       allTracks = Array.isArray(json) ? json : (Array.isArray(json.tracks) ? json.tracks : []);
+      if (json && !Array.isArray(json) && Array.isArray(json.upcoming)) {
+        upcomingTracks = json.upcoming;
+      }
       if (json && !Array.isArray(json) && Array.isArray(json.artists)) {
         applyArtistsList(json.artists);
       } else {
@@ -2674,52 +2927,54 @@
       statusNotice = `GASデータ取得失敗: ${err && err.message ? err.message : String(err)}`;
     }
 
+    // 配信予約データの取得（getUpcoming）
+    if (!upcomingTracks.length) {
+      try {
+        const uRes = await fetch(`${GAS_API_URL}?action=getUpcoming&_t=${Date.now()}`);
+        const uJson = await uRes.json();
+        const uList = Array.isArray(uJson) ? uJson : (Array.isArray(uJson.upcoming) ? uJson.upcoming : (Array.isArray(uJson.tracks) ? uJson.tracks : []));
+        if (uList.length) upcomingTracks = uList;
+      } catch (_) {}
+    }
+
     const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
     const sp = new URLSearchParams(window.location.search);
     const artistParam = (sp.get("artist") || "").trim();
     const albumParam = (sp.get("album") || "").trim();
+    const viewParam = (sp.get("view") || "").trim();
     let playlistParam = (sp.get("playlist") || "").trim();
     let targetKey = (sp.get("track") || "").trim();
     let queueKeys = [];
     let autoplay = sp.get("autoplay") === "1";
     let resumeSec = 0;
 
+    // 1. 保存された配置キュー（KEY_PERSISTED_QUEUE）を最優先で復元（次開いても消えない）
     try {
-      const rawReturn = sessionStorage.getItem(RETURN_STATE_KEY);
-      if (rawReturn) {
-        const retData = JSON.parse(rawReturn);
-        if (retData && Date.now() - (retData.ts || 0) < 3600000) {
-          targetKey = targetKey || String(retData.trackKey || "");
-          if (!queueKeys.length && Array.isArray(retData.queueKeys)) queueKeys = retData.queueKeys;
-          playlistParam = playlistParam || String(retData.playlistName || "");
-          if (retData.repeatMode) repeatMode = retData.repeatMode;
-          if (typeof retData.shuffleMode === "boolean") shuffleMode = retData.shuffleMode;
-          if (retData.mediaMode) mediaMode = retData.mediaMode;
-          if (Number.isFinite(retData.currentTime) && retData.currentTime > 0) resumeSec = retData.currentTime;
-          autoplay = autoplay || Boolean(retData.wasPlaying);
-        }
-        sessionStorage.removeItem(RETURN_STATE_KEY);
+      const savedQ = loadLocalPrivateJson(KEY_PERSISTED_QUEUE, null);
+      if (savedQ && Array.isArray(savedQ.queueKeys) && savedQ.queueKeys.length) {
+        queueKeys = savedQ.queueKeys;
+        playlistParam = playlistParam || String(savedQ.playlistName || "");
       }
     } catch (_) {}
 
-    if (!targetKey && !artistParam && !albumParam) {
-      try {
-        const rawLast = localStorage.getItem(LAST_SESSION_KEY);
-        if (rawLast) {
-          const lastData = JSON.parse(rawLast);
-          if (lastData && Date.now() - (lastData.ts || 0) < 86400000) {
-            targetKey = String(lastData.trackKey || "");
-            if (!queueKeys.length && Array.isArray(lastData.queueKeys)) queueKeys = lastData.queueKeys;
-            playlistParam = playlistParam || String(lastData.playlistName || "");
-            if (lastData.repeatMode) repeatMode = lastData.repeatMode;
-            if (typeof lastData.shuffleMode === "boolean") shuffleMode = lastData.shuffleMode;
-            if (lastData.mediaMode) mediaMode = lastData.mediaMode;
-            if (Number.isFinite(lastData.currentTime) && lastData.currentTime > 0) resumeSec = lastData.currentTime;
-            autoplay = autoplay || Boolean(lastData.wasPlaying);
+    // 2. 前回セッションの再生位置・選択曲を復元
+    try {
+      const rawLast = localStorage.getItem(LAST_SESSION_KEY);
+      if (rawLast) {
+        const lastData = JSON.parse(rawLast);
+        if (lastData) {
+          targetKey = targetKey || String(lastData.trackKey || "");
+          if (!queueKeys.length && Array.isArray(lastData.queueKeys) && lastData.queueKeys.length) {
+            queueKeys = lastData.queueKeys;
           }
+          playlistParam = playlistParam || String(lastData.playlistName || "");
+          if (lastData.repeatMode) repeatMode = lastData.repeatMode;
+          if (typeof lastData.shuffleMode === "boolean") shuffleMode = lastData.shuffleMode;
+          if (lastData.mediaMode) mediaMode = lastData.mediaMode;
+          if (Number.isFinite(lastData.currentTime) && lastData.currentTime > 0) resumeSec = lastData.currentTime;
         }
-      } catch (_) {}
-    }
+      }
+    } catch (_) {}
 
     try {
       const raw = sessionStorage.getItem(JUMP_STORAGE_KEY);
@@ -2727,23 +2982,13 @@
         const data = JSON.parse(raw);
         if (data && Date.now() - (data.ts || 0) < 60000) {
           targetKey = targetKey || String(data.trackKey || "");
-          if (Array.isArray(data.queueKeys)) queueKeys = data.queueKeys;
+          if (Array.isArray(data.queueKeys) && data.queueKeys.length) queueKeys = data.queueKeys;
           playlistParam = playlistParam || String(data.playlistName || "");
           autoplay = autoplay || Boolean(data.autoplay);
         }
         sessionStorage.removeItem(JUMP_STORAGE_KEY);
       }
     } catch (_) {}
-
-    if (!playlistParam) {
-      try {
-        const rawPl = sessionStorage.getItem(ACTIVE_PL_STORAGE_KEY);
-        if (rawPl) {
-          const plData = JSON.parse(rawPl);
-          if (plData && plData.name) playlistParam = String(plData.name);
-        }
-      } catch (_) {}
-    }
 
     setActivePlaylist(playlistParam);
 
@@ -2762,7 +3007,11 @@
       renderView();
     }
 
-    if (artistParam) {
+    if (viewParam === "upcoming") {
+      switchInAppView("upcoming");
+    } else if (viewParam === "ranking") {
+      switchInAppView("ranking");
+    } else if (artistParam) {
       activeView = "artist";
       activeArtist = artistParam;
       renderView();
