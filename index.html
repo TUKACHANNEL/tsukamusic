@@ -9,9 +9,9 @@
 <style>
   :root {
     --bg: #ffffff;
-    --surface: #f7f7f7;
-    --surface-2: #efefef;
-    --border: #e6e6e6;
+    --surface: #f2f2f2;
+    --surface-2: #e8e8e8;
+    --border: #e5e5e5;
     --text: #0f0f0f;
     --muted: #606060;
     --accent: #0f0f0f;
@@ -27,22 +27,40 @@
   }
   body { padding-bottom: 84px; }
 
+  body.is-embed-mini {
+    min-height: auto;
+    padding-bottom: 0;
+    overflow: hidden;
+    background: transparent;
+  }
+  body.is-embed-mini .top-header,
+  body.is-embed-mini .main-wrap,
+  body.is-embed-mini .float-pip {
+    display: none !important;
+  }
+  body.is-embed-mini .mini-player {
+    position: static;
+    border-top: none;
+    padding: 6px 12px 8px;
+  }
+
   .top-header {
     position: sticky;
     top: 0;
     z-index: 30;
     background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
+    padding: 10px 0 10px;
   }
   .header-row {
     max-width: 1080px;
     margin: 0 auto;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
   .brand-title {
     font-size: 18px;
@@ -50,13 +68,19 @@
     letter-spacing: -0.02em;
     cursor: pointer;
     user-select: none;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+  .header-actions::-webkit-scrollbar { display: none; }
+
   .chip-btn {
     border: 1px solid var(--border);
     background: var(--surface);
@@ -69,23 +93,59 @@
     text-decoration: none;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
     font-family: inherit;
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.2;
   }
   .chip-btn.is-active {
     background: var(--accent);
     color: var(--accent-text);
     border-color: var(--accent);
   }
+
+  /* YouTube Music 風 横一列・横スワイプナビゲーションチップ */
   .nav-tabs {
     max-width: 1080px;
-    margin: 8px auto 0;
+    margin: 10px auto 0;
+    padding: 0 14px;
     display: flex;
-    gap: 6px;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
     overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
   .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tabs .ytm-chip {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    background: #f2f2f2;
+    color: #0f0f0f;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    word-break: keep-all;
+    flex: 0 0 auto;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-tabs .ytm-chip:hover {
+    background: #e5e5e5;
+  }
+  .nav-tabs .ytm-chip.is-active {
+    background: #0f0f0f;
+    color: #ffffff;
+    border-color: #0f0f0f;
+  }
 
   .main-wrap {
     max-width: 1080px;
@@ -108,7 +168,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin: 8px 0 10px;
+    margin: 6px 0 10px;
     flex-wrap: wrap;
   }
   .section-title {
@@ -187,11 +247,93 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
   }
   .icon-btn.is-liked, .icon-btn.is-active {
     background: #0f0f0f;
     color: #ffffff;
     border-color: #0f0f0f;
+  }
+  .icon-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* YouTube Music スタイル シャッフル・リピート丸ボタン */
+  .ytm-transport-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #707070;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    flex-shrink: 0;
+  }
+  .ytm-transport-icon:hover {
+    background: var(--surface);
+    color: #0f0f0f;
+  }
+  .ytm-transport-icon:active {
+    transform: scale(0.94);
+  }
+  .ytm-transport-icon.is-active {
+    color: #0f0f0f;
+  }
+  .ytm-transport-icon.is-active::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #0f0f0f;
+  }
+  .ytm-one-badge {
+    position: absolute;
+    top: 7px;
+    right: 6px;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+    min-width: 13px;
+    height: 13px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background: #0f0f0f;
+    color: #ffffff;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .ytm-transport-icon.is-one .ytm-one-badge {
+    display: inline-flex;
+  }
+
+  .ytm-skip-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #0f0f0f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    flex-shrink: 0;
+  }
+  .ytm-skip-btn:hover {
+    background: var(--surface);
   }
 
   .grid-cards {
@@ -227,7 +369,6 @@
     margin-top: 2px;
   }
 
-  /* 下部ミニプレイヤー（タップで全画面プレーヤー展開） */
   .mini-player {
     position: fixed;
     left: 0;
@@ -255,12 +396,13 @@
     height: 100%;
     width: 0%;
     background: #0f0f0f;
+    transition: width 0.15s linear;
   }
   .mini-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
   .mini-info {
     display: flex;
@@ -281,7 +423,7 @@
   .mini-btns {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
   .play-main-btn {
@@ -294,9 +436,20 @@
     font-size: 15px;
     font-weight: 900;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* 拡大プレーヤー画面（YouTube Music 風フルスクリーンオーバーレイ） */
+  .is-loading-spin {
+    animation: spinPulse 0.8s linear infinite;
+  }
+  @keyframes spinPulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.4; }
+    100% { opacity: 1; }
+  }
+
   .full-player {
     position: fixed;
     inset: 0;
@@ -385,11 +538,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 0;
+    padding: 4px 6px;
   }
   .fp-play-btn {
-    width: 56px;
-    height: 56px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     border: none;
     background: #0f0f0f;
@@ -397,6 +550,10 @@
     font-size: 20px;
     font-weight: 900;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   }
   .fp-sub-actions {
     display: flex;
@@ -431,7 +588,6 @@
     background: #e6e6e6;
   }
 
-  /* 小窓（フローティングPiP） */
   .float-pip {
     position: fixed;
     right: 14px;
@@ -476,20 +632,20 @@
   <div class="header-row">
     <div class="brand-title" id="brandHome">TSUKAmusic</div>
     <div class="header-actions">
-      <button type="button" class="chip-btn" id="btnOpenFullPlayer">プレーヤー画面</button>
+      <button type="button" class="chip-btn" id="btnOpenFullPlayer">プレーヤー</button>
       <button type="button" class="chip-btn" id="btnPip">小窓</button>
       <a class="chip-btn" id="siteHomeLink" href="https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0" target="_blank" rel="noopener noreferrer">サイトTOP ↗</a>
     </div>
   </div>
-  <nav class="nav-tabs" id="navTabs">
-    <button type="button" class="chip-btn is-active" data-view="all">ホーム（すべて）</button>
-    <button type="button" class="chip-btn" data-view="ranking">ランキング</button>
-    <button type="button" class="chip-btn" data-view="upcoming">配信予約</button>
-    <button type="button" class="chip-btn" data-view="artists">アーティスト</button>
-    <button type="button" class="chip-btn" data-view="albums">アルバム</button>
-    <button type="button" class="chip-btn" data-view="likes">高評価</button>
-    <button type="button" class="chip-btn" data-view="playlists">プレイリスト</button>
-    <button type="button" class="chip-btn" data-view="history">履歴</button>
+  <nav class="nav-tabs" id="navTabs" aria-label="カテゴリー切り替え">
+    <button type="button" class="ytm-chip is-active" data-view="all">ホーム</button>
+    <button type="button" class="ytm-chip" data-view="ranking">ランキング</button>
+    <button type="button" class="ytm-chip" data-view="upcoming">配信予約</button>
+    <button type="button" class="ytm-chip" data-view="artists">アーティスト</button>
+    <button type="button" class="ytm-chip" data-view="albums">アルバム</button>
+    <button type="button" class="ytm-chip" data-view="likes">高評価</button>
+    <button type="button" class="ytm-chip" data-view="playlists">プレイリスト</button>
+    <button type="button" class="ytm-chip" data-view="history">履歴</button>
   </nav>
 </header>
 
@@ -500,7 +656,6 @@
   </div>
 </main>
 
-<!-- 拡大プレーヤー画面 -->
 <section class="full-player" id="fullPlayer" aria-label="再生プレーヤー画面">
   <div class="fp-top">
     <button type="button" class="icon-btn" id="btnCloseFullPlayer">⌄ 閉じる</button>
@@ -534,14 +689,42 @@
     </div>
 
     <div class="fp-transport">
-      <button type="button" class="icon-btn" id="btnShuffle">シャッフル</button>
-      <button type="button" class="icon-btn" id="btnPrev" style="font-size:16px;">⏮</button>
-      <button type="button" class="fp-play-btn" id="fpPlayPause">▶</button>
-      <button type="button" class="icon-btn" id="btnNext" style="font-size:16px;">⏭</button>
-      <button type="button" class="icon-btn" id="btnRepeat">リピート:全</button>
+      <!-- YouTube Music 風 シャッフルボタン -->
+      <button type="button" class="ytm-transport-icon" id="btnShuffle" aria-label="シャッフル" title="シャッフル">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+        </svg>
+      </button>
+
+      <!-- 前へボタン -->
+      <button type="button" class="ytm-skip-btn" id="btnPrev" aria-label="前の曲">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+        </svg>
+      </button>
+
+      <!-- 再生 / 一時停止ボタン -->
+      <button type="button" class="fp-play-btn" id="fpPlayPause" aria-label="再生・一時停止">▶</button>
+
+      <!-- 次へボタン -->
+      <button type="button" class="ytm-skip-btn" id="btnNext" aria-label="次の曲">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+        </svg>
+      </button>
+
+      <!-- YouTube Music 風 リピートボタン（全曲 / 1曲 / オフ） -->
+      <button type="button" class="ytm-transport-icon is-active" id="btnRepeat" aria-label="リピート" title="リピート">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+        </svg>
+        <span class="ytm-one-badge" id="repeatOneBadge">1</span>
+      </button>
     </div>
 
     <div class="fp-sub-actions">
+      <button type="button" class="icon-btn" id="btnAddYtMusic">YT Musicプレイリストに追加</button>
+      <a class="icon-btn" id="linkOpenYtPlaylist" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer" style="display:none;">YT Musicで開く ↗</a>
       <button type="button" class="icon-btn" id="btnSaveOffline">オフライン保存</button>
       <a class="icon-btn" id="linkApple" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Apple Music ↗</a>
       <a class="icon-btn" id="linkAmazon" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Amazon Music ↗</a>
@@ -556,7 +739,6 @@
   </div>
 </section>
 
-<!-- 小窓 -->
 <div class="float-pip" id="floatPip">
   <div class="float-pip-head" id="pipDragHandle">
     <span>TSUKAmusic 小窓</span>
@@ -572,7 +754,6 @@
   </div>
 </div>
 
-<!-- ミニプレイヤー -->
 <footer class="mini-player">
   <div class="mini-inner">
     <div class="mini-progress-line"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
@@ -585,9 +766,28 @@
         </div>
       </div>
       <div class="mini-btns">
-        <button type="button" class="icon-btn" id="miniPrevBtn">⏮</button>
+        <button type="button" class="ytm-transport-icon" id="miniShuffleBtn" aria-label="シャッフル" style="width:34px;height:34px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/>
+          </svg>
+        </button>
+        <button type="button" class="ytm-skip-btn" id="miniPrevBtn" aria-label="前の曲" style="width:34px;height:34px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
         <button type="button" class="play-main-btn" id="btnPlayPause">▶</button>
-        <button type="button" class="icon-btn" id="miniNextBtn">⏭</button>
+        <button type="button" class="ytm-skip-btn" id="miniNextBtn" aria-label="次の曲" style="width:34px;height:34px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+        <button type="button" class="ytm-transport-icon is-active" id="miniRepeatBtn" aria-label="リピート" style="width:34px;height:34px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+          </svg>
+          <span class="ytm-one-badge" style="top:3px;right:2px;">1</span>
+        </button>
       </div>
     </div>
   </div>
@@ -607,6 +807,12 @@
   const LS_LAST_SESSION = "tsukamusic_last_session_v1";
   const AUDIO_CACHE_NAME = "tsukamusic-audio-cache-v1";
 
+  const initParams = new URLSearchParams(location.search);
+  const isEmbedMini = initParams.get("embed") === "mini";
+  if (isEmbedMini) {
+    document.body.classList.add("is-embed-mini");
+  }
+
   let allTracks = [];
   let upcomingTracks = [];
   let artistsList = [];
@@ -619,6 +825,8 @@
   let repeatMode = "all";
   let useYouTubeMode = false;
   let playSeq = 0;
+  let countedForCurrentRun = false;
+  let lastSavedSec = 0;
 
   const memoryAudioUrlMap = new Map();
   const inFlightPreloadMap = new Map();
@@ -630,17 +838,48 @@
   document.getElementById("pipCover").src = FALLBACK_COVER;
 
   function openFullPlayer() {
+    if (isEmbedMini) {
+      const track = queue[currentIndex];
+      const u = new URL(location.href);
+      u.searchParams.delete("embed");
+      if (track) {
+        u.searchParams.set("track", getTrackKey(track));
+        u.searchParams.set("t", String(Math.floor(audio.currentTime || 0)));
+      }
+      window.open(u.toString(), "tsukamusic_player");
+      return;
+    }
     fullPlayerEl.classList.add("is-open");
   }
-  function closeFullPlayer() {
-    fullPlayerEl.classList.remove("is-open");
-  }
+  function closeFullPlayer() { fullPlayerEl.classList.remove("is-open"); }
 
   document.getElementById("btnOpenFullPlayer").onclick = openFullPlayer;
   document.getElementById("miniOpenFull").onclick = openFullPlayer;
   document.getElementById("pipCover").onclick = openFullPlayer;
   document.getElementById("pipMetaOpen").onclick = openFullPlayer;
   document.getElementById("btnCloseFullPlayer").onclick = closeFullPlayer;
+
+  function syncShuffleUI() {
+    ["btnShuffle", "miniShuffleBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("is-active", shuffleMode);
+      el.title = shuffleMode ? "シャッフル: オン" : "シャッフル: オフ";
+    });
+  }
+
+  function syncRepeatUI() {
+    const label = repeatMode === "all" ? "リピート: 全曲" : (repeatMode === "one" ? "リピート: 1曲" : "リピート: オフ");
+    ["btnRepeat", "miniRepeatBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("is-active", repeatMode === "all" || repeatMode === "one");
+      el.classList.toggle("is-one", repeatMode === "one");
+      el.title = label;
+    });
+  }
+  syncShuffleUI();
+  syncRepeatUI();
 
   function extractDriveId(raw) {
     const s = String(raw || "").trim();
@@ -654,6 +893,15 @@
     }
     const m3 = s.match(/[-\w]{15,}/);
     return m3 ? m3[0] : s;
+  }
+
+  function extractYouTubeId(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const m1 = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([-\w]{11})/);
+    if (m1) return m1[1];
+    const m2 = s.match(/^[-\w]{11}$/);
+    return m2 ? m2[0] : "";
   }
 
   function getCoverCandidates(idOrUrl) {
@@ -740,28 +988,99 @@
     writeJson(LS_QUEUE, queue.map(getTrackKey));
   }
 
-  function saveSessionSnapshot() {
+  function saveSessionSnapshot(force = false) {
     try {
       if (currentIndex < 0 || !queue[currentIndex]) return;
+      const curSec = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+      if (!force && Math.abs(curSec - lastSavedSec) < 2) return;
+      lastSavedSec = curSec;
       writeJson(LS_LAST_SESSION, {
         trackKey: getTrackKey(queue[currentIndex]),
-        currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+        currentTime: curSec,
         wasPlaying: !audio.paused,
         ts: Date.now()
       });
     } catch (_) {}
   }
 
-  window.addEventListener("pagehide", saveSessionSnapshot);
-  window.addEventListener("beforeunload", saveSessionSnapshot);
+  window.addEventListener("pagehide", () => saveSessionSnapshot(true));
+  window.addEventListener("beforeunload", () => saveSessionSnapshot(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") saveSessionSnapshot(true);
+  });
 
-  function getDirectStreamUrls(aid) {
-    const enc = encodeURIComponent(aid);
-    return [
-      `https://docs.google.com/uc?export=download&id=${enc}`,
-      `https://drive.usercontent.google.com/download?id=${enc}&export=download`
-    ];
+  async function addTrackToYouTubeMusic(track) {
+    const ytId = extractYouTubeId(track && (track.youtubeId || track.ytId));
+    if (!ytId) {
+      alert("この曲にはスプレッドシートのI列にYouTube動画URL/IDが設定されていないため、YouTube Musicに追加できません。");
+      return;
+    }
+
+    const btn = document.getElementById("btnAddYtMusic");
+    const prevLabel = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "YT Music 取得中...";
+    }
+
+    try {
+      let selectedPlaylistId = "";
+      let selectedPlaylistTitle = "TSUKAmusic";
+
+      const plRes = await fetch(`${GAS_API_URL}?action=getYtPlaylists&_t=${Date.now()}`);
+      const plJson = await plRes.json();
+
+      if (plJson && plJson.ok && Array.isArray(plJson.playlists) && plJson.playlists.length > 0) {
+        const lines = plJson.playlists.map((p, i) => `${i + 1}: ${p.title} (${p.count}曲)`).join("\n");
+        const ans = prompt(
+          `YouTube Music の追加先プレイリスト番号を入力してください\n（0 を入力すると新しいプレイリストを作成）:\n\n${lines}`,
+          "1"
+        );
+        if (ans === null) return;
+        const num = Number(ans);
+        if (num === 0) {
+          const newName = prompt("新しく作成する YouTube Music プレイリスト名を入力してください", "TSUKAmusic");
+          if (!newName || !newName.trim()) return;
+          selectedPlaylistTitle = newName.trim();
+        } else if (num >= 1 && num <= plJson.playlists.length) {
+          selectedPlaylistId = plJson.playlists[num - 1].id;
+          selectedPlaylistTitle = plJson.playlists[num - 1].title;
+        }
+      }
+
+      if (btn) btn.textContent = "YT Music 追加中...";
+      const url = `${GAS_API_URL}?action=addToYtPlaylist&videoId=${encodeURIComponent(ytId)}&playlistId=${encodeURIComponent(selectedPlaylistId)}&playlistTitle=${encodeURIComponent(selectedPlaylistTitle)}&_t=${Date.now()}`;
+      const addRes = await fetch(url);
+      const addJson = await addRes.json();
+
+      if (addJson && addJson.ok) {
+        const openLink = document.getElementById("linkOpenYtPlaylist");
+        if (openLink && addJson.playlistUrl) {
+          openLink.href = addJson.playlistUrl;
+          openLink.style.display = "";
+        }
+        alert(
+          addJson.alreadyExists
+            ? `すでに YouTube Music プレイリスト「${selectedPlaylistTitle}」に追加済みです。`
+            : `YouTube Music プレイリスト「${selectedPlaylistTitle}」に「${track.title}」を追加しました！`
+        );
+      } else {
+        alert("YouTube Music への追加に失敗しました: " + ((addJson && addJson.error) || "GASの設定を確認してください"));
+      }
+    } catch (err) {
+      alert("通信エラーにより YouTube Music へ追加できませんでした。");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevLabel || "YT Musicプレイリストに追加";
+      }
+    }
   }
+
+  document.getElementById("btnAddYtMusic").onclick = () => {
+    const track = queue[currentIndex];
+    if (track) addTrackToYouTubeMusic(track);
+  };
 
   async function fetchGasBlobUrl(aid) {
     if (!aid) return "";
@@ -811,6 +1130,44 @@
     }
   }
 
+  function setLoadingButtons(isLoading) {
+    const btns = [
+      document.getElementById("btnPlayPause"),
+      document.getElementById("fpPlayPause"),
+      document.getElementById("pipPlayBtn")
+    ];
+    btns.forEach(b => {
+      if (!b) return;
+      b.classList.toggle("is-loading-spin", isLoading);
+      if (isLoading) b.textContent = "…";
+    });
+  }
+
+  function seekWhenReady(targetSec) {
+    const sec = Number(targetSec) || 0;
+    if (sec <= 0) return;
+    const applySeek = () => {
+      try {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = Math.min(sec, Math.max(0, audio.duration - 0.5));
+        } else {
+          audio.currentTime = sec;
+        }
+        document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime);
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          const pct = (audio.currentTime / audio.duration) * 100;
+          document.getElementById("seekBar").value = pct;
+          document.getElementById("miniProgressFill").style.width = pct + "%";
+        }
+      } catch (_) {}
+    };
+    if (audio.readyState >= 1) {
+      applySeek();
+    } else {
+      audio.addEventListener("loadedmetadata", applySeek, { once: true });
+    }
+  }
+
   function syncFullPlayerLikeState() {
     const track = queue[currentIndex];
     const btn = document.getElementById("fpLikeBtn");
@@ -822,28 +1179,52 @@
     btn.classList.toggle("is-liked", likes.has(getTrackKey(track)));
   }
 
+  function refreshTrackSubText(track) {
+    document.getElementById("fpArtist").textContent =
+      `${track.artist || "TSUKA CHANNEL"}${track.album ? " · " + track.album : ""} · ${Number(track.playCount) || 0}回再生`;
+  }
+
+  function recordPlayCompleted() {
+    if (countedForCurrentRun) return;
+    if (currentIndex < 0 || !queue[currentIndex]) return;
+    countedForCurrentRun = true;
+
+    const track = queue[currentIndex];
+    const key = getTrackKey(track);
+    track.playCount = (Number(track.playCount) || 0) + 1;
+    refreshTrackSubText(track);
+    renderCurrentView();
+
+    fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
+  }
+
   async function playTrackAt(index, shouldAutoplay = true, resumeSec = 0, shouldOpenModal = false) {
     if (index < 0 || index >= queue.length) return;
     const mySeq = ++playSeq;
+    countedForCurrentRun = false;
     currentIndex = index;
+    lastSavedSec = Number(resumeSec) || 0;
     const track = queue[currentIndex];
     persistQueueOrder();
 
-    if (shouldOpenModal) {
+    if (shouldOpenModal && !isEmbedMini) {
       openFullPlayer();
     }
 
-    const subLine = `${track.artist || "TSUKA CHANNEL"}${track.album ? " · " + track.album : ""} · ${Number(track.playCount) || 0}回再生`;
     document.getElementById("miniTitle").textContent = track.title || "Untitled";
     document.getElementById("miniArtist").textContent = track.artist || "TSUKA CHANNEL";
     document.getElementById("fpTitle").textContent = track.title || "Untitled";
-    document.getElementById("fpArtist").textContent = subLine;
+    refreshTrackSubText(track);
     document.getElementById("pipTitle").textContent = track.title || "Untitled";
     document.getElementById("pipArtist").textContent = track.artist || "TSUKA CHANNEL";
 
     applyCoverFallback(document.getElementById("miniCover"), track.coverId);
     applyCoverFallback(document.getElementById("fpCover"), track.coverId);
     applyCoverFallback(document.getElementById("pipCover"), track.coverId);
+
+    const ytBtn = document.getElementById("btnAddYtMusic");
+    const hasYt = Boolean(extractYouTubeId(track.youtubeId || track.ytId));
+    ytBtn.disabled = !hasYt;
 
     const appleBtn = document.getElementById("linkApple");
     const amazonBtn = document.getElementById("linkAmazon");
@@ -858,20 +1239,15 @@
     const hist = readJson(LS_HISTORY, []);
     writeJson(LS_HISTORY, [key, ...hist.filter(k => k !== key)].slice(0, 50));
 
-    if (shouldAutoplay) {
-      track.playCount = (Number(track.playCount) || 0) + 1;
-      document.getElementById("fpArtist").textContent = `${track.artist || "TSUKA CHANNEL"}${track.album ? " · " + track.album : ""} · ${track.playCount}回再生`;
-      fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
-    }
-
     const ytWrap = document.getElementById("ytEmbedWrap");
     const artWrap = document.getElementById("fpArtWrap");
-    if (useYouTubeMode && track.youtubeId) {
+    const ytVid = extractYouTubeId(track.youtubeId || track.ytId);
+    if (useYouTubeMode && ytVid && !isEmbedMini) {
       audio.pause();
       artWrap.style.display = "none";
       ytWrap.style.display = "";
       ytWrap.innerHTML =
-        `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(track.youtubeId)}?autoplay=${shouldAutoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(ytVid)}?autoplay=${shouldAutoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
       updatePlayButtons(true);
       return;
     }
@@ -886,66 +1262,34 @@
 
     if (memoryAudioUrlMap.has(driveId)) {
       audio.src = memoryAudioUrlMap.get(driveId);
-      if (resumeSec > 0) audio.currentTime = resumeSec;
+      if (resumeSec > 0) seekWhenReady(resumeSec);
       if (shouldAutoplay) audio.play().catch(() => {});
       updateMediaSession(track);
+      saveSessionSnapshot(true);
       preloadNextTrackInBackground();
       return;
     }
 
-    if ("caches" in window) {
-      try {
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        const cachedRes = await cache.match(`virtual-audio://${driveId}`);
-        if (cachedRes && mySeq === playSeq) {
-          const blob = await cachedRes.blob();
-          const bUrl = URL.createObjectURL(blob);
-          memoryAudioUrlMap.set(driveId, bUrl);
-          audio.src = bUrl;
-          if (resumeSec > 0) audio.currentTime = resumeSec;
-          if (shouldAutoplay) await audio.play().catch(() => {});
-          updateMediaSession(track);
-          preloadNextTrackInBackground();
-          return;
-        }
-      } catch (_) {}
-    }
-
-    if (mySeq !== playSeq) return;
-
-    const directCandidates = (rawAid.startsWith("http://") || rawAid.startsWith("https://"))
-      ? [rawAid, ...getDirectStreamUrls(driveId)]
-      : getDirectStreamUrls(driveId);
-
-    let started = false;
-    for (let i = 0; i < directCandidates.length; i++) {
+    setLoadingButtons(true);
+    try {
+      const gasBlobUrl = await fetchGasBlobUrl(driveId);
       if (mySeq !== playSeq) return;
-      try {
-        audio.src = directCandidates[i];
-        if (resumeSec > 0) audio.currentTime = resumeSec;
+      if (gasBlobUrl) {
+        audio.src = gasBlobUrl;
+        if (resumeSec > 0) seekWhenReady(resumeSec);
         if (shouldAutoplay) {
-          await audio.play();
+          await audio.play().catch(() => {});
         }
-        started = true;
-        break;
-      } catch (_) {}
-    }
-
-    if (!started && mySeq === playSeq) {
-      try {
-        const gasBlobUrl = await fetchGasBlobUrl(driveId);
-        if (gasBlobUrl && mySeq === playSeq) {
-          audio.src = gasBlobUrl;
-          if (resumeSec > 0) audio.currentTime = resumeSec;
-          if (shouldAutoplay) await audio.play().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    if (mySeq === playSeq) {
-      updateMediaSession(track);
-      saveSessionSnapshot();
-      preloadNextTrackInBackground();
+      }
+    } catch (_) {
+    } finally {
+      if (mySeq === playSeq) {
+        setLoadingButtons(false);
+        updatePlayButtons(!audio.paused);
+        updateMediaSession(track);
+        saveSessionSnapshot(true);
+        preloadNextTrackInBackground();
+      }
     }
   }
 
@@ -978,10 +1322,14 @@
     document.getElementById("pipPlayBtn").textContent = mark;
   }
 
-  audio.addEventListener("play", () => updatePlayButtons(true));
+  audio.addEventListener("play", () => {
+    setLoadingButtons(false);
+    updatePlayButtons(true);
+    saveSessionSnapshot(true);
+  });
   audio.addEventListener("pause", () => {
     updatePlayButtons(false);
-    saveSessionSnapshot();
+    saveSessionSnapshot(true);
   });
   audio.addEventListener("loadedmetadata", () => {
     document.getElementById("timeDuration").textContent = formatTime(audio.duration);
@@ -994,11 +1342,20 @@
     document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime);
     document.getElementById("timeDuration").textContent = formatTime(audio.duration);
     highlightLyric(audio.currentTime);
+    saveSessionSnapshot(false);
   });
   audio.addEventListener("ended", () => {
+    recordPlayCompleted();
+
     if (repeatMode === "one") {
+      countedForCurrentRun = false;
       audio.currentTime = 0;
+      saveSessionSnapshot(true);
       audio.play().catch(() => {});
+    } else if (shuffleMode && queue.length > 1) {
+      let nextIdx = Math.floor(Math.random() * queue.length);
+      if (nextIdx === currentIndex) nextIdx = (currentIndex + 1) % queue.length;
+      playTrackAt(nextIdx, true, 0, false);
     } else if (currentIndex + 1 < queue.length) {
       playTrackAt(currentIndex + 1, true, 0, false);
     } else if (repeatMode === "all" && queue.length > 0) {
@@ -1009,17 +1366,26 @@
   document.getElementById("seekBar").addEventListener("input", (e) => {
     if (!audio.duration) return;
     audio.currentTime = (Number(e.target.value) / 100) * audio.duration;
+    saveSessionSnapshot(true);
   });
 
   function togglePlay() {
     if (currentIndex < 0 && queue.length > 0) {
-      playTrackAt(0, true, 0, true);
+      const last = readJson(LS_LAST_SESSION, null);
+      const startSec = last && last.trackKey === getTrackKey(queue[0]) ? (Number(last.currentTime) || 0) : 0;
+      playTrackAt(0, true, startSec, !isEmbedMini);
       return;
     }
     if (audio.paused) {
+      if (!audio.src && queue[currentIndex]) {
+        const last = readJson(LS_LAST_SESSION, null);
+        const startSec = last && last.trackKey === getTrackKey(queue[currentIndex]) ? (Number(last.currentTime) || 0) : 0;
+        playTrackAt(currentIndex, true, startSec, false);
+        return;
+      }
       const p = audio.play();
       if (p && typeof p.catch === "function") {
-        p.catch(() => playTrackAt(currentIndex, true, 0, false));
+        p.catch(() => playTrackAt(currentIndex, true, audio.currentTime || 0, false));
       }
     } else {
       audio.pause();
@@ -1027,14 +1393,35 @@
   }
 
   function playPrev() {
-    if (currentIndex > 0) playTrackAt(currentIndex - 1, true, 0, false);
+    if (audio.currentTime > 3) {
+      audio.currentTime = 0;
+      return;
+    }
+    if (currentIndex > 0) {
+      playTrackAt(currentIndex - 1, true, 0, false);
+    } else if (repeatMode === "all" && queue.length > 0) {
+      playTrackAt(queue.length - 1, true, 0, false);
+    }
   }
   function playNext() {
     if (shuffleMode && queue.length > 1) {
-      playTrackAt(Math.floor(Math.random() * queue.length), true, 0, false);
+      let nextIdx = Math.floor(Math.random() * queue.length);
+      if (nextIdx === currentIndex) nextIdx = (currentIndex + 1) % queue.length;
+      playTrackAt(nextIdx, true, 0, false);
     } else if (currentIndex + 1 < queue.length) {
       playTrackAt(currentIndex + 1, true, 0, false);
+    } else if (repeatMode === "all" && queue.length > 0) {
+      playTrackAt(0, true, 0, false);
     }
+  }
+
+  function toggleShuffle() {
+    shuffleMode = !shuffleMode;
+    syncShuffleUI();
+  }
+  function cycleRepeat() {
+    repeatMode = repeatMode === "all" ? "one" : (repeatMode === "one" ? "off" : "all");
+    syncRepeatUI();
   }
 
   document.getElementById("btnPlayPause").onclick = togglePlay;
@@ -1045,17 +1432,14 @@
   document.getElementById("btnNext").onclick = playNext;
   document.getElementById("miniNextBtn").onclick = playNext;
 
-  document.getElementById("btnShuffle").onclick = function() {
-    shuffleMode = !shuffleMode;
-    this.classList.toggle("is-active", shuffleMode);
-  };
-  document.getElementById("btnRepeat").onclick = function() {
-    repeatMode = repeatMode === "all" ? "one" : (repeatMode === "one" ? "off" : "all");
-    this.textContent = repeatMode === "all" ? "リピート:全" : (repeatMode === "one" ? "リピート:1曲" : "リピート:無");
-  };
+  document.getElementById("btnShuffle").onclick = toggleShuffle;
+  document.getElementById("miniShuffleBtn").onclick = toggleShuffle;
+  document.getElementById("btnRepeat").onclick = cycleRepeat;
+  document.getElementById("miniRepeatBtn").onclick = cycleRepeat;
+
   document.getElementById("btnToggleSource").onclick = () => {
     useYouTubeMode = !useYouTubeMode;
-    if (currentIndex >= 0) playTrackAt(currentIndex, true, 0, false);
+    if (currentIndex >= 0) playTrackAt(currentIndex, true, audio.currentTime || 0, false);
   };
 
   document.getElementById("fpLikeBtn").onclick = () => {
@@ -1150,7 +1534,11 @@
 
   function syncActiveNavTab() {
     document.querySelectorAll("#navTabs [data-view]").forEach(b => {
-      b.classList.toggle("is-active", b.getAttribute("data-view") === currentView);
+      const active = b.getAttribute("data-view") === currentView;
+      b.classList.toggle("is-active", active);
+      if (active) {
+        b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
     });
   }
 
@@ -1316,6 +1704,7 @@
           const isLiked = likes.has(key);
           const qIdx = queue.findIndex(item => getTrackKey(item) === key);
           const isPlaying = qIdx === currentIndex;
+          const hasYt = Boolean(extractYouTubeId(t.youtubeId || t.ytId));
           return `
             <div class="track-item ${isPlaying ? "is-playing" : ""}" data-key="${escapeAttr(key)}">
               <div class="track-main" data-play-key="${escapeAttr(key)}">
@@ -1328,6 +1717,7 @@
               <div class="track-controls">
                 <button type="button" class="icon-btn ${isLiked ? "is-liked" : ""}" data-like-key="${escapeAttr(key)}">♥</button>
                 <button type="button" class="icon-btn" data-addpl-key="${escapeAttr(key)}" title="マイプレイリストに追加">＋</button>
+                ${hasYt ? `<button type="button" class="icon-btn" data-ytadd-key="${escapeAttr(key)}" title="YouTube Music プレイリストに追加">YTM+</button>` : ""}
                 <button type="button" class="icon-btn" data-up-key="${escapeAttr(key)}">↑</button>
                 <button type="button" class="icon-btn" data-down-key="${escapeAttr(key)}">↓</button>
               </div>
@@ -1404,6 +1794,15 @@
         };
       });
 
+      container.querySelectorAll("[data-ytadd-key]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const key = btn.getAttribute("data-ytadd-key");
+          const found = allTracks.find(item => getTrackKey(item) === key);
+          if (found) addTrackToYouTubeMusic(found);
+        };
+      });
+
       container.querySelectorAll("[data-up-key]").forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -1440,6 +1839,38 @@
       }
     }
   }
+
+  window.addEventListener("message", (event) => {
+    const data = event && event.data;
+    if (!data || data.type !== "TSUKAMUSIC_PLAY_TRACK") return;
+    const key = String(data.trackKey || "").trim();
+    const albumName = String(data.albumName || "").trim();
+    const resumeSec = Number(data.currentTime) || 0;
+
+    if (albumName) {
+      const albumTracks = allTracks.filter(t => String(t.album || "").trim() === albumName);
+      if (albumTracks.length > 0) {
+        queue = albumTracks;
+        persistQueueOrder();
+        playTrackAt(0, true, 0, !isEmbedMini);
+        return;
+      }
+    }
+
+    if (!key) return;
+    let idx = queue.findIndex(t => getTrackKey(t) === key || t.audioId === key || t.id === key || t.title === key);
+    if (idx === -1) {
+      const found = allTracks.find(t => getTrackKey(t) === key || t.audioId === key || t.id === key || t.title === key);
+      if (found) {
+        queue.unshift(found);
+        persistQueueOrder();
+        idx = 0;
+      }
+    }
+    if (idx >= 0) {
+      playTrackAt(idx, true, resumeSec, !isEmbedMini);
+    }
+  });
 
   document.getElementById("navTabs").querySelectorAll("[data-view]").forEach(btn => {
     btn.onclick = () => {
@@ -1479,11 +1910,11 @@
         queue = allTracks.slice();
       }
 
-      const params = new URLSearchParams(location.search);
-      const targetTrack = params.get("track");
-      const targetArtist = params.get("artist");
-      const targetView = params.get("view");
-      const shouldAuto = params.get("autoplay") === "1";
+      const targetTrack = initParams.get("track");
+      const targetArtist = initParams.get("artist");
+      const targetView = initParams.get("view");
+      const shouldAuto = initParams.get("autoplay") === "1";
+      const querySec = Number(initParams.get("t")) || 0;
 
       if (targetArtist) {
         searchQuery = targetArtist;
@@ -1495,18 +1926,18 @@
 
       renderCurrentView();
 
+      const last = readJson(LS_LAST_SESSION, null);
+
       if (targetTrack) {
         const idx = queue.findIndex(t => getTrackKey(t) === targetTrack || t.audioId === targetTrack || t.id === targetTrack || t.title === targetTrack);
         if (idx >= 0) {
-          playTrackAt(idx, shouldAuto, 0, true);
+          const sec = querySec > 0 ? querySec : (last && last.trackKey === getTrackKey(queue[idx]) ? (Number(last.currentTime) || 0) : 0);
+          playTrackAt(idx, shouldAuto, sec, !isEmbedMini);
         }
-      } else {
-        const last = readJson(LS_LAST_SESSION, null);
-        if (last && last.trackKey) {
-          const idx = queue.findIndex(t => getTrackKey(t) === last.trackKey);
-          if (idx >= 0) {
-            playTrackAt(idx, false, Number(last.currentTime) || 0, false);
-          }
+      } else if (last && last.trackKey) {
+        const idx = queue.findIndex(t => getTrackKey(t) === last.trackKey);
+        if (idx >= 0) {
+          playTrackAt(idx, shouldAuto, Number(last.currentTime) || 0, false);
         }
       }
     })
