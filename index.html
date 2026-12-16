@@ -215,6 +215,32 @@
     background: var(--surface);
     border-color: #0f0f0f;
   }
+  .rank-badge {
+    width: 24px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 900;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .rank-badge.is-top {
+    color: #0f0f0f;
+    font-size: 15px;
+  }
+  .rank-bar-track {
+    width: 100%;
+    height: 3px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .rank-bar-fill {
+    height: 100%;
+    background: #0f0f0f;
+    border-radius: 999px;
+  }
   .track-main {
     display: flex;
     align-items: center;
@@ -284,6 +310,19 @@
   .icon-btn:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+
+  .pl-manage-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .ytm-transport-icon {
@@ -635,7 +674,7 @@
     right: 14px;
     bottom: 92px;
     z-index: 80;
-    width: 230px;
+    width: 240px;
     background: #ffffff;
     border: 1px solid #d4d4d4;
     border-radius: 14px;
@@ -789,7 +828,10 @@
 <div class="float-pip" id="floatPip">
   <div class="float-pip-head" id="pipDragHandle">
     <span>TSUKAmusic 小窓</span>
-    <button type="button" class="icon-btn" id="btnClosePip" style="padding:2px 6px;">✕</button>
+    <div style="display:flex;gap:4px;">
+      <button type="button" class="icon-btn" id="btnOsPip" style="padding:2px 6px;" title="別アプリでも表示（PiP）">外部PiP</button>
+      <button type="button" class="icon-btn" id="btnClosePip" style="padding:2px 6px;">✕</button>
+    </div>
   </div>
   <div class="float-pip-body">
     <img id="pipCover" src="" alt="" style="cursor:pointer;">
@@ -841,10 +883,12 @@
 </footer>
 
 <audio id="audioPlayer" preload="auto" playsinline></audio>
+<video id="pipBridgeVideo" playsinline muted style="display:none;"></video>
 
 <script>
 (function() {
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1K4hkri_JDdM0vRSTvCARCJK9l_BRulM-ikSdc5TkItCuKzwP9K1LR3hVEkneYFjz/exec";
+  const SITE_HOME_BASE = "https://sites.google.com/view/tsukamusic/%E3%83%9B%E3%83%BC%E3%83%A0";
   const FALLBACK_COVER = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Crect width='320' height='320' fill='%23e8e8e8'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23777777' font-family='sans-serif' font-size='22'%3ETSUKA%3C/text%3E%3C/svg%3E";
 
   const LS_LIKES = "tsukamusic_private_likes_v1";
@@ -886,11 +930,29 @@
   const memoryAudioUrlMap = new Map();
   const inFlightPreloadMap = new Map();
   const audio = document.getElementById("audioPlayer");
+  const pipVideo = document.getElementById("pipBridgeVideo");
   const fullPlayerEl = document.getElementById("fullPlayer");
 
   document.getElementById("miniCover").src = FALLBACK_COVER;
   document.getElementById("fpCover").src = FALLBACK_COVER;
   document.getElementById("pipCover").src = FALLBACK_COVER;
+
+  function syncSiteHomeLink() {
+    const link = document.getElementById("siteHomeLink");
+    if (!link) return;
+    try {
+      const url = new URL(SITE_HOME_BASE);
+      const track = queue[currentIndex];
+      if (track) {
+        url.searchParams.set("track", getTrackKey(track));
+        url.searchParams.set("t", String(Math.floor(audio.currentTime || 0)));
+        url.searchParams.set("autoplay", audio.paused ? "0" : "1");
+      }
+      link.href = url.toString();
+    } catch (_) {
+      link.href = SITE_HOME_BASE;
+    }
+  }
 
   function stopCurrentAudioImmediately() {
     try {
@@ -1057,6 +1119,7 @@
 
   function saveSessionSnapshot(force = false) {
     try {
+      syncSiteHomeLink();
       if (currentIndex < 0 || !queue[currentIndex]) return;
       const curSec = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
       if (!force && Math.abs(curSec - lastSavedSec) < 2) return;
@@ -1207,7 +1270,6 @@
     return nextIdx;
   }
 
-  // 次曲・シャッフル候補を最優先し、そのあと周辺曲をバックグラウンド先読み
   function preloadUpcomingTracksInBackground() {
     if (!queue.length) return;
     if (preloadTimer) {
@@ -1324,6 +1386,45 @@
     fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
   }
 
+  function renderCanvasArtworkToPipVideo(track) {
+    try {
+      if (!pipVideo || typeof pipVideo.requestPictureInPicture !== "function") return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 360;
+      canvas.height = 360;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const drawFrame = (imgEl) => {
+        ctx.fillStyle = "#f2f2f2";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+        }
+        ctx.fillStyle = "rgba(15, 15, 15, 0.72)";
+        ctx.fillRect(0, canvas.height - 76, canvas.width, 76);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 18px sans-serif";
+        ctx.fillText(String((track && track.title) || "TSUKAmusic").slice(0, 22), 14, canvas.height - 44);
+        ctx.font = "13px sans-serif";
+        ctx.fillStyle = "#e5e5e5";
+        ctx.fillText(String((track && track.artist) || "TSUKA CHANNEL").slice(0, 28), 14, canvas.height - 20);
+      };
+
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => drawFrame(img);
+      img.onerror = () => drawFrame(null);
+      img.src = getCoverUrl(track && track.coverId);
+      drawFrame(null);
+
+      if (!pipVideo.srcObject && typeof canvas.captureStream === "function") {
+        pipVideo.srcObject = canvas.captureStream(1);
+        pipVideo.play().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   async function startAudioWithUrl(audioUrl, mySeq, shouldAutoplay, resumeSec, track) {
     if (!audioUrl || mySeq !== playSeq) return;
     audio.src = audioUrl;
@@ -1335,6 +1436,7 @@
       setLoadingButtons(false);
       updatePlayButtons(!audio.paused);
       updateMediaSession(track);
+      renderCanvasArtworkToPipVideo(track);
       saveSessionSnapshot(true);
       preloadUpcomingTracksInBackground();
     }
@@ -1357,6 +1459,7 @@
     lastSavedSec = Number(resumeSec) || 0;
     const track = queue[currentIndex];
     persistQueueOrder();
+    syncSiteHomeLink();
 
     if (shouldOpenModal && !isEmbedMini) {
       openFullPlayer();
@@ -1410,13 +1513,11 @@
     const driveId = extractDriveId(rawAid);
     if (!driveId) return;
 
-    // 1. メモリキャッシュがあれば即再生
     if (memoryAudioUrlMap.has(driveId)) {
       await startAudioWithUrl(memoryAudioUrlMap.get(driveId), mySeq, shouldAutoplay, resumeSec, track);
       return;
     }
 
-    // 2. Cache Storage があれば即復元して再生
     const cachedUrl = await getCachedBlobUrlFromCacheStorage(driveId);
     if (mySeq !== playSeq) return;
     if (cachedUrl) {
@@ -1424,7 +1525,6 @@
       return;
     }
 
-    // 3. 未キャッシュのみ GAS から取得
     setLoadingButtons(true);
     try {
       const audioUrl = await fetchGasBlobUrl(driveId);
@@ -1621,6 +1721,10 @@
         album: track.album || "TSUKAmusic",
         artwork: [{ src: getCoverUrl(track.coverId), sizes: "512x512", type: "image/jpeg" }]
       });
+      navigator.mediaSession.setActionHandler("play", () => { if (audio.paused) togglePlay(); });
+      navigator.mediaSession.setActionHandler("pause", () => { if (!audio.paused) togglePlay(); });
+      navigator.mediaSession.setActionHandler("previoustrack", playPrev);
+      navigator.mediaSession.setActionHandler("nexttrack", playNext);
     } catch (_) {}
   }
 
@@ -1666,11 +1770,28 @@
   const floatPip = document.getElementById("floatPip");
   document.getElementById("btnPip").onclick = () => floatPip.classList.toggle("is-open");
   document.getElementById("btnClosePip").onclick = () => floatPip.classList.remove("is-open");
+  document.getElementById("btnOsPip").onclick = async () => {
+    try {
+      const track = queue[currentIndex] || allTracks[0];
+      renderCanvasArtworkToPipVideo(track);
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else if (pipVideo && typeof pipVideo.requestPictureInPicture === "function") {
+        await pipVideo.play().catch(() => {});
+        await pipVideo.requestPictureInPicture();
+      } else {
+        alert("お使いのブラウザは外部Picture-in-Pictureに対応していません。画面内の小窓をご利用ください。");
+      }
+    } catch (_) {
+      alert("外部小窓を起動できませんでした。再生中の状態で再度お試しください。");
+    }
+  };
 
   (function enableDragPip() {
     const handle = document.getElementById("pipDragHandle");
     let dragging = false, offsetX = 0, offsetY = 0;
     handle.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest("button")) return;
       dragging = true;
       const rect = floatPip.getBoundingClientRect();
       offsetX = e.clientX - rect.left;
@@ -1710,6 +1831,7 @@
       if (!name || !name.trim()) return;
       writeJson(LS_PLAYLISTS, [{ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [trackKey] }]);
       alert(`「${name.trim()}」を作成して追加しました。`);
+      if (currentView === "playlists") renderCurrentView();
       return;
     }
     const choices = pls.map((p, i) => `${i + 1}: ${p.name}`).join("\n");
@@ -1728,6 +1850,48 @@
       writeJson(LS_PLAYLISTS, pls);
       alert(`「${target.name}」に追加しました。`);
     }
+    if (currentView === "playlists") renderCurrentView();
+  }
+
+  function getAllArtistsCombined() {
+    const map = new Map();
+    artistsList.forEach(a => {
+      const name = String((a && a.name) || "").trim();
+      if (!name) return;
+      map.set(name, {
+        name: name,
+        coverId: a.coverId || "",
+        bio: a.bio || "",
+        trackCount: 0
+      });
+    });
+
+    const allSourceTracks = [...allTracks, ...upcomingTracks];
+    allSourceTracks.forEach(t => {
+      const rawArtist = String((t && t.artist) || "").trim();
+      if (!rawArtist) return;
+      if (!map.has(rawArtist)) {
+        map.set(rawArtist, {
+          name: rawArtist,
+          coverId: t.coverId || "",
+          bio: "",
+          trackCount: 1
+        });
+      } else {
+        const entry = map.get(rawArtist);
+        if (!entry.coverId && t.coverId) entry.coverId = t.coverId;
+        if (allTracks.includes(t)) entry.trackCount += 1;
+      }
+    });
+
+    return Array.from(map.values()).map(item => {
+      const count = allTracks.filter(t => String(t.artist || "").trim() === item.name).length;
+      return {
+        ...item,
+        trackCount: count,
+        subText: item.bio ? `${item.bio} · ${count}曲` : `${count}曲`
+      };
+    });
   }
 
   function getBuiltInPlaylists() {
@@ -1760,6 +1924,53 @@
       }
     });
     return list;
+  }
+
+  function renderTrackRows(list, options = {}) {
+    const {
+      isRanking = false,
+      maxPlayCount = 1,
+      isLocalPlaylist = false,
+      localPlaylistId = ""
+    } = options;
+    const likes = new Set(readJson(LS_LIKES, []));
+
+    return `<div class="track-list">${list.map((t, idx) => {
+      const key = getTrackKey(t);
+      const isLiked = likes.has(key);
+      const qIdx = queue.findIndex(item => getTrackKey(item) === key);
+      const isPlaying = qIdx === currentIndex;
+      const hasYt = Boolean(extractYouTubeId(t.youtubeId || t.ytId));
+      const plays = Number(t.playCount) || 0;
+      const barPct = isRanking && maxPlayCount > 0 ? Math.max(4, Math.round((plays / maxPlayCount) * 100)) : 0;
+
+      return `
+        <div class="track-item ${isPlaying ? "is-playing" : ""}" data-key="${escapeAttr(key)}">
+          ${isRanking ? `<div class="rank-badge ${idx < 3 ? "is-top" : ""}">${idx + 1}</div>` : ""}
+          <div class="track-main" data-play-key="${escapeAttr(key)}">
+            ${renderCoverImgTag(t.coverId, "cover-img", t.title)}
+            <div class="track-meta">
+              <div class="track-title">${escapeHtml(t.title)}</div>
+              <div class="track-sub">${escapeHtml(t.artist)}${t.album ? " · " + escapeHtml(t.album) : ""} · ${plays}回再生</div>
+              ${isRanking ? `<div class="rank-bar-track"><div class="rank-bar-fill" style="width:${barPct}%;"></div></div>` : ""}
+            </div>
+          </div>
+          <div class="track-controls">
+            <button type="button" class="icon-btn ${isLiked ? "is-liked" : ""}" data-like-key="${escapeAttr(key)}">♥</button>
+            <button type="button" class="icon-btn" data-addpl-key="${escapeAttr(key)}" title="マイプレイリストに追加">＋</button>
+            ${hasYt ? `<button type="button" class="icon-btn" data-ytadd-key="${escapeAttr(key)}" title="YouTube Music プレイリストに追加">YTM+</button>` : ""}
+            ${isLocalPlaylist ? `
+              <button type="button" class="icon-btn" data-pl-up-idx="${idx}" title="曲順を上げる">↑</button>
+              <button type="button" class="icon-btn" data-pl-down-idx="${idx}" title="曲順を下げる">↓</button>
+              <button type="button" class="icon-btn" data-pl-del-idx="${idx}" title="リストから削除">✕</button>
+            ` : `
+              <button type="button" class="icon-btn" data-up-key="${escapeAttr(key)}" title="キューで上へ">↑</button>
+              <button type="button" class="icon-btn" data-down-key="${escapeAttr(key)}" title="キューで下へ">↓</button>
+            `}
+          </div>
+        </div>
+      `;
+    }).join("")}</div>`;
   }
 
   function renderCurrentView() {
@@ -1799,14 +2010,17 @@
       }
 
       if (currentView === "artists") {
+        const combinedArtists = getAllArtistsCombined().filter(a =>
+          !q || `${a.name} ${a.bio}`.toLowerCase().includes(q)
+        );
         container.innerHTML =
           errHtml +
-          `<div class="section-head"><h2 class="section-title">アーティスト</h2></div>` +
-          (artistsList.length ? `<div class="grid-cards">${artistsList.map(a =>
+          `<div class="section-head"><h2 class="section-title">すべてのアーティスト (${combinedArtists.length})</h2></div>` +
+          (combinedArtists.length ? `<div class="grid-cards">${combinedArtists.map(a =>
             `<div class="grid-card" data-artist="${escapeAttr(a.name)}">
               ${renderCoverImgTag(a.coverId, "", a.name)}
               <div class="grid-card-title">${escapeHtml(a.name)}</div>
-              <div class="grid-card-sub">${escapeHtml(a.bio || "")}</div>
+              <div class="grid-card-sub">${escapeHtml(a.subText)}</div>
             </div>`
           ).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">アーティスト情報がありません。</div>`);
         hydrateAllCoverImages(container);
@@ -1831,7 +2045,7 @@
             albums[t.album].count += 1;
           }
         });
-        const albList = Object.values(albums);
+        const albList = Object.values(albums).filter(al => !q || al.name.toLowerCase().includes(q));
         container.innerHTML =
           errHtml +
           `<div class="section-head"><h2 class="section-title">アルバム</h2></div>` +
@@ -1858,6 +2072,10 @@
 
       let playlistHeaderHtml = "";
       let baseList = queue.slice();
+      let isRankingView = false;
+      let maxPlayCount = 1;
+      let isLocalPlaylistView = false;
+      let activeLocalPlaylistObj = null;
 
       if (currentView === "playlists") {
         const localPls = readJson(LS_PLAYLISTS, []);
@@ -1876,34 +2094,64 @@
         const builtInChips = builtInPls.map(p =>
           `<button type="button" class="chip-btn ${selectedPlaylistType === "server" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="server" data-pl-id="${escapeAttr(p.id)}">${escapeHtml(p.name)} (${p.trackKeys.length})</button>`
         ).join("");
-        const localChips = localPls.map(p =>
-          `<button type="button" class="chip-btn ${selectedPlaylistType === "local" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="local" data-pl-id="${escapeAttr(p.id)}">${escapeHtml(p.name)} (${p.trackKeys.length})</button>`
+        const localChips = localPls.map((p, idx) =>
+          `<button type="button" class="chip-btn ${selectedPlaylistType === "local" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="local" data-pl-id="${escapeAttr(p.id)}">${idx + 1}. ${escapeHtml(p.name)} (${p.trackKeys.length})</button>`
         ).join("");
         const ytmChips = ytMusicPlaylists.map(yp =>
           `<a class="chip-btn" href="https://music.youtube.com/playlist?list=${encodeURIComponent(yp.id)}" target="_blank" rel="noopener noreferrer">YT Music: ${escapeHtml(yp.title)} (${yp.count}) ↗</a>`
         ).join("");
-        const newBtn = `<button type="button" class="chip-btn" id="btnNewPlaylist">+ マイリスト作成</button>`;
+        const newBtn = `<button type="button" class="chip-btn" id="btnNewPlaylist">+ 新規プレイリスト</button>`;
+
+        let manageHtml = "";
+        if (selectedPlaylistType === "local") {
+          const plIdx = localPls.findIndex(p => p.id === selectedPlaylistId);
+          if (plIdx >= 0) {
+            isLocalPlaylistView = true;
+            activeLocalPlaylistObj = localPls[plIdx];
+            manageHtml = `
+              <div class="pl-manage-card">
+                <div style="font-size:13px;font-weight:800;">マイリスト: ${escapeHtml(activeLocalPlaylistObj.name)}</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                  <button type="button" class="icon-btn" id="btnPlayAllPlaylist">▶ 連続再生</button>
+                  <button type="button" class="icon-btn" id="btnPlMoveUp" ${plIdx === 0 ? "disabled" : ""}>リスト順↑</button>
+                  <button type="button" class="icon-btn" id="btnPlMoveDown" ${plIdx === localPls.length - 1 ? "disabled" : ""}>リスト順↓</button>
+                  <button type="button" class="icon-btn" id="btnRenamePlaylist">名称変更</button>
+                  <button type="button" class="icon-btn" id="btnDeletePlaylist">削除</button>
+                </div>
+              </div>
+            `;
+          }
+        } else if (selectedPlaylistType === "server") {
+          manageHtml = `
+            <div class="pl-manage-card">
+              <div style="font-size:13px;font-weight:800;">プレイリスト再生</div>
+              <button type="button" class="icon-btn" id="btnPlayAllPlaylist">▶ 連続再生</button>
+            </div>
+          `;
+        }
 
         playlistHeaderHtml = `
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
             ${queueChip}
             ${builtInChips}
             ${localChips}
             ${ytmChips}
             ${newBtn}
           </div>
+          ${manageHtml}
         `;
 
         const map = new Map(allTracks.map(t => [getTrackKey(t), t]));
-        if (selectedPlaylistType === "local") {
-          const activePl = localPls.find(p => p.id === selectedPlaylistId);
-          baseList = activePl ? activePl.trackKeys.map(k => map.get(k)).filter(Boolean) : [];
+        if (selectedPlaylistType === "local" && activeLocalPlaylistObj) {
+          baseList = activeLocalPlaylistObj.trackKeys.map(k => map.get(k)).filter(Boolean);
         } else if (selectedPlaylistType === "server") {
           const activeSrv = builtInPls.find(p => p.id === selectedPlaylistId);
           baseList = activeSrv ? activeSrv.trackKeys.map(k => map.get(k)).filter(Boolean) : [];
         }
       } else if (currentView === "ranking") {
+        isRankingView = true;
         baseList = allTracks.slice().sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0));
+        maxPlayCount = baseList.length ? Math.max(1, ...baseList.map(t => Number(t.playCount) || 0)) : 1;
       } else if (currentView === "likes") {
         baseList = allTracks.filter(t => likes.has(getTrackKey(t)));
       } else if (currentView === "history") {
@@ -1918,11 +2166,15 @@
 
       const headingMap = {
         all: "ホーム（すべて）",
-        ranking: "人気ランキング（共有再生回数順）",
+        ranking: "YouTube Music チャート（再生数ランキング）",
         likes: "高評価",
         playlists: "プレイリスト / 再生キュー",
         history: "再生履歴"
       };
+
+      const rankingActionHtml = isRankingView && filtered.length
+        ? `<button type="button" class="icon-btn" id="btnPlayRankingAll">▶ チャート順で再生</button>`
+        : "";
 
       const emptyMsg = isFetchingCatalog
         ? "データ接続中..."
@@ -1930,37 +2182,36 @@
 
       container.innerHTML =
         errHtml +
-        `<div class="section-head"><h2 class="section-title">${escapeHtml(headingMap[currentView] || "ホーム（すべて）")}</h2></div>` +
+        `<div class="section-head"><h2 class="section-title">${escapeHtml(headingMap[currentView] || "ホーム（すべて）")}</h2>${rankingActionHtml}</div>` +
         playlistHeaderHtml +
-        (filtered.length ? `<div class="track-list">${filtered.map((t) => {
-          const key = getTrackKey(t);
-          const isLiked = likes.has(key);
-          const qIdx = queue.findIndex(item => getTrackKey(item) === key);
-          const isPlaying = qIdx === currentIndex;
-          const hasYt = Boolean(extractYouTubeId(t.youtubeId || t.ytId));
-          return `
-            <div class="track-item ${isPlaying ? "is-playing" : ""}" data-key="${escapeAttr(key)}">
-              <div class="track-main" data-play-key="${escapeAttr(key)}">
-                ${renderCoverImgTag(t.coverId, "cover-img", t.title)}
-                <div class="track-meta">
-                  <div class="track-title">${escapeHtml(t.title)}</div>
-                  <div class="track-sub">${escapeHtml(t.artist)} · ${Number(t.playCount) || 0}回再生</div>
-                </div>
-              </div>
-              <div class="track-controls">
-                <button type="button" class="icon-btn ${isLiked ? "is-liked" : ""}" data-like-key="${escapeAttr(key)}">♥</button>
-                <button type="button" class="icon-btn" data-addpl-key="${escapeAttr(key)}" title="マイプレイリストに追加">＋</button>
-                ${hasYt ? `<button type="button" class="icon-btn" data-ytadd-key="${escapeAttr(key)}" title="YouTube Music プレイリストに追加">YTM+</button>` : ""}
-                <button type="button" class="icon-btn" data-up-key="${escapeAttr(key)}">↑</button>
-                <button type="button" class="icon-btn" data-down-key="${escapeAttr(key)}">↓</button>
-              </div>
-            </div>
-          `;
-        }).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">${escapeHtml(emptyMsg)}</div>`);
+        (filtered.length ? renderTrackRows(filtered, {
+          isRanking: isRankingView,
+          maxPlayCount,
+          isLocalPlaylist: isLocalPlaylistView,
+          localPlaylistId: activeLocalPlaylistObj ? activeLocalPlaylistObj.id : ""
+        }) : `<div style="color:var(--muted);font-size:13px;">${escapeHtml(emptyMsg)}</div>`);
 
       hydrateAllCoverImages(container);
       const rBtn = document.getElementById("btnRetryLoad");
       if (rBtn) rBtn.onclick = () => location.reload();
+
+      const playRankBtn = document.getElementById("btnPlayRankingAll");
+      if (playRankBtn && filtered.length) {
+        playRankBtn.onclick = () => {
+          queue = filtered.slice();
+          persistQueueOrder();
+          playTrackAt(0, true, 0, true);
+        };
+      }
+
+      const playAllPlBtn = document.getElementById("btnPlayAllPlaylist");
+      if (playAllPlBtn && filtered.length) {
+        playAllPlBtn.onclick = () => {
+          queue = filtered.slice();
+          persistQueueOrder();
+          playTrackAt(0, true, 0, true);
+        };
+      }
 
       container.querySelectorAll("[data-pl-id]").forEach(btn => {
         btn.onclick = () => {
@@ -1969,10 +2220,11 @@
           renderCurrentView();
         };
       });
+
       const newPlBtn = document.getElementById("btnNewPlaylist");
       if (newPlBtn) {
         newPlBtn.onclick = () => {
-          const name = prompt("新しいマイプレイリスト名を入力してください", "お気に入りリスト");
+          const name = prompt("新しいプレイリスト名を入力してください", "お気に入りリスト");
           if (!name || !name.trim()) return;
           const pls = readJson(LS_PLAYLISTS, []);
           const id = "pl_" + Date.now();
@@ -1983,6 +2235,104 @@
           renderCurrentView();
         };
       }
+
+      const plMoveUpBtn = document.getElementById("btnPlMoveUp");
+      if (plMoveUpBtn && activeLocalPlaylistObj) {
+        plMoveUpBtn.onclick = () => {
+          const pls = readJson(LS_PLAYLISTS, []);
+          const idx = pls.findIndex(p => p.id === activeLocalPlaylistObj.id);
+          if (idx > 0) {
+            moveItem(pls, idx, idx - 1);
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      }
+
+      const plMoveDownBtn = document.getElementById("btnPlMoveDown");
+      if (plMoveDownBtn && activeLocalPlaylistObj) {
+        plMoveDownBtn.onclick = () => {
+          const pls = readJson(LS_PLAYLISTS, []);
+          const idx = pls.findIndex(p => p.id === activeLocalPlaylistObj.id);
+          if (idx >= 0 && idx < pls.length - 1) {
+            moveItem(pls, idx, idx + 1);
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      }
+
+      const renamePlBtn = document.getElementById("btnRenamePlaylist");
+      if (renamePlBtn && activeLocalPlaylistObj) {
+        renamePlBtn.onclick = () => {
+          const nextName = prompt("新しいプレイリスト名を入力してください", activeLocalPlaylistObj.name);
+          if (!nextName || !nextName.trim()) return;
+          const pls = readJson(LS_PLAYLISTS, []);
+          const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
+          if (target) {
+            target.name = nextName.trim();
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      }
+
+      const delPlBtn = document.getElementById("btnDeletePlaylist");
+      if (delPlBtn && activeLocalPlaylistObj) {
+        delPlBtn.onclick = () => {
+          if (!confirm(`プレイリスト「${activeLocalPlaylistObj.name}」を削除しますか？`)) return;
+          const pls = readJson(LS_PLAYLISTS, []).filter(p => p.id !== activeLocalPlaylistObj.id);
+          writeJson(LS_PLAYLISTS, pls);
+          selectedPlaylistType = "queue";
+          selectedPlaylistId = "";
+          renderCurrentView();
+        };
+      }
+
+      container.querySelectorAll("[data-pl-up-idx]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (!activeLocalPlaylistObj) return;
+          const idx = Number(btn.getAttribute("data-pl-up-idx"));
+          const pls = readJson(LS_PLAYLISTS, []);
+          const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
+          if (target && idx > 0) {
+            moveItem(target.trackKeys, idx, idx - 1);
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      });
+
+      container.querySelectorAll("[data-pl-down-idx]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (!activeLocalPlaylistObj) return;
+          const idx = Number(btn.getAttribute("data-pl-down-idx"));
+          const pls = readJson(LS_PLAYLISTS, []);
+          const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
+          if (target && idx >= 0 && idx < target.trackKeys.length - 1) {
+            moveItem(target.trackKeys, idx, idx + 1);
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      });
+
+      container.querySelectorAll("[data-pl-del-idx]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          if (!activeLocalPlaylistObj) return;
+          const idx = Number(btn.getAttribute("data-pl-del-idx"));
+          const pls = readJson(LS_PLAYLISTS, []);
+          const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
+          if (target && idx >= 0 && idx < target.trackKeys.length) {
+            target.trackKeys.splice(idx, 1);
+            writeJson(LS_PLAYLISTS, pls);
+            renderCurrentView();
+          }
+        };
+      });
 
       container.querySelectorAll("[data-play-key]").forEach(el => {
         el.onclick = () => {
@@ -2153,6 +2503,7 @@
     }
 
     renderCurrentView();
+    syncSiteHomeLink();
 
     if (!fromCache) {
       const last = readJson(LS_LAST_SESSION, null);
