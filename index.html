@@ -846,8 +846,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
+  }
+  .fp-top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .fp-body {
     max-width: 560px;
@@ -1053,7 +1059,10 @@
   <div class="fp-top">
     <button type="button" class="icon-btn" id="btnCloseFullPlayer">⌄ 閉じる</button>
     <span style="font-size:12px;font-weight:900;">NOW PLAYING</span>
-    <button type="button" class="icon-btn" id="btnToggleSource">音源 / YouTube</button>
+    <div class="fp-top-right">
+      <button type="button" class="icon-btn" id="fpBtnPip">小窓</button>
+      <button type="button" class="icon-btn" id="btnToggleSource">音源 / YouTube</button>
+    </div>
   </div>
 
   <div class="fp-body">
@@ -1213,7 +1222,6 @@
   let queue = [];
   let currentIndex = -1;
   let currentView = "all";
-  // プレイリスト画面の表示状態: "" = 一覧グリッド, "queue" = 再生キュー詳細, "likes_virt" = 高評価詳細, その他 = ローカルID
   let openedPlaylistId = "";
   let searchQuery = "";
   let shuffleMode = false;
@@ -1753,29 +1761,83 @@
     fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
   }
 
+  /* 外部PiP用キャンバス: ジャケット写真を大きく表示し、下部に大きめタイトルを描画 */
   function renderCanvasArtworkToPipVideo(track) {
     try {
       if (!pipVideo || typeof pipVideo.requestPictureInPicture !== "function") return;
       const canvas = document.createElement("canvas");
-      canvas.width = 360;
-      canvas.height = 360;
+      const size = 480;
+      canvas.width = size;
+      canvas.height = size;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const drawFrame = (imgEl) => {
-        ctx.fillStyle = "#f2f2f2";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-          ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+      const titleStr = String((track && track.title) || "TSUKAmusic");
+      const artistStr = String((track && track.artist) || "TSUKA CHANNEL");
+
+      const wrapTextLines = (text, maxWidth, fontSpec, maxLines) => {
+        ctx.font = fontSpec;
+        const chars = Array.from(text);
+        const lines = [];
+        let cur = "";
+        for (const ch of chars) {
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+            lines.push(cur);
+            cur = ch;
+            if (lines.length >= maxLines) break;
+          } else {
+            cur = test;
+          }
         }
-        ctx.fillStyle = "rgba(15, 15, 15, 0.72)";
-        ctx.fillRect(0, canvas.height - 76, canvas.width, 76);
+        if (lines.length < maxLines && cur) lines.push(cur);
+        if (lines.length === maxLines && chars.length > lines.join("").length) {
+          lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + "…";
+        }
+        return lines;
+      };
+
+      const drawFrame = (imgEl) => {
+        ctx.fillStyle = "#121212";
+        ctx.fillRect(0, 0, size, size);
+
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          const iw = imgEl.naturalWidth;
+          const ih = imgEl.naturalHeight;
+          const scale = Math.max(size / iw, size / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          const dx = (size - dw) / 2;
+          const dy = (size - dh) / 2;
+          ctx.drawImage(imgEl, dx, dy, dw, dh);
+        } else {
+          ctx.fillStyle = "#262626";
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        const gradHeight = 176;
+        const grad = ctx.createLinearGradient(0, size - gradHeight, 0, size);
+        grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+        grad.addColorStop(0.35, "rgba(0, 0, 0, 0.65)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0.90)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, size - gradHeight, size, gradHeight);
+
+        const titleFont = "900 34px 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif";
+        const artistFont = "700 18px 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif";
+        const titleLines = wrapTextLines(titleStr, size - 44, titleFont, 2);
+
+        ctx.textBaseline = "bottom";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.font = artistFont;
+        ctx.fillText(artistStr, 22, size - 20);
+
+        const titleStartY = size - 48 - (titleLines.length - 1) * 40;
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 18px sans-serif";
-        ctx.fillText(String((track && track.title) || "TSUKAmusic").slice(0, 22), 14, canvas.height - 44);
-        ctx.font = "13px sans-serif";
-        ctx.fillStyle = "#e5e5e5";
-        ctx.fillText(String((track && track.artist) || "TSUKA CHANNEL").slice(0, 28), 14, canvas.height - 20);
+        ctx.font = titleFont;
+        titleLines.forEach((line, i) => {
+          ctx.fillText(line, 22, titleStartY + i * 40);
+        });
       };
 
       const img = new Image();
@@ -2135,7 +2197,13 @@
   }
 
   const floatPip = document.getElementById("floatPip");
-  document.getElementById("btnPip").onclick = () => floatPip.classList.toggle("is-open");
+  function toggleFloatPip() {
+    const track = queue[currentIndex] || allTracks[0];
+    if (track) renderCanvasArtworkToPipVideo(track);
+    floatPip.classList.toggle("is-open");
+  }
+  document.getElementById("btnPip").onclick = toggleFloatPip;
+  document.getElementById("fpBtnPip").onclick = toggleFloatPip;
   document.getElementById("btnClosePip").onclick = () => floatPip.classList.remove("is-open");
   document.getElementById("btnOsPip").onclick = async () => {
     try {
@@ -2299,7 +2367,6 @@
         const nextPls = getLocalPlaylistsSafe();
         const plObj = nextPls.find(p => p.id === playlistId);
         if (plObj) {
-          // 既存の順番を保ちつつ選択結果を反映
           const kept = (plObj.trackKeys || []).filter(k => selected.has(k));
           const added = Array.from(selected).filter(k => !kept.includes(k));
           plObj.trackKeys = [...kept, ...added];
@@ -2478,9 +2545,7 @@
   function renderTrackRows(list, options = {}) {
     const {
       isRanking = false,
-      maxPlayCount = 1,
-      isLocalPlaylist = false,
-      playlistId = ""
+      maxPlayCount = 1
     } = options;
     const likes = getLikesSet();
 
@@ -2612,7 +2677,6 @@
         return;
       }
 
-      /* プレイリストタブ: YouTube Music 風グリッド一覧 & 詳細ビュー */
       if (currentView === "playlists") {
         const localPls = getLocalPlaylistsSafe();
         const trackMap = new Map(allTracks.map(t => [getTrackKey(t), t]));
@@ -2622,7 +2686,6 @@
           openedPlaylistId = "";
         }
 
-        // 1. 一覧グリッド表示（openedPlaylistId が空）
         if (!openedPlaylistId) {
           const cardsHtml = [
             `<div class="ytm-pl-card" id="cardCreateNewPl">
@@ -2717,7 +2780,6 @@
           return;
         }
 
-        // 2. 選択中のプレイリスト詳細ビュー（YouTube Music 風ヒーローヘッダー＋曲リスト）
         let detailTitle = "";
         let detailSub = "";
         let detailTracks = [];
@@ -2770,7 +2832,7 @@
             </div>
           </div>` +
           (filteredDetail.length
-            ? renderTrackRows(filteredDetail, { isLocalPlaylist: isLocalPl, playlistId: openedPlaylistId })
+            ? renderTrackRows(filteredDetail)
             : `<div style="text-align:center;padding:24px 0;color:var(--muted);font-size:13px;">${
                 isLocalPl ? "まだ曲がありません。「＋ 曲を追加」から選んでください。" : "表示できる楽曲がありません。"
               }</div>`);
@@ -2841,7 +2903,6 @@
         return;
       }
 
-      /* ホーム / ランキング / 高評価 / 履歴 */
       let baseList = queue.slice();
       let isRankingView = false;
       let maxPlayCount = 1;
@@ -3111,7 +3172,7 @@
     navigator.serviceWorker.getRegistrations().then(regs => {
       regs.forEach(reg => reg.update().catch(() => {}));
     }).catch(() => {});
-    navigator.serviceWorker.register("./sw.js?v=101").catch(() => {});
+    navigator.serviceWorker.register("./sw.js?v=102").catch(() => {});
   }
 })();
 </script>
