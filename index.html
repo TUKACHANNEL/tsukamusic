@@ -1150,6 +1150,21 @@
     if (track) addTrackToYouTubeMusic(track);
   };
 
+  async function getCachedBlobUrlFromCacheStorage(aid) {
+    if (!aid || !("caches" in window)) return "";
+    try {
+      const cacheObj = await caches.open(AUDIO_CACHE_NAME);
+      const cachedRes = await cacheObj.match(`virtual-audio://${aid}`);
+      if (cachedRes) {
+        const blob = await cachedRes.blob();
+        const url = URL.createObjectURL(blob);
+        memoryAudioUrlMap.set(aid, url);
+        return url;
+      }
+    } catch (_) {}
+    return "";
+  }
+
   async function fetchGasBlobUrl(aid) {
     if (!aid) return "";
     if (aid.startsWith("http://") || aid.startsWith("https://")) return aid;
@@ -1157,19 +1172,9 @@
     if (inFlightPreloadMap.has(aid)) return inFlightPreloadMap.get(aid);
 
     const task = (async () => {
-      let cacheObj = null;
-      if ("caches" in window) {
-        try {
-          cacheObj = await caches.open(AUDIO_CACHE_NAME);
-          const cachedRes = await cacheObj.match(`virtual-audio://${aid}`);
-          if (cachedRes) {
-            const blob = await cachedRes.blob();
-            const url = URL.createObjectURL(blob);
-            memoryAudioUrlMap.set(aid, url);
-            return url;
-          }
-        } catch (_) {}
-      }
+      const fromCache = await getCachedBlobUrlFromCacheStorage(aid);
+      if (fromCache) return fromCache;
+
       const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(aid)}`);
       const json = await res.json();
       if (json && json.ok && json.data) {
@@ -1179,8 +1184,10 @@
         const blob = new Blob([arr], { type: json.mimeType || "audio/mpeg" });
         const url = URL.createObjectURL(blob);
         memoryAudioUrlMap.set(aid, url);
-        if (cacheObj) {
-          cacheObj.put(`virtual-audio://${aid}`, new Response(blob)).catch(() => {});
+        if ("caches" in window) {
+          caches.open(AUDIO_CACHE_NAME)
+            .then(cacheObj => cacheObj.put(`virtual-audio://${aid}`, new Response(blob)))
+            .catch(() => {});
         }
         return url;
       }
@@ -1200,7 +1207,7 @@
     return nextIdx;
   }
 
-  // 次の曲・前の曲・シャッフル候補・周辺曲を優先順位をつけてバックグラウンド先読み
+  // 次曲・シャッフル候補を最優先し、そのあと周辺曲をバックグラウンド先読み
   function preloadUpcomingTracksInBackground() {
     if (!queue.length) return;
     if (preloadTimer) {
@@ -1230,7 +1237,6 @@
     if (currentIndex - 1 >= 0) addIdx(currentIndex - 1);
     else if (repeatMode === "all") addIdx(queue.length - 1);
 
-    // さらに前後2曲まで拡張（合計最大5曲程度）
     addIdx(currentIndex + 2);
     addIdx(currentIndex - 2);
 
@@ -1247,7 +1253,7 @@
           } catch (_) {}
         }
       }
-    }, 250);
+    }, 80);
   }
 
   function setLoadingButtons(isLoading) {
@@ -1316,6 +1322,22 @@
     renderCurrentView();
 
     fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
+  }
+
+  async function startAudioWithUrl(audioUrl, mySeq, shouldAutoplay, resumeSec, track) {
+    if (!audioUrl || mySeq !== playSeq) return;
+    audio.src = audioUrl;
+    if (resumeSec > 0) seekWhenReady(resumeSec);
+    if (shouldAutoplay) {
+      await audio.play().catch(() => {});
+    }
+    if (mySeq === playSeq) {
+      setLoadingButtons(false);
+      updatePlayButtons(!audio.paused);
+      updateMediaSession(track);
+      saveSessionSnapshot(true);
+      preloadUpcomingTracksInBackground();
+    }
   }
 
   async function playTrackAt(index, shouldAutoplay = true, resumeSec = 0, shouldOpenModal = false) {
@@ -1388,36 +1410,34 @@
     const driveId = extractDriveId(rawAid);
     if (!driveId) return;
 
-    // メモリキャッシュがあれば即座に再生
+    // 1. メモリキャッシュがあれば即再生
     if (memoryAudioUrlMap.has(driveId)) {
-      audio.src = memoryAudioUrlMap.get(driveId);
-      if (resumeSec > 0) seekWhenReady(resumeSec);
-      if (shouldAutoplay) audio.play().catch(() => {});
-      updateMediaSession(track);
-      saveSessionSnapshot(true);
-      preloadUpcomingTracksInBackground();
+      await startAudioWithUrl(memoryAudioUrlMap.get(driveId), mySeq, shouldAutoplay, resumeSec, track);
       return;
     }
 
+    // 2. Cache Storage があれば即復元して再生
+    const cachedUrl = await getCachedBlobUrlFromCacheStorage(driveId);
+    if (mySeq !== playSeq) return;
+    if (cachedUrl) {
+      await startAudioWithUrl(cachedUrl, mySeq, shouldAutoplay, resumeSec, track);
+      return;
+    }
+
+    // 3. 未キャッシュのみ GAS から取得
     setLoadingButtons(true);
     try {
       const audioUrl = await fetchGasBlobUrl(driveId);
       if (mySeq !== playSeq) return;
       if (audioUrl) {
-        audio.src = audioUrl;
-        if (resumeSec > 0) seekWhenReady(resumeSec);
-        if (shouldAutoplay) {
-          await audio.play().catch(() => {});
-        }
+        await startAudioWithUrl(audioUrl, mySeq, shouldAutoplay, resumeSec, track);
+        return;
       }
     } catch (_) {
     } finally {
       if (mySeq === playSeq) {
         setLoadingButtons(false);
         updatePlayButtons(!audio.paused);
-        updateMediaSession(track);
-        saveSessionSnapshot(true);
-        preloadUpcomingTracksInBackground();
       }
     }
   }
