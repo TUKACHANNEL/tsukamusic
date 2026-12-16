@@ -1,41 +1,22 @@
-const CACHE_NAME = 'tsukamusic-pwa-v1';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './karaoke.html',
-  './manifest.json'
-];
+const CACHE_NAME = "tsukamusic-v99-reset";
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-  );
+self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+      Promise.all(
+        keys
+          .filter((k) => k !== "tsukamusic-audio-cache-v1")
+          .map((k) => caches.delete(k))
+      )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
-    return;
-  }
-  if (event.request.mode === 'navigate' || APP_SHELL.some((p) => url.pathname.endsWith(p.replace('./', '')))) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return res;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
-    );
-  }
+self.addEventListener("fetch", (event) => {
+  // HTMLやGAS通信はキャッシュせず常にネットワークから最新を取得
+  event.respondWith(fetch(event.request));
 });
