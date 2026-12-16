@@ -21,17 +21,20 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-touch-callout: none;
   }
   button, a, input {
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0) !important;
+    -webkit-tap-highlight-color: transparent !important;
     outline: none !important;
     -webkit-appearance: none;
     appearance: none;
+    user-select: none;
   }
-  button:focus, button:active, a:focus, a:active {
+  button:focus, button:active, button:hover,
+  a:focus, a:active, a:hover {
     outline: none !important;
-    box-shadow: none;
+    box-shadow: none !important;
   }
   html, body {
     background: var(--bg);
@@ -97,8 +100,8 @@
 
   .chip-btn {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
     border-radius: 999px;
     padding: 6px 11px;
     font-size: 12px;
@@ -115,9 +118,9 @@
     line-height: 1.2;
   }
   .chip-btn.is-active {
-    background: var(--accent);
-    color: var(--accent-text);
-    border-color: var(--accent);
+    background-color: var(--accent) !important;
+    color: var(--accent-text) !important;
+    border-color: var(--accent) !important;
   }
 
   .nav-tabs {
@@ -137,8 +140,8 @@
   .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-tabs .ytm-chip {
     border: 1px solid rgba(0, 0, 0, 0.08);
-    background: #f2f2f2;
-    color: #0f0f0f;
+    background-color: #f2f2f2 !important;
+    color: #0f0f0f !important;
     border-radius: 8px;
     padding: 7px 13px;
     font-size: 13px;
@@ -151,13 +154,17 @@
     font-family: inherit;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .nav-tabs .ytm-chip:hover {
-    background: #e5e5e5;
+  .nav-tabs .ytm-chip:hover,
+  .nav-tabs .ytm-chip:active {
+    background-color: #e5e5e5 !important;
+    color: #0f0f0f !important;
   }
-  .nav-tabs .ytm-chip.is-active {
-    background: #0f0f0f;
-    color: #ffffff;
-    border-color: #0f0f0f;
+  .nav-tabs .ytm-chip.is-active,
+  .nav-tabs .ytm-chip.is-active:hover,
+  .nav-tabs .ytm-chip.is-active:active {
+    background-color: #0f0f0f !important;
+    color: #ffffff !important;
+    border-color: #0f0f0f !important;
   }
 
   .main-wrap {
@@ -248,8 +255,8 @@
   }
   .icon-btn {
     border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
+    background-color: var(--bg) !important;
+    color: var(--text) !important;
     border-radius: 8px;
     padding: 6px 9px;
     font-size: 12px;
@@ -263,13 +270,16 @@
     gap: 4px;
     white-space: nowrap;
   }
-  .icon-btn:active {
-    background: var(--surface-2);
+  .icon-btn:active,
+  .icon-btn:focus {
+    background-color: var(--surface-2) !important;
+    color: var(--text) !important;
   }
-  .icon-btn.is-liked, .icon-btn.is-active {
-    background: #0f0f0f;
-    color: #ffffff;
-    border-color: #0f0f0f;
+  .icon-btn.is-liked, .icon-btn.is-active,
+  .icon-btn.is-liked:active, .icon-btn.is-active:active {
+    background-color: #0f0f0f !important;
+    color: #ffffff !important;
+    border-color: #0f0f0f !important;
   }
   .icon-btn:disabled {
     opacity: 0.45;
@@ -282,8 +292,8 @@
     height: 44px;
     border-radius: 50%;
     border: none;
-    background: transparent;
-    color: #707070;
+    background-color: transparent !important;
+    color: #707070 !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -292,15 +302,16 @@
     flex-shrink: 0;
   }
   .ytm-transport-icon:hover,
-  .ytm-transport-icon:active {
-    background: var(--surface);
-    color: #0f0f0f;
+  .ytm-transport-icon:active,
+  .ytm-transport-icon:focus {
+    background-color: var(--surface) !important;
+    color: #0f0f0f !important;
   }
   .ytm-transport-icon:active {
     transform: scale(0.94);
   }
   .ytm-transport-icon.is-active {
-    color: #0f0f0f;
+    color: #0f0f0f !important;
   }
   .ytm-transport-icon.is-active::after {
     content: "";
@@ -339,8 +350,8 @@
     height: 44px;
     border-radius: 50%;
     border: none;
-    background: transparent;
-    color: #0f0f0f;
+    background-color: transparent !important;
+    color: #0f0f0f !important;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -349,8 +360,10 @@
     flex-shrink: 0;
   }
   .ytm-skip-btn:hover,
-  .ytm-skip-btn:active {
-    background: var(--surface);
+  .ytm-skip-btn:active,
+  .ytm-skip-btn:focus {
+    background-color: var(--surface) !important;
+    color: #0f0f0f !important;
   }
 
   .grid-cards {
@@ -448,7 +461,7 @@
     height: 40px;
     border-radius: 50%;
     border: none;
-    background: #0f0f0f !important;
+    background-color: #0f0f0f !important;
     color: #ffffff !important;
     font-size: 15px;
     font-weight: 900;
@@ -458,8 +471,9 @@
     justify-content: center;
   }
   .play-main-btn:active,
-  .play-main-btn:focus {
-    background: #2b2b2b !important;
+  .play-main-btn:focus,
+  .play-main-btn:hover {
+    background-color: #0f0f0f !important;
     color: #ffffff !important;
   }
 
@@ -567,7 +581,7 @@
     height: 60px;
     border-radius: 50%;
     border: none;
-    background: #0f0f0f !important;
+    background-color: #0f0f0f !important;
     color: #ffffff !important;
     font-size: 20px;
     font-weight: 900;
@@ -578,8 +592,9 @@
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   }
   .fp-play-btn:active,
-  .fp-play-btn:focus {
-    background: #2b2b2b !important;
+  .fp-play-btn:focus,
+  .fp-play-btn:hover {
+    background-color: #0f0f0f !important;
     color: #ffffff !important;
   }
   .fp-sub-actions {
@@ -866,10 +881,10 @@
   let nextShuffleCandidateIdx = -1;
   let loadErrorMsg = "";
   let isFetchingCatalog = true;
+  let preloadTimer = null;
 
   const memoryAudioUrlMap = new Map();
   const inFlightPreloadMap = new Map();
-  const directFailedIds = new Set();
   const audio = document.getElementById("audioPlayer");
   const fullPlayerEl = document.getElementById("fullPlayer");
 
@@ -954,12 +969,6 @@
     if (m1) return m1[1];
     const m2 = s.match(/^[-\w]{11}$/);
     return m2 ? m2[0] : "";
-  }
-
-  function getDirectStreamUrl(driveId) {
-    if (!driveId) return "";
-    if (driveId.startsWith("http://") || driveId.startsWith("https://")) return driveId;
-    return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(driveId)}&export=download&confirm=t`;
   }
 
   function getCoverCandidates(idOrUrl) {
@@ -1143,6 +1152,7 @@
 
   async function fetchGasBlobUrl(aid) {
     if (!aid) return "";
+    if (aid.startsWith("http://") || aid.startsWith("https://")) return aid;
     if (memoryAudioUrlMap.has(aid)) return memoryAudioUrlMap.get(aid);
     if (inFlightPreloadMap.has(aid)) return inFlightPreloadMap.get(aid);
 
@@ -1190,31 +1200,54 @@
     return nextIdx;
   }
 
+  // 次の曲・前の曲・シャッフル候補・周辺曲を優先順位をつけてバックグラウンド先読み
   function preloadUpcomingTracksInBackground() {
     if (!queue.length) return;
-    const candidates = new Set();
+    if (preloadTimer) {
+      clearTimeout(preloadTimer);
+      preloadTimer = null;
+    }
+
+    const orderedIndices = [];
+    const seen = new Set();
+    const addIdx = (idx) => {
+      if (idx >= 0 && idx < queue.length && idx !== currentIndex && !seen.has(idx)) {
+        seen.add(idx);
+        orderedIndices.push(idx);
+      }
+    };
 
     if (shuffleMode && queue.length > 1) {
       if (nextShuffleCandidateIdx < 0 || nextShuffleCandidateIdx === currentIndex || nextShuffleCandidateIdx >= queue.length) {
         nextShuffleCandidateIdx = pickNextShuffleIndex();
       }
-      candidates.add(nextShuffleCandidateIdx);
+      addIdx(nextShuffleCandidateIdx);
     }
 
-    if (currentIndex + 1 < queue.length) {
-      candidates.add(currentIndex + 1);
-    } else if (repeatMode === "all" && queue.length > 0) {
-      candidates.add(0);
-    }
+    if (currentIndex + 1 < queue.length) addIdx(currentIndex + 1);
+    else if (repeatMode === "all") addIdx(0);
 
-    candidates.forEach(idx => {
-      if (idx >= 0 && idx < queue.length && idx !== currentIndex) {
+    if (currentIndex - 1 >= 0) addIdx(currentIndex - 1);
+    else if (repeatMode === "all") addIdx(queue.length - 1);
+
+    // さらに前後2曲まで拡張（合計最大5曲程度）
+    addIdx(currentIndex + 2);
+    addIdx(currentIndex - 2);
+
+    const targets = orderedIndices.slice(0, 5);
+    if (!targets.length) return;
+
+    preloadTimer = setTimeout(async () => {
+      for (const idx of targets) {
+        if (idx < 0 || idx >= queue.length || idx === currentIndex) continue;
         const aid = extractDriveId(queue[idx].audioId);
         if (aid && !aid.startsWith("http") && !memoryAudioUrlMap.has(aid)) {
-          fetchGasBlobUrl(aid).catch(() => {});
+          try {
+            await fetchGasBlobUrl(aid);
+          } catch (_) {}
         }
       }
-    });
+    }, 250);
   }
 
   function setLoadingButtons(isLoading) {
@@ -1285,34 +1318,15 @@
     fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(key)}&_t=${Date.now()}`).catch(() => {});
   }
 
-  async function fallbackToGasAudio(driveId, mySeq, shouldAutoplay, resumeSec, track) {
-    setLoadingButtons(true);
-    try {
-      const gasBlobUrl = await fetchGasBlobUrl(driveId);
-      if (mySeq !== playSeq) return;
-      if (gasBlobUrl) {
-        audio.src = gasBlobUrl;
-        if (resumeSec > 0) seekWhenReady(resumeSec);
-        if (shouldAutoplay) {
-          await audio.play().catch(() => {});
-        }
-      }
-    } catch (_) {
-    } finally {
-      if (mySeq === playSeq) {
-        setLoadingButtons(false);
-        updatePlayButtons(!audio.paused);
-        updateMediaSession(track);
-        saveSessionSnapshot(true);
-        preloadUpcomingTracksInBackground();
-      }
-    }
-  }
-
   async function playTrackAt(index, shouldAutoplay = true, resumeSec = 0, shouldOpenModal = false) {
     if (index < 0 || index >= queue.length) return;
     const mySeq = ++playSeq;
     countedForCurrentRun = false;
+
+    if (preloadTimer) {
+      clearTimeout(preloadTimer);
+      preloadTimer = null;
+    }
 
     stopCurrentAudioImmediately();
 
@@ -1374,6 +1388,7 @@
     const driveId = extractDriveId(rawAid);
     if (!driveId) return;
 
+    // メモリキャッシュがあれば即座に再生
     if (memoryAudioUrlMap.has(driveId)) {
       audio.src = memoryAudioUrlMap.get(driveId);
       if (resumeSec > 0) seekWhenReady(resumeSec);
@@ -1384,70 +1399,27 @@
       return;
     }
 
-    if ("caches" in window) {
-      try {
-        const cacheObj = await caches.open(AUDIO_CACHE_NAME);
-        const cachedRes = await cacheObj.match(`virtual-audio://${driveId}`);
-        if (mySeq !== playSeq) return;
-        if (cachedRes) {
-          const blob = await cachedRes.blob();
-          const url = URL.createObjectURL(blob);
-          memoryAudioUrlMap.set(driveId, url);
-          audio.src = url;
-          if (resumeSec > 0) seekWhenReady(resumeSec);
-          if (shouldAutoplay) audio.play().catch(() => {});
-          updateMediaSession(track);
-          saveSessionSnapshot(true);
-          preloadUpcomingTracksInBackground();
-          return;
+    setLoadingButtons(true);
+    try {
+      const audioUrl = await fetchGasBlobUrl(driveId);
+      if (mySeq !== playSeq) return;
+      if (audioUrl) {
+        audio.src = audioUrl;
+        if (resumeSec > 0) seekWhenReady(resumeSec);
+        if (shouldAutoplay) {
+          await audio.play().catch(() => {});
         }
-      } catch (_) {}
-    }
-
-    if (!directFailedIds.has(driveId)) {
-      setLoadingButtons(true);
-      let switchedToFallback = false;
-      const triggerFallback = () => {
-        if (switchedToFallback || mySeq !== playSeq) return;
-        switchedToFallback = true;
-        directFailedIds.add(driveId);
-        fallbackToGasAudio(driveId, mySeq, shouldAutoplay, resumeSec, track);
-      };
-
-      const onError = () => triggerFallback();
-      const onCanPlay = () => {
-        if (mySeq !== playSeq) return;
+      }
+    } catch (_) {
+    } finally {
+      if (mySeq === playSeq) {
         setLoadingButtons(false);
+        updatePlayButtons(!audio.paused);
         updateMediaSession(track);
         saveSessionSnapshot(true);
         preloadUpcomingTracksInBackground();
-      };
-
-      audio.addEventListener("error", onError, { once: true });
-      audio.addEventListener("canplay", onCanPlay, { once: true });
-
-      audio.src = getDirectStreamUrl(driveId);
-      if (resumeSec > 0) seekWhenReady(resumeSec);
-      if (shouldAutoplay) {
-        audio.play().catch(() => {
-          if (audio.error) triggerFallback();
-          else setLoadingButtons(false);
-        });
-      } else {
-        setLoadingButtons(false);
       }
-
-      setTimeout(() => {
-        if (mySeq === playSeq && !switchedToFallback && audio.readyState < 1) {
-          audio.removeEventListener("error", onError);
-          audio.removeEventListener("canplay", onCanPlay);
-          triggerFallback();
-        }
-      }, 3500);
-      return;
     }
-
-    await fallbackToGasAudio(driveId, mySeq, shouldAutoplay, resumeSec, track);
   }
 
   document.getElementById("btnSaveOffline").onclick = async () => {
