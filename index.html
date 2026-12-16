@@ -1109,6 +1109,32 @@
     } catch (_) {}
   }
 
+  function normalizePlaylistItem(p, idx) {
+    const obj = p && typeof p === "object" ? p : {};
+    const rawKeys = Array.isArray(obj.trackKeys)
+      ? obj.trackKeys
+      : (Array.isArray(obj.ids) ? obj.ids : (Array.isArray(obj.tracks) ? obj.tracks : []));
+    return {
+      id: String(obj.id || `pl_${idx}_${Date.now()}`),
+      name: String(obj.name || obj.title || `プレイリスト ${idx + 1}`).trim() || `プレイリスト ${idx + 1}`,
+      trackKeys: rawKeys.map(k => (typeof k === "string" ? k : getTrackKey(k))).filter(Boolean)
+    };
+  }
+
+  function getLocalPlaylistsSafe() {
+    const raw = readJson(LS_PLAYLISTS, []);
+    if (!Array.isArray(raw)) return [];
+    const normalized = raw.map((p, idx) => normalizePlaylistItem(p, idx));
+    writeJson(LS_PLAYLISTS, normalized);
+    return normalized;
+  }
+
+  function saveLocalPlaylistsSafe(list) {
+    const normalized = (Array.isArray(list) ? list : []).map((p, idx) => normalizePlaylistItem(p, idx));
+    writeJson(LS_PLAYLISTS, normalized);
+    return normalized;
+  }
+
   function getTrackKey(t) {
     return String((t && (t.audioId || t.id)) || `${(t && t.title) || ""}_${(t && t.artist) || ""}`);
   }
@@ -1819,22 +1845,22 @@
   }
 
   function moveItem(arr, fromIdx, toIdx) {
-    if (toIdx < 0 || toIdx >= arr.length) return;
+    if (!Array.isArray(arr) || toIdx < 0 || toIdx >= arr.length) return;
     const [item] = arr.splice(fromIdx, 1);
     arr.splice(toIdx, 0, item);
   }
 
   function addTrackToUserPlaylist(trackKey) {
-    const pls = readJson(LS_PLAYLISTS, []);
+    const pls = getLocalPlaylistsSafe();
     if (!pls.length) {
       const name = prompt("新しいマイプレイリスト名を入力してください", "お気に入りリスト");
       if (!name || !name.trim()) return;
-      writeJson(LS_PLAYLISTS, [{ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [trackKey] }]);
+      saveLocalPlaylistsSafe([{ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [trackKey] }]);
       alert(`「${name.trim()}」を作成して追加しました。`);
       if (currentView === "playlists") renderCurrentView();
       return;
     }
-    const choices = pls.map((p, i) => `${i + 1}: ${p.name}`).join("\n");
+    const choices = pls.map((p, i) => `${i + 1}: ${p.name} (${(p.trackKeys || []).length}曲)`).join("\n");
     const ans = prompt(`追加先の番号を入力（新規作成は 0）:\n${choices}`, "1");
     if (ans === null) return;
     const num = Number(ans);
@@ -1842,12 +1868,13 @@
       const name = prompt("新しいマイプレイリスト名を入力してください", "マイプレイリスト");
       if (!name || !name.trim()) return;
       pls.push({ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [trackKey] });
-      writeJson(LS_PLAYLISTS, pls);
+      saveLocalPlaylistsSafe(pls);
       alert(`「${name.trim()}」を作成して追加しました。`);
     } else if (num >= 1 && num <= pls.length) {
       const target = pls[num - 1];
+      if (!Array.isArray(target.trackKeys)) target.trackKeys = [];
       if (!target.trackKeys.includes(trackKey)) target.trackKeys.push(trackKey);
-      writeJson(LS_PLAYLISTS, pls);
+      saveLocalPlaylistsSafe(pls);
       alert(`「${target.name}」に追加しました。`);
     }
     if (currentView === "playlists") renderCurrentView();
@@ -1930,8 +1957,7 @@
     const {
       isRanking = false,
       maxPlayCount = 1,
-      isLocalPlaylist = false,
-      localPlaylistId = ""
+      isLocalPlaylist = false
     } = options;
     const likes = new Set(readJson(LS_LIKES, []));
 
@@ -2078,7 +2104,7 @@
       let activeLocalPlaylistObj = null;
 
       if (currentView === "playlists") {
-        const localPls = readJson(LS_PLAYLISTS, []);
+        const localPls = getLocalPlaylistsSafe();
         const builtInPls = getBuiltInPlaylists();
 
         if (selectedPlaylistType === "local" && !localPls.some(p => p.id === selectedPlaylistId)) {
@@ -2091,14 +2117,16 @@
         }
 
         const queueChip = `<button type="button" class="chip-btn ${selectedPlaylistType === "queue" ? "is-active" : ""}" data-pl-type="queue" data-pl-id="">現在の再生キュー (${queue.length})</button>`;
-        const builtInChips = builtInPls.map(p =>
-          `<button type="button" class="chip-btn ${selectedPlaylistType === "server" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="server" data-pl-id="${escapeAttr(p.id)}">${escapeHtml(p.name)} (${p.trackKeys.length})</button>`
-        ).join("");
-        const localChips = localPls.map((p, idx) =>
-          `<button type="button" class="chip-btn ${selectedPlaylistType === "local" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="local" data-pl-id="${escapeAttr(p.id)}">${idx + 1}. ${escapeHtml(p.name)} (${p.trackKeys.length})</button>`
-        ).join("");
-        const ytmChips = ytMusicPlaylists.map(yp =>
-          `<a class="chip-btn" href="https://music.youtube.com/playlist?list=${encodeURIComponent(yp.id)}" target="_blank" rel="noopener noreferrer">YT Music: ${escapeHtml(yp.title)} (${yp.count}) ↗</a>`
+        const builtInChips = builtInPls.map(p => {
+          const safeKeys = Array.isArray(p.trackKeys) ? p.trackKeys : [];
+          return `<button type="button" class="chip-btn ${selectedPlaylistType === "server" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="server" data-pl-id="${escapeAttr(p.id)}">${escapeHtml(p.name)} (${safeKeys.length})</button>`;
+        }).join("");
+        const localChips = localPls.map((p, idx) => {
+          const safeKeys = Array.isArray(p.trackKeys) ? p.trackKeys : [];
+          return `<button type="button" class="chip-btn ${selectedPlaylistType === "local" && selectedPlaylistId === p.id ? "is-active" : ""}" data-pl-type="local" data-pl-id="${escapeAttr(p.id)}">${idx + 1}. ${escapeHtml(p.name)} (${safeKeys.length})</button>`;
+        }).join("");
+        const ytmChips = (Array.isArray(ytMusicPlaylists) ? ytMusicPlaylists : []).map(yp =>
+          `<a class="chip-btn" href="https://music.youtube.com/playlist?list=${encodeURIComponent(yp.id || "")}" target="_blank" rel="noopener noreferrer">YT Music: ${escapeHtml(yp.title || "リスト")} (${Number(yp.count) || 0}) ↗</a>`
         ).join("");
         const newBtn = `<button type="button" class="chip-btn" id="btnNewPlaylist">+ 新規プレイリスト</button>`;
 
@@ -2143,10 +2171,12 @@
 
         const map = new Map(allTracks.map(t => [getTrackKey(t), t]));
         if (selectedPlaylistType === "local" && activeLocalPlaylistObj) {
-          baseList = activeLocalPlaylistObj.trackKeys.map(k => map.get(k)).filter(Boolean);
+          const keys = Array.isArray(activeLocalPlaylistObj.trackKeys) ? activeLocalPlaylistObj.trackKeys : [];
+          baseList = keys.map(k => map.get(k)).filter(Boolean);
         } else if (selectedPlaylistType === "server") {
           const activeSrv = builtInPls.find(p => p.id === selectedPlaylistId);
-          baseList = activeSrv ? activeSrv.trackKeys.map(k => map.get(k)).filter(Boolean) : [];
+          const keys = activeSrv && Array.isArray(activeSrv.trackKeys) ? activeSrv.trackKeys : [];
+          baseList = keys.map(k => map.get(k)).filter(Boolean);
         }
       } else if (currentView === "ranking") {
         isRankingView = true;
@@ -2187,8 +2217,7 @@
         (filtered.length ? renderTrackRows(filtered, {
           isRanking: isRankingView,
           maxPlayCount,
-          isLocalPlaylist: isLocalPlaylistView,
-          localPlaylistId: activeLocalPlaylistObj ? activeLocalPlaylistObj.id : ""
+          isLocalPlaylist: isLocalPlaylistView
         }) : `<div style="color:var(--muted);font-size:13px;">${escapeHtml(emptyMsg)}</div>`);
 
       hydrateAllCoverImages(container);
@@ -2226,10 +2255,10 @@
         newPlBtn.onclick = () => {
           const name = prompt("新しいプレイリスト名を入力してください", "お気に入りリスト");
           if (!name || !name.trim()) return;
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const id = "pl_" + Date.now();
           pls.push({ id, name: name.trim(), trackKeys: [] });
-          writeJson(LS_PLAYLISTS, pls);
+          saveLocalPlaylistsSafe(pls);
           selectedPlaylistType = "local";
           selectedPlaylistId = id;
           renderCurrentView();
@@ -2239,11 +2268,11 @@
       const plMoveUpBtn = document.getElementById("btnPlMoveUp");
       if (plMoveUpBtn && activeLocalPlaylistObj) {
         plMoveUpBtn.onclick = () => {
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const idx = pls.findIndex(p => p.id === activeLocalPlaylistObj.id);
           if (idx > 0) {
             moveItem(pls, idx, idx - 1);
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
@@ -2252,11 +2281,11 @@
       const plMoveDownBtn = document.getElementById("btnPlMoveDown");
       if (plMoveDownBtn && activeLocalPlaylistObj) {
         plMoveDownBtn.onclick = () => {
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const idx = pls.findIndex(p => p.id === activeLocalPlaylistObj.id);
           if (idx >= 0 && idx < pls.length - 1) {
             moveItem(pls, idx, idx + 1);
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
@@ -2267,11 +2296,11 @@
         renamePlBtn.onclick = () => {
           const nextName = prompt("新しいプレイリスト名を入力してください", activeLocalPlaylistObj.name);
           if (!nextName || !nextName.trim()) return;
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
           if (target) {
             target.name = nextName.trim();
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
@@ -2281,8 +2310,8 @@
       if (delPlBtn && activeLocalPlaylistObj) {
         delPlBtn.onclick = () => {
           if (!confirm(`プレイリスト「${activeLocalPlaylistObj.name}」を削除しますか？`)) return;
-          const pls = readJson(LS_PLAYLISTS, []).filter(p => p.id !== activeLocalPlaylistObj.id);
-          writeJson(LS_PLAYLISTS, pls);
+          const pls = getLocalPlaylistsSafe().filter(p => p.id !== activeLocalPlaylistObj.id);
+          saveLocalPlaylistsSafe(pls);
           selectedPlaylistType = "queue";
           selectedPlaylistId = "";
           renderCurrentView();
@@ -2294,11 +2323,11 @@
           e.stopPropagation();
           if (!activeLocalPlaylistObj) return;
           const idx = Number(btn.getAttribute("data-pl-up-idx"));
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
-          if (target && idx > 0) {
+          if (target && Array.isArray(target.trackKeys) && idx > 0) {
             moveItem(target.trackKeys, idx, idx - 1);
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
@@ -2309,11 +2338,11 @@
           e.stopPropagation();
           if (!activeLocalPlaylistObj) return;
           const idx = Number(btn.getAttribute("data-pl-down-idx"));
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
-          if (target && idx >= 0 && idx < target.trackKeys.length - 1) {
+          if (target && Array.isArray(target.trackKeys) && idx >= 0 && idx < target.trackKeys.length - 1) {
             moveItem(target.trackKeys, idx, idx + 1);
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
@@ -2324,11 +2353,11 @@
           e.stopPropagation();
           if (!activeLocalPlaylistObj) return;
           const idx = Number(btn.getAttribute("data-pl-del-idx"));
-          const pls = readJson(LS_PLAYLISTS, []);
+          const pls = getLocalPlaylistsSafe();
           const target = pls.find(p => p.id === activeLocalPlaylistObj.id);
-          if (target && idx >= 0 && idx < target.trackKeys.length) {
+          if (target && Array.isArray(target.trackKeys) && idx >= 0 && idx < target.trackKeys.length) {
             target.trackKeys.splice(idx, 1);
-            writeJson(LS_PLAYLISTS, pls);
+            saveLocalPlaylistsSafe(pls);
             renderCurrentView();
           }
         };
