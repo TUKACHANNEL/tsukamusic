@@ -1054,6 +1054,8 @@
       </div>
     </div>
 
+    <div id="fpStatusMsg" style="font-size:12px;color:var(--muted);display:none;"></div>
+
     <div class="fp-seek-wrap">
       <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1">
       <div class="time-row">
@@ -1188,6 +1190,18 @@
   const isEmbedMini = initParams.get("embed") === "mini";
   if (isEmbedMini) {
     document.body.classList.add("is-embed-mini");
+  }
+
+  function setPlayerStatusMessage(msg) {
+    const el = document.getElementById("fpStatusMsg");
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.style.display = "";
+    } else {
+      el.textContent = "";
+      el.style.display = "none";
+    }
   }
 
   function applyTheme(mode) {
@@ -1645,9 +1659,11 @@
       const cachedRes = await cacheObj.match(`virtual-audio://${aid}`);
       if (cachedRes) {
         const blob = await cachedRes.blob();
-        const url = URL.createObjectURL(blob);
-        memoryAudioUrlMap.set(aid, url);
-        return url;
+        if (blob && blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          memoryAudioUrlMap.set(aid, url);
+          return url;
+        }
       }
     } catch (_) {}
     return "";
@@ -1661,27 +1677,33 @@
     return new Blob([arr], { type: mimeType || "audio/mpeg" });
   }
 
-  async function fetchGasBlobUrl(aid, rawAudioField = "") {
+  async function fetchGasBlobUrl(aid, rawAudioField = "", bypassCache = false) {
     if (!aid && !rawAudioField) return "";
     if (rawAudioField && /^https?:\/\//i.test(rawAudioField.trim()) && !rawAudioField.includes("drive.google.com")) {
       return rawAudioField.trim();
     }
-    if (aid && memoryAudioUrlMap.has(aid)) return memoryAudioUrlMap.get(aid);
-    if (aid && inFlightPreloadMap.has(aid)) return inFlightPreloadMap.get(aid);
+    if (!bypassCache && aid && memoryAudioUrlMap.has(aid)) return memoryAudioUrlMap.get(aid);
+    if (!bypassCache && aid && inFlightPreloadMap.has(aid)) return inFlightPreloadMap.get(aid);
 
     const task = (async () => {
-      if (aid) {
+      if (!bypassCache && aid) {
         const fromCache = await getCachedBlobUrlFromCacheStorage(aid);
         if (fromCache) return fromCache;
       }
 
       const targetId = aid || rawAudioField;
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = setTimeout(() => { try { if (controller) controller.abort(); } catch (_) {} }, 12000);
+      const timer = setTimeout(() => { try { if (controller) controller.abort(); } catch (_) {} }, 15000);
 
       try {
-        const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(targetId)}`, controller ? { signal: controller.signal } : {});
-        const json = await res.json();
+        const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(targetId)}&_t=${Date.now()}`, controller ? { signal: controller.signal } : {});
+        const txt = await res.text();
+        let json = null;
+        try {
+          json = JSON.parse(txt);
+        } catch (_) {
+          throw new Error("GAS getAudio の返答がJSONではありません");
+        }
         const base64Payload = (json && (json.data || json.audioBase64 || json.base64)) || "";
         if (json && json.ok && base64Payload) {
           const blob = decodeBase64ToBlob(base64Payload, json.mimeType || "audio/mpeg");
@@ -1696,6 +1718,9 @@
         }
         if (json && json.audioUrl && /^https?:\/\//i.test(json.audioUrl)) {
           return json.audioUrl;
+        }
+        if (json && json.error) {
+          throw new Error(String(json.error));
         }
       } finally {
         clearTimeout(timer);
@@ -1964,16 +1989,44 @@
     } catch (_) {}
   }
 
+  function showYouTubeEmbed(ytVid, shouldAutoplay, track) {
+    const ytWrap = document.getElementById("ytEmbedWrap");
+    const artWrap = document.getElementById("fpArtWrap");
+    if (!ytWrap || !artWrap || !ytVid) return false;
+    artWrap.style.display = "none";
+    ytWrap.style.display = "";
+    ytWrap.innerHTML =
+      `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(ytVid)}?autoplay=${shouldAutoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    setPlayerStatusMessage("音源ストリームが利用できないため YouTube 埋め込みプレーヤーで表示しています。");
+    updatePlayButtons(Boolean(shouldAutoplay));
+    if (track) updateMediaSession(track);
+    return true;
+  }
+
+  function hideYouTubeEmbed() {
+    const ytWrap = document.getElementById("ytEmbedWrap");
+    const artWrap = document.getElementById("fpArtWrap");
+    if (ytWrap) {
+      ytWrap.style.display = "none";
+      ytWrap.innerHTML = "";
+    }
+    if (artWrap) {
+      artWrap.style.display = "";
+    }
+  }
+
   async function startAudioWithUrl(audioUrl, mySeq, shouldAutoplay, resumeSec, track) {
-    if (!audioUrl || mySeq !== playSeq) return;
+    if (!audioUrl || mySeq !== playSeq) return false;
+    setPlayerStatusMessage("");
     audio.src = audioUrl;
     if (resumeSec > 0) seekWhenReady(resumeSec);
     if (shouldAutoplay) {
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(() => {
-          updatePlayButtons(false);
-        });
+      try {
+        await audio.play();
+      } catch (_) {
+        if (mySeq !== playSeq) return false;
+        updatePlayButtons(false);
+        setPlayerStatusMessage("自動再生がブロックされたか、音声の読み込み待ちです。再生ボタンを押してください。");
       }
     }
     if (mySeq === playSeq) {
@@ -1984,12 +2037,14 @@
       saveSessionSnapshot(true);
       preloadUpcomingTracksInBackground();
     }
+    return true;
   }
 
-  async function playTrackAt(index, shouldAutoplay = true, resumeSec = 0, shouldOpenModal = false) {
-    if (index < 0 || index >= queue.length) return;
+  async function playTrackAt(index, shouldAutoplay = true, resumeSec = 0, shouldOpenModal = false, depth = 0) {
+    if (depth > 1 || index < 0 || index >= queue.length) return;
     const mySeq = ++playSeq;
     countedForCurrentRun = false;
+    setPlayerStatusMessage("");
 
     if (preloadTimer) {
       clearTimeout(preloadTimer);
@@ -2040,28 +2095,25 @@
     writeJson(LS_HISTORY, [key, ...hist.filter(k => k !== key)].slice(0, 50));
     saveSessionSnapshot(true);
 
-    const ytWrap = document.getElementById("ytEmbedWrap");
-    const artWrap = document.getElementById("fpArtWrap");
     if (useYouTubeMode && ytVid && !isEmbedMini) {
-      artWrap.style.display = "none";
-      ytWrap.style.display = "";
-      ytWrap.innerHTML =
-        `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(ytVid)}?autoplay=${shouldAutoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-      updatePlayButtons(true);
+      showYouTubeEmbed(ytVid, shouldAutoplay, track);
       return;
     }
 
-    artWrap.style.display = "";
-    ytWrap.style.display = "none";
-    ytWrap.innerHTML = "";
+    hideYouTubeEmbed();
 
     const rawAid = String(track.audioId || track.audioUrl || "").trim();
     const driveId = extractDriveId(rawAid);
+
     if (!driveId && !rawAid) {
       if (ytVid && !isEmbedMini) {
         useYouTubeMode = true;
-        playTrackAt(currentIndex, shouldAutoplay, resumeSec, false);
+        showYouTubeEmbed(ytVid, shouldAutoplay, track);
+        return;
       }
+      setLoadingButtons(false);
+      updatePlayButtons(false);
+      setPlayerStatusMessage("この曲には音声ID・URLが設定されていません。");
       return;
     }
 
@@ -2080,6 +2132,7 @@
     }
 
     setLoadingButtons(true);
+    setPlayerStatusMessage("音源を読み込み中...");
     try {
       const audioUrl = await fetchGasBlobUrl(driveId, rawAid);
       if (mySeq !== playSeq) return;
@@ -2089,10 +2142,18 @@
       }
       if (ytVid && !isEmbedMini) {
         useYouTubeMode = true;
-        await playTrackAt(currentIndex, shouldAutoplay, resumeSec, false);
+        showYouTubeEmbed(ytVid, shouldAutoplay, track);
         return;
       }
-    } catch (_) {
+      setPlayerStatusMessage("音源データを取得できませんでした。GASのgetAudioやDrive共有権限を確認してください。");
+    } catch (err) {
+      if (mySeq !== playSeq) return;
+      if (ytVid && !isEmbedMini) {
+        useYouTubeMode = true;
+        showYouTubeEmbed(ytVid, shouldAutoplay, track);
+        return;
+      }
+      setPlayerStatusMessage("音源の取得に失敗しました: " + ((err && err.message) || "通信エラー"));
     } finally {
       if (mySeq === playSeq) {
         setLoadingButtons(false);
@@ -2106,7 +2167,7 @@
     const driveId = track ? extractDriveId(track.audioId) : "";
     if (!driveId || !("caches" in window)) return;
     try {
-      const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(driveId)}`);
+      const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(driveId)}&_t=${Date.now()}`);
       const json = await res.json();
       const base64Payload = (json && (json.data || json.audioBase64 || json.base64)) || "";
       if (json && json.ok && base64Payload) {
@@ -2115,6 +2176,8 @@
         await cache.put(`virtual-audio://${driveId}`, new Response(blob));
         memoryAudioUrlMap.set(driveId, URL.createObjectURL(blob));
         alert("オフライン保存しました。");
+      } else {
+        alert("オフライン保存用の音源データを取得できませんでした。");
       }
     } catch (_) {
       alert("オフライン保存に失敗しました。");
@@ -2130,6 +2193,7 @@
 
   audio.addEventListener("play", () => {
     setLoadingButtons(false);
+    setPlayerStatusMessage("");
     updatePlayButtons(true);
     saveSessionSnapshot(true);
     preloadUpcomingTracksInBackground();
@@ -2137,6 +2201,29 @@
   audio.addEventListener("pause", () => {
     updatePlayButtons(false);
     saveSessionSnapshot(true);
+  });
+  audio.addEventListener("error", async () => {
+    setLoadingButtons(false);
+    updatePlayButtons(false);
+    const track = queue[currentIndex];
+    if (!track) return;
+    const driveId = extractDriveId(track.audioId);
+    if (driveId) {
+      memoryAudioUrlMap.delete(driveId);
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(AUDIO_CACHE_NAME);
+          await cache.delete(`virtual-audio://${driveId}`);
+        } catch (_) {}
+      }
+    }
+    const ytVid = extractYouTubeId(track.youtubeId || track.ytId || track.audioId);
+    if (ytVid && !isEmbedMini) {
+      useYouTubeMode = true;
+      showYouTubeEmbed(ytVid, true, track);
+      return;
+    }
+    setPlayerStatusMessage("音声ファイルの再生に失敗しました。形式（MP3/M4A等）や公開設定をご確認ください。");
   });
   audio.addEventListener("loadedmetadata", () => {
     document.getElementById("timeDuration").textContent = formatTime(audio.duration);
@@ -2187,6 +2274,14 @@
       const startSec = last && last.trackKey === getTrackKey(queue[0]) ? (Number(last.currentTime) || 0) : 0;
       playTrackAt(0, true, startSec, !isEmbedMini);
       return;
+    }
+    if (useYouTubeMode && queue[currentIndex]) {
+      const ytVid = extractYouTubeId(queue[currentIndex].youtubeId || queue[currentIndex].ytId || queue[currentIndex].audioId);
+      if (ytVid && !isEmbedMini) {
+        openFullPlayer();
+        showYouTubeEmbed(ytVid, true, queue[currentIndex]);
+        return;
+      }
     }
     if (audio.paused) {
       if (!audio.src && queue[currentIndex]) {
