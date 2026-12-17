@@ -705,14 +705,6 @@
     flex-shrink: 0;
   }
 
-  @keyframes spinBtn {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .is-loading-spin {
-    animation: spinBtn 0.85s linear infinite;
-  }
-
   .icon-btn {
     padding: 6px 10px;
     border-radius: 999px;
@@ -1192,16 +1184,11 @@
     document.body.classList.add("is-embed-mini");
   }
 
-  function setPlayerStatusMessage(msg) {
+  function setPlayerStatusMessage(_msg) {
     const el = document.getElementById("fpStatusMsg");
     if (!el) return;
-    if (msg) {
-      el.textContent = msg;
-      el.style.display = "";
-    } else {
-      el.textContent = "";
-      el.style.display = "none";
-    }
+    el.textContent = "";
+    el.style.display = "none";
   }
 
   function applyTheme(mode) {
@@ -1840,7 +1827,7 @@
           await fetchGasBlobUrl(aid, targetTrack.audioId);
         } catch (_) {}
       }
-    }, 500);
+    }, 0);
   }
 
   function checkNearEndSeamlessPreload() {
@@ -1858,7 +1845,7 @@
     }
   }
 
-  function setLoadingButtons(isLoading) {
+  function setLoadingButtons(_isLoading) {
     const btns = [
       document.getElementById("btnPlayPause"),
       document.getElementById("fpPlayPause"),
@@ -1866,9 +1853,9 @@
     ];
     btns.forEach(b => {
       if (!b) return;
-      b.classList.toggle("is-loading-spin", isLoading);
-      if (isLoading) b.textContent = "…";
+      b.classList.remove("is-loading-spin");
     });
+    updatePlayButtons(!audio.paused);
   }
 
   function seekWhenReady(targetSec) {
@@ -2069,7 +2056,7 @@
     ytWrap.style.display = "";
     ytWrap.innerHTML =
       `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(ytVid)}?autoplay=${shouldAutoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-    setPlayerStatusMessage("音源ストリームが利用できないため YouTube 埋め込みプレーヤーで表示しています。");
+    setPlayerStatusMessage("");
     updatePlayButtons(Boolean(shouldAutoplay));
     if (track) updateMediaSession(track);
     return true;
@@ -2098,7 +2085,6 @@
       } catch (_) {
         if (mySeq !== playSeq) return false;
         updatePlayButtons(false);
-        setPlayerStatusMessage("自動再生がブロックされたか、音声の読み込み待ちです。再生ボタンを押してください。");
       }
     }
     if (mySeq === playSeq) {
@@ -2183,7 +2169,6 @@
       }
       setLoadingButtons(false);
       updatePlayButtons(false);
-      setPlayerStatusMessage("この曲には音声ID・URLが設定されていません。");
       return;
     }
 
@@ -2202,12 +2187,8 @@
 
     stopCurrentAudioImmediately();
     hideYouTubeEmbed();
-    setLoadingButtons(true);
-    setPlayerStatusMessage(
-      driveId && inFlightPreloadMap.has(driveId)
-        ? "先読み中の音源を完了待ち中..."
-        : "音源を準備中..."
-    );
+    setLoadingButtons(false);
+    if (shouldAutoplay) updatePlayButtons(true);
     try {
       const audioUrl = await fetchGasBlobUrl(driveId, rawAid);
       if (mySeq !== playSeq) return;
@@ -2220,7 +2201,6 @@
         showYouTubeEmbed(ytVid, shouldAutoplay, track);
         return;
       }
-      setPlayerStatusMessage("音源データを取得できませんでした。GASのgetAudioやDrive共有権限を確認してください。");
     } catch (err) {
       if (mySeq !== playSeq) return;
       if (ytVid && !isEmbedMini) {
@@ -2228,7 +2208,6 @@
         showYouTubeEmbed(ytVid, shouldAutoplay, track);
         return;
       }
-      setPlayerStatusMessage("音源の取得に失敗しました: " + ((err && err.message) || "通信エラー"));
     } finally {
       if (mySeq === playSeq) {
         setLoadingButtons(false);
@@ -2290,9 +2269,7 @@
     if (ytVid && !isEmbedMini) {
       useYouTubeMode = true;
       showYouTubeEmbed(ytVid, true, track);
-      return;
     }
-    setPlayerStatusMessage("音声ファイルの再生に失敗しました。形式（MP3/M4A等）や公開設定をご確認ください。");
   });
   audio.addEventListener("loadedmetadata", () => {
     document.getElementById("timeDuration").textContent = formatTime(audio.duration);
@@ -3482,7 +3459,7 @@
     });
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=107").catch(() => {});
+    navigator.serviceWorker.register("./sw.js?v=108").catch(() => {});
   }
 })();
 </script>
