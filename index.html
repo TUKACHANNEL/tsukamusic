@@ -1741,49 +1741,48 @@
     return nextIdx;
   }
 
+  function getNextTrackIndexForPreload() {
+    if (!queue.length || currentIndex < 0) return -1;
+    if (shuffleMode && queue.length > 1) {
+      if (
+        nextShuffleCandidateIdx >= 0 &&
+        nextShuffleCandidateIdx !== currentIndex &&
+        nextShuffleCandidateIdx < queue.length
+      ) {
+        return nextShuffleCandidateIdx;
+      }
+      const picked = pickNextShuffleIndex();
+      nextShuffleCandidateIdx = picked;
+      return picked;
+    }
+    if (currentIndex + 1 < queue.length) return currentIndex + 1;
+    if (repeatMode === "all" && queue.length > 1) return 0;
+    return -1;
+  }
+
   function preloadUpcomingTracksInBackground() {
-    if (!queue.length) return;
     if (preloadTimer) {
       clearTimeout(preloadTimer);
       preloadTimer = null;
     }
+    if (!queue.length || currentIndex < 0) return;
 
-    const orderedIndices = [];
-    const seen = new Set();
-    const addIdx = (idx) => {
-      if (idx >= 0 && idx < queue.length && idx !== currentIndex && !seen.has(idx)) {
-        seen.add(idx);
-        orderedIndices.push(idx);
-      }
-    };
+    const targetIdx = getNextTrackIndexForPreload();
+    if (targetIdx < 0 || targetIdx === currentIndex) return;
 
-    if (shuffleMode && queue.length > 1) {
-      if (nextShuffleCandidateIdx < 0 || nextShuffleCandidateIdx === currentIndex || nextShuffleCandidateIdx >= queue.length) {
-        nextShuffleCandidateIdx = pickNextShuffleIndex();
-      }
-      addIdx(nextShuffleCandidateIdx);
-    }
+    const targetTrack = queue[targetIdx];
+    const aid = extractDriveId(targetTrack && (targetTrack.audioId || targetTrack.audioUrl));
+    if (!aid || aid.startsWith("http")) return;
+    if (memoryAudioUrlMap.has(aid) || inFlightPreloadMap.has(aid)) return;
 
-    if (currentIndex + 1 < queue.length) addIdx(currentIndex + 1);
-    else if (repeatMode === "all") addIdx(0);
-
-    if (currentIndex - 1 >= 0) addIdx(currentIndex - 1);
-    else if (repeatMode === "all") addIdx(queue.length - 1);
-
-    const targets = orderedIndices.slice(0, 2);
-    if (!targets.length) return;
-
+    const scheduledFromIndex = currentIndex;
     preloadTimer = setTimeout(async () => {
-      for (const idx of targets) {
-        if (idx < 0 || idx >= queue.length || idx === currentIndex) continue;
-        const aid = extractDriveId(queue[idx].audioId);
-        if (aid && !aid.startsWith("http") && !memoryAudioUrlMap.has(aid)) {
-          try {
-            await fetchGasBlobUrl(aid, queue[idx].audioId);
-          } catch (_) {}
-        }
-      }
-    }, 800);
+      if (currentIndex !== scheduledFromIndex || !queue[targetIdx]) return;
+      if (memoryAudioUrlMap.has(aid) || inFlightPreloadMap.has(aid)) return;
+      try {
+        await fetchGasBlobUrl(aid, targetTrack.audioId);
+      } catch (_) {}
+    }, 2500);
   }
 
   function setLoadingButtons(isLoading) {
@@ -2132,7 +2131,7 @@
     }
 
     setLoadingButtons(true);
-    setPlayerStatusMessage("音源を読み込み中...");
+    setPlayerStatusMessage("音源を準備中...");
     try {
       const audioUrl = await fetchGasBlobUrl(driveId, rawAid);
       if (mySeq !== playSeq) return;
