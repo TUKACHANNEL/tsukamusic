@@ -120,6 +120,27 @@
   .ytm-card-title { font-size: 14px; font-weight: 800; margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ytm-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+  /* プレイリスト管理バー（並び替え・リネーム・削除） */
+  .pl-manage-row { display: flex; align-items: center; gap: 4px; margin-top: 7px; flex-wrap: wrap; }
+  .pl-mini-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .pl-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .pl-mini-btn.is-danger { color: var(--ytm-red); border-color: rgba(255,0,51,0.35); }
+
+  /* 配信予約（YouTube Music 風カウントダウン） */
+  .upcoming-badge {
+    position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(15, 15, 15, 0.86); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 0.04em;
+  }
+  .upcoming-countdown {
+    margin-top: 6px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 800; color: var(--ytm-red); font-variant-numeric: tabular-nums; width: fit-content;
+  }
+  .upcoming-countdown.is-released { color: var(--text); }
+
   /* 詳細ヘッダー（アーティスト / プレイリスト） */
   .detail-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 14px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
   @media (min-width: 640px) { .detail-hero { flex-direction: row; text-align: left; align-items: flex-end; } }
@@ -348,7 +369,7 @@
   let shuffleMode = false, repeatMode = "all", useYouTubeMode = false;
   let playSeq = 0, countedForCurrentRun = false, lastSavedSec = 0, loadErrorMsg = "", isFetchingCatalog = true;
   let loadingTrackKey = "", userYtAccessToken = "", userYtTokenExpiry = 0;
-  let lastPositionSyncMs = 0, nextWarmTimer = null, silentBridgeUrl = "";
+  let lastPositionSyncMs = 0, nextWarmTimer = null, silentBridgeUrl = "", upcomingCountdownTimer = null;
 
   const memoryAudioUrlMap = new Map();
   const memoryAudioOrder = [];
@@ -377,6 +398,43 @@
   function persistQueue() { writeJson(LS_QUEUE, queue.map(getTrackKey)); }
   function isBridgePlaying() { return audio.dataset.isBridge === "1"; }
   function isStaleSeq(seq) { return seq !== playSeq || audio.dataset.activeSeq !== String(seq); }
+
+  function parseReleaseDate(track) {
+    const raw = (track && (track.releaseDate || track.releaseAt || track.publishDate || track.date || track.scheduledAt)) || "";
+    if (!raw) return null;
+    const normalized = String(raw).trim().replace(/\//g, "-").replace(" ", "T");
+    const ts = Date.parse(normalized);
+    return Number.isFinite(ts) ? new Date(ts) : null;
+  }
+  function formatReleaseDateLabel(dateObj) {
+    if (!dateObj) return "配信日時未定";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${dateObj.getFullYear()}/${pad(dateObj.getMonth() + 1)}/${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+  }
+  function formatCountdownText(dateObj) {
+    if (!dateObj) return { text: "配信日調整中", released: false };
+    const diff = dateObj.getTime() - Date.now();
+    if (diff <= 0) return { text: "配信開始済み", released: true };
+    const totalSec = Math.floor(diff / 1000);
+    const days = Math.floor(totalSec / 86400);
+    const hours = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return {
+      text: days > 0 ? `あと ${days}日 ${pad(hours)}:${pad(mins)}:${pad(secs)}` : `あと ${pad(hours)}:${pad(mins)}:${pad(secs)}`,
+      released: false
+    };
+  }
+  function syncUpcomingCountdowns() {
+    document.querySelectorAll("[data-release-ts]").forEach(el => {
+      const ts = Number(el.dataset.releaseTs);
+      if (!Number.isFinite(ts) || ts <= 0) return;
+      const info = formatCountdownText(new Date(ts));
+      el.textContent = info.text;
+      el.classList.toggle("is-released", info.released);
+    });
+  }
 
   function setPlayerStatus(msg = "") {
     const el = document.getElementById("fpStatus");
@@ -897,7 +955,6 @@
     else playTrackAt(nextIdx, true, 0, false);
   }
 
-  // ミニプレーヤー左右スワイプで曲送り（YTM風）
   let swipeStartX = 0, swipeStartY = 0;
   const miniSwipeArea = document.getElementById("miniSwipeArea");
   miniSwipeArea.addEventListener("touchstart", (e) => { const t = e.touches[0]; swipeStartX = t.clientX; swipeStartY = t.clientY; }, { passive: true });
@@ -1001,7 +1058,6 @@
   function openTrackMenuSheet(trackKey) {
     const t = allTracks.find(item => getTrackKey(item) === trackKey);
     if (!t) return;
-    const pls = getPlaylists();
     const ytVid = resolveYouTubeVideoId(t);
     openSheet(`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
@@ -1053,11 +1109,32 @@
 
   function renderCurrentView() {
     document.querySelectorAll("#navTabs [data-view]").forEach(b => b.classList.toggle("is-active", b.dataset.view === currentView));
+    clearInterval(upcomingCountdownTimer);
+    upcomingCountdownTimer = null;
+
     const vc = document.getElementById("viewContainer"), q = searchQuery.trim().toLowerCase(), likes = getLikesSet();
     const err = loadErrorMsg ? `<div class="error-banner">${escapeHtml(loadErrorMsg)} <button type="button" class="icon-btn" onclick="location.reload()">再読み込み</button></div>` : "";
 
     if (currentView === "upcoming") {
-      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">配信予約</h2></div>` + (upcomingTracks.length ? `<div class="track-list">${upcomingTracks.map(t => `<div class="track-item"><div class="track-main"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt=""><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)}</div></div></div></div>`).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">予約中の楽曲はありません。</div>`);
+      const filteredUpcoming = upcomingTracks.filter(t => !q || `${t.title || ""} ${t.artist || ""} ${t.album || ""}`.toLowerCase().includes(q));
+      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">配信予約</h2><span style="font-size:12px;color:var(--muted);">リアルタイムカウントダウン</span></div>` + (filteredUpcoming.length
+        ? `<div class="ytm-grid">${filteredUpcoming.map(t => {
+            const dt = parseReleaseDate(t);
+            const cd = formatCountdownText(dt);
+            const relLabel = formatReleaseDateLabel(dt);
+            return `
+              <div class="ytm-card" style="cursor:default;">
+                <div class="ytm-art-box is-playlist">
+                  <img src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">
+                  <span class="upcoming-badge">UPCOMING</span>
+                </div>
+                <div class="ytm-card-title">${escapeHtml(t.title || "Untitled")}</div>
+                <div class="ytm-card-sub">${escapeHtml(t.artist || "TSUKA CHANNEL")} · ${escapeHtml(relLabel)}</div>
+                <div class="upcoming-countdown ${cd.released ? "is-released" : ""}" data-release-ts="${dt ? dt.getTime() : ""}">${escapeHtml(cd.text)}</div>
+              </div>`;
+          }).join("")}</div>`
+        : `<div style="color:var(--muted);font-size:13px;">予約中の楽曲はありません。</div>`);
+      upcomingCountdownTimer = setInterval(syncUpcomingCountdowns, 1000);
       return;
     }
 
@@ -1128,9 +1205,22 @@
     if (currentView === "playlists") {
       const pls = getPlaylists(), map = new Map(allTracks.map(t => [getTrackKey(t), t]));
       if (!openedPlaylistId) {
-        vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">プレイリスト</h2><button type="button" class="ytm-pill-primary" id="btnCreatePl">＋ 新規作成</button></div><div class="ytm-grid">${pls.map(p => {
+        const filteredPls = pls.filter(p => !q || String(p.name || "").toLowerCase().includes(q));
+        vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">プレイリスト</h2><button type="button" class="ytm-pill-primary" id="btnCreatePl">＋ 新規作成</button></div><div class="ytm-grid">${filteredPls.map((p) => {
+          const realIdx = pls.findIndex(item => item.id === p.id);
           const tracks = (p.trackKeys || []).map(k => map.get(k)).filter(Boolean);
-          return `<div class="ytm-card" data-open-pl="${escapeAttr(p.id)}"><div class="ytm-art-box is-playlist">${buildPlaylistMosaicHtml(tracks)}<button type="button" class="ytm-card-play" data-pl-play="${escapeAttr(p.id)}" title="再生">▶</button></div><div class="ytm-card-title">${escapeHtml(p.name)}</div><div class="ytm-card-sub">${tracks.length}曲</div></div>`;
+          return `
+            <div class="ytm-card" data-open-pl="${escapeAttr(p.id)}">
+              <div class="ytm-art-box is-playlist">${buildPlaylistMosaicHtml(tracks)}<button type="button" class="ytm-card-play" data-pl-play="${escapeAttr(p.id)}" title="再生">▶</button></div>
+              <div class="ytm-card-title">${escapeHtml(p.name)}</div>
+              <div class="ytm-card-sub">${tracks.length}曲</div>
+              <div class="pl-manage-row" onclick="event.stopPropagation()">
+                <button type="button" class="pl-mini-btn" data-pl-up="${escapeAttr(p.id)}" ${realIdx <= 0 ? "disabled" : ""} title="前へ移動">↑</button>
+                <button type="button" class="pl-mini-btn" data-pl-down="${escapeAttr(p.id)}" ${realIdx >= pls.length - 1 ? "disabled" : ""} title="後ろへ移動">↓</button>
+                <button type="button" class="pl-mini-btn" data-pl-rename="${escapeAttr(p.id)}">名前変更</button>
+                <button type="button" class="pl-mini-btn is-danger" data-pl-del="${escapeAttr(p.id)}">削除</button>
+              </div>
+            </div>`;
         }).join("")}</div>`;
         document.getElementById("btnCreatePl").onclick = () => { const name = prompt("プレイリスト名", "お気に入り"); if (!name) return; const next = getPlaylists(); next.push({ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [] }); savePlaylists(next); renderCurrentView(); };
         vc.querySelectorAll("[data-open-pl]").forEach(c => { c.onclick = () => { openedPlaylistId = c.dataset.openPl; renderCurrentView(); }; });
@@ -1140,6 +1230,35 @@
             const pl = pls.find(p => p.id === b.dataset.plPlay);
             const tracks = (pl?.trackKeys || []).map(k => map.get(k)).filter(Boolean);
             if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); }
+          };
+        });
+        vc.querySelectorAll("[data-pl-up]").forEach(b => {
+          b.onclick = () => {
+            const next = getPlaylists(); const i = next.findIndex(p => p.id === b.dataset.plUp);
+            if (i > 0) { [next[i - 1], next[i]] = [next[i], next[i - 1]]; savePlaylists(next); renderCurrentView(); }
+          };
+        });
+        vc.querySelectorAll("[data-pl-down]").forEach(b => {
+          b.onclick = () => {
+            const next = getPlaylists(); const i = next.findIndex(p => p.id === b.dataset.plDown);
+            if (i >= 0 && i < next.length - 1) { [next[i], next[i + 1]] = [next[i + 1], next[i]]; savePlaylists(next); renderCurrentView(); }
+          };
+        });
+        vc.querySelectorAll("[data-pl-rename]").forEach(b => {
+          b.onclick = () => {
+            const next = getPlaylists(); const target = next.find(p => p.id === b.dataset.plRename);
+            if (!target) return;
+            const name = prompt("新しいプレイリスト名", target.name);
+            if (!name || !name.trim()) return;
+            target.name = name.trim(); savePlaylists(next); renderCurrentView();
+          };
+        });
+        vc.querySelectorAll("[data-pl-del]").forEach(b => {
+          b.onclick = () => {
+            const next = getPlaylists(); const target = next.find(p => p.id === b.dataset.plDel);
+            if (!target) return;
+            if (!confirm(`「${target.name}」を削除しますか？`)) return;
+            savePlaylists(next.filter(p => p.id !== b.dataset.plDel)); renderCurrentView();
           };
         });
         return;
@@ -1160,7 +1279,10 @@
           </div>
         </div>` + renderTrackListHtml(tracks, likes);
       document.getElementById("btnBackPl").onclick = () => { openedPlaylistId = ""; renderCurrentView(); };
-      document.getElementById("btnDelPl").onclick = () => { savePlaylists(getPlaylists().filter(p => p.id !== openedPlaylistId)); openedPlaylistId = ""; renderCurrentView(); };
+      document.getElementById("btnDelPl").onclick = () => {
+        if (!confirm(`「${pl?.name || "プレイリスト"}」を削除しますか？`)) return;
+        savePlaylists(getPlaylists().filter(p => p.id !== openedPlaylistId)); openedPlaylistId = ""; renderCurrentView();
+      };
       document.getElementById("btnPlayPlAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
       document.getElementById("btnShufflePlAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
       bindListEvents(vc, tracks);
