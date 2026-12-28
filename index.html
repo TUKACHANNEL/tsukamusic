@@ -39,7 +39,7 @@
     --backdrop-bg: rgba(0, 0, 0, 0.72);
     --shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.65);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+- { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; min-height: 100%;
     background: var(--bg); color: var(--text);
@@ -250,7 +250,7 @@
   .fp-art-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .fp-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .fp-title { font-size: 20px; font-weight: 900; }
-  .fp-artist { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .fp-artist { font-size: 13px; color: var(--muted); margin-top: 3px; cursor: pointer; display: inline-block; text-decoration: underline; text-underline-offset: 3px; }
   .fp-status { font-size: 11px; color: var(--ytm-red); font-weight: 800; min-height: 16px; }
   .seek-bar { --seek-pct: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--ytm-red) 0%, var(--ytm-red) var(--seek-pct), var(--seek-track-bg) var(--seek-pct), var(--seek-track-bg) 100%); cursor: pointer; }
   .seek-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ytm-red); cursor: pointer; }
@@ -1252,6 +1252,18 @@
   document.getElementById("btnOpenFullPlayer").onclick = () => fullPlayerEl.classList.add("is-open");
   document.getElementById("miniOpenFull").onclick = () => fullPlayerEl.classList.add("is-open");
   document.getElementById("btnCloseFullPlayer").onclick = () => fullPlayerEl.classList.remove("is-open");
+  document.getElementById("fpArtist").onclick = () => {
+    const t = queue[currentIndex];
+    if (!t) return;
+    openedArtistName = getArtistName(t);
+    openedPlaylistId = "";
+    openedAlbumName = "";
+    artistBioExpanded = false;
+    currentView = "artists";
+    fullPlayerEl.classList.remove("is-open");
+    renderCurrentView();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   document.getElementById("btnPip").onclick = () => document.getElementById("floatPip").classList.toggle("is-open");
   document.getElementById("fpBtnPip").onclick = () => document.getElementById("floatPip").classList.toggle("is-open");
   document.getElementById("btnClosePip").onclick = () => document.getElementById("floatPip").classList.remove("is-open");
