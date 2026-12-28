@@ -428,6 +428,7 @@
   document.getElementById("btnToggleTheme").onclick = () => applyTheme(document.body.classList.contains("is-dark") ? "light" : "dark");
 
   let allTracks = [], upcomingTracks = [], artistsList = [], albumsList = [], queue = [];
+  let shuffleOrder = [], shufflePos = -1;
   let currentIndex = -1, currentView = "all", openedPlaylistId = "", openedArtistName = "", openedAlbumName = "", searchQuery = "";
   let artistBioExpanded = false;
   let shuffleMode = false, repeatMode = "all", useYouTubeMode = false;
@@ -605,7 +606,51 @@
   }
   function getPlaylists() { return normalizePlaylists(readJson(LS_PLAYLISTS, [])); }
   function savePlaylists(p) { writeJson(LS_PLAYLISTS, normalizePlaylists(p)); }
-  function persistQueue() { writeJson(LS_QUEUE, queue.map(getTrackKey)); }
+  function rebuildShuffleOrder(anchorIdx = currentIndex) {
+    const n = queue.length;
+    if (!n) { shuffleOrder = []; shufflePos = -1; return; }
+    const indices = Array.from({ length: n }, (_, i) => i);
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    if (anchorIdx >= 0 && anchorIdx < n) {
+      const pos = indices.indexOf(anchorIdx);
+      if (pos > 0) {
+        [indices[0], indices[pos]] = [indices[pos], indices[0]];
+      }
+      shufflePos = 0;
+    } else {
+      shufflePos = 0;
+    }
+    shuffleOrder = indices;
+  }
+  function syncShuffleOrderToCurrentIndex() {
+    if (!shuffleMode || !queue.length) return;
+    if (shuffleOrder.length !== queue.length) {
+      rebuildShuffleOrder(currentIndex);
+      return;
+    }
+    const pos = shuffleOrder.indexOf(currentIndex);
+    if (pos >= 0) shufflePos = pos;
+    else rebuildShuffleOrder(currentIndex);
+  }
+  function syncTransportControlsUi() {
+    ["btnShuffle", "miniShuffleBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("is-active", shuffleMode);
+    });
+    ["btnRepeat", "miniRepeatBtn"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("is-active", repeatMode === "all" || repeatMode === "one");
+      el.classList.toggle("is-one", repeatMode === "one");
+    });
+  }
+  function persistQueue() {
+    writeJson(LS_QUEUE, queue.map(getTrackKey));
+    if (shuffleMode) syncShuffleOrderToCurrentIndex();
+  }
   function isBridgePlaying() { return audio.dataset.isBridge === "1"; }
   function isStaleSeq(seq) { return seq !== playSeq || audio.dataset.activeSeq !== String(seq); }
 
@@ -774,9 +819,10 @@
     const idx = memoryAudioOrder.indexOf(keyId);
     if (idx >= 0) memoryAudioOrder.splice(idx, 1);
     memoryAudioOrder.push(keyId);
+    const nextPeek = getNextQueueIndex(false);
     const protectedIds = new Set([
       queue[currentIndex] ? getCacheKeyId(queue[currentIndex]) : "",
-      queue.length ? getCacheKeyId(queue[(currentIndex + 1) % queue.length]) : ""
+      nextPeek >= 0 && queue[nextPeek] ? getCacheKeyId(queue[nextPeek]) : ""
     ]);
     while (memoryAudioOrder.length > MAX_MEMORY_AUDIO_URLS) {
       const oldest = memoryAudioOrder.shift();
@@ -885,13 +931,22 @@
   function warmNextTrackForIos(currentIdx) {
     clearTimeout(nextWarmTimer);
     if (!queue.length || currentIdx < 0) return;
-    const nextIdx = (currentIdx + 1) % queue.length;
+    const nextIdx = getNextQueueIndex(false);
+    if (nextIdx < 0) return;
     nextWarmTimer = setTimeout(async () => {
       if (currentIndex !== currentIdx) return;
       const ok = await warmTrack(queue[nextIdx], { allowDriveBase64: true });
       if (!ok || currentIndex !== currentIdx) return;
-      const after = queue[(nextIdx + 1) % queue.length];
-      if (after) warmTrack(after, { allowDriveBase64: false });
+      let afterIdx = -1;
+      if (shuffleMode && shuffleOrder.length === queue.length) {
+        const pos = shuffleOrder.indexOf(nextIdx);
+        if (pos >= 0 && pos + 1 < shuffleOrder.length) afterIdx = shuffleOrder[pos + 1];
+        else if (repeatMode === "all" && shuffleOrder.length > 0) afterIdx = shuffleOrder[0];
+      } else {
+        if (nextIdx + 1 < queue.length) afterIdx = nextIdx + 1;
+        else if (repeatMode === "all") afterIdx = 0;
+      }
+      if (afterIdx >= 0 && queue[afterIdx]) warmTrack(queue[afterIdx], { allowDriveBase64: false });
     }, 900);
   }
 
@@ -1084,6 +1139,7 @@
     const mySeq = ++playSeq;
     audio.dataset.activeSeq = String(mySeq);
     countedForCurrentRun = false; currentIndex = idx; lastSavedSec = resumeSec || 0;
+    if (shuffleMode) syncShuffleOrderToCurrentIndex();
     delete audio.dataset.triedBase64;
     stopAudioCleanly(false);
 
@@ -1133,6 +1189,7 @@
     audio.dataset.activeSeq = String(mySeq);
     const track = queue[startIdx]; if (!track) return;
     currentIndex = startIdx; countedForCurrentRun = false; delete audio.dataset.triedBase64;
+    if (shuffleMode) syncShuffleOrderToCurrentIndex();
     loadingTrackKey = getTrackKey(track);
     persistQueue(); syncSiteHomeLink();
     applyTrackPresentation(track, { openModal: false, autoplay: true, updateHistory: true, resetLyricsScroll: true });
@@ -1178,7 +1235,10 @@
       audio.play().catch(() => {}); warmNextTrackForIos(startIdx); return;
     }
     delete audio.dataset.isBridge; audio.loop = false; loadingTrackKey = ""; setPlayerStatus("");
-    if (attemptsLeft > 1 && queue.length > 1) { playNextForIosSafe((startIdx + 1) % queue.length, attemptsLeft - 1); return; }
+    if (attemptsLeft > 1 && queue.length > 1) {
+      const fallbackNext = getNextQueueIndex(false);
+      if (fallbackNext >= 0) { playNextForIosSafe(fallbackNext, attemptsLeft - 1); return; }
+    }
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
     updatePlayButtons(false);
   }
@@ -1225,12 +1285,52 @@
   });
   document.getElementById("seekBar").oninput = (e) => { const p = Number(e.target.value) || 0; updateProgress(p); if (audio.duration) audio.currentTime = (p / 100) * audio.duration; };
 
+  function getNextQueueIndex(wrapWhenOff = false) {
+    if (!queue.length) return -1;
+    if (shuffleMode) {
+      if (shuffleOrder.length !== queue.length) rebuildShuffleOrder(currentIndex);
+      const pos = shuffleOrder.indexOf(currentIndex);
+      if (pos >= 0 && pos + 1 < shuffleOrder.length) return shuffleOrder[pos + 1];
+      if (repeatMode === "all" || wrapWhenOff) {
+        rebuildShuffleOrder(-1);
+        return shuffleOrder.length ? shuffleOrder[0] : -1;
+      }
+      return -1;
+    }
+    if (currentIndex + 1 < queue.length) return currentIndex + 1;
+    if (repeatMode === "all" || wrapWhenOff) return 0;
+    return -1;
+  }
+  function getPrevQueueIndex() {
+    if (!queue.length) return -1;
+    if (shuffleMode) {
+      if (shuffleOrder.length !== queue.length) rebuildShuffleOrder(currentIndex);
+      const pos = shuffleOrder.indexOf(currentIndex);
+      if (pos > 0) return shuffleOrder[pos - 1];
+      if (repeatMode === "all") return shuffleOrder[shuffleOrder.length - 1];
+      return -1;
+    }
+    if (currentIndex > 0) return currentIndex - 1;
+    if (repeatMode === "all") return queue.length - 1;
+    return -1;
+  }
+
   function togglePlay() { if (currentIndex < 0 && queue.length) return playTrackAt(0, true, 0, !isEmbedMini); if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
-  function playPrev() { if (audio.currentTime > 3) { audio.currentTime = 0; audio.play().catch(() => {}); return; } if (currentIndex > 0) playTrackAt(currentIndex - 1, true, 0, false); }
+  function playPrev() {
+    if (audio.currentTime > 3) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
+    const prevIdx = getPrevQueueIndex();
+    if (prevIdx >= 0) playTrackAt(prevIdx, true, 0, false);
+  }
   function playNext(fromLockScreen = false) {
     if (!queue.length) return;
-    const nextIdx = shuffleMode && queue.length > 1 ? Math.floor(Math.random() * queue.length) : (currentIndex + 1 < queue.length ? currentIndex + 1 : (repeatMode === "all" ? 0 : -1));
-    if (nextIdx < 0) return;
+    const nextIdx = getNextQueueIndex(false);
+    if (nextIdx < 0) {
+      updatePlayButtons(false);
+      updateProgress(100);
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+      saveSession(true);
+      return;
+    }
     if (fromLockScreen) playNextForIosSafe(nextIdx, Math.min(3, queue.length));
     else playTrackAt(nextIdx, true, 0, false);
   }
@@ -1246,8 +1346,22 @@
   ["btnPlayPause", "fpPlayPause", "pipPlayBtn"].forEach(id => { document.getElementById(id).onclick = togglePlay; });
   ["btnPrev", "miniPrevBtn"].forEach(id => { document.getElementById(id).onclick = playPrev; });
   ["btnNext", "miniNextBtn"].forEach(id => { document.getElementById(id).onclick = () => playNext(false); });
-  ["btnShuffle", "miniShuffleBtn"].forEach(id => { document.getElementById(id).onclick = (e) => { shuffleMode = !shuffleMode; e.currentTarget.classList.toggle("is-active", shuffleMode); }; });
-  ["btnRepeat", "miniRepeatBtn"].forEach(id => { document.getElementById(id).onclick = () => { repeatMode = repeatMode === "all" ? "one" : (repeatMode === "one" ? "off" : "all"); document.querySelectorAll(".ytm-one-badge").forEach(b => b.parentElement.classList.toggle("is-one", repeatMode === "one")); }; });
+  ["btnShuffle", "miniShuffleBtn"].forEach(id => {
+    document.getElementById(id).onclick = () => {
+      shuffleMode = !shuffleMode;
+      if (shuffleMode) rebuildShuffleOrder(currentIndex);
+      else { shuffleOrder = []; shufflePos = -1; }
+      syncTransportControlsUi();
+      if (!audio.paused && currentIndex >= 0) warmNextTrackForIos(currentIndex);
+    };
+  });
+  ["btnRepeat", "miniRepeatBtn"].forEach(id => {
+    document.getElementById(id).onclick = () => {
+      repeatMode = repeatMode === "all" ? "one" : (repeatMode === "one" ? "off" : "all");
+      syncTransportControlsUi();
+    };
+  });
+  syncTransportControlsUi();
 
   document.getElementById("btnOpenFullPlayer").onclick = () => fullPlayerEl.classList.add("is-open");
   document.getElementById("miniOpenFull").onclick = () => fullPlayerEl.classList.add("is-open");
@@ -1389,11 +1503,19 @@
     `);
     document.getElementById("actDetail").onclick = () => { closeSheet(); openTrackDetailsSheet(t); };
     document.getElementById("actPlayNext").onclick = () => {
-      if (currentIndex >= 0) queue.splice(currentIndex + 1, 0, t); else queue = [t];
+      if (currentIndex >= 0) {
+        queue.splice(currentIndex + 1, 0, t);
+        if (shuffleMode) rebuildShuffleOrder(currentIndex);
+      } else {
+        queue = [t];
+        if (shuffleMode) rebuildShuffleOrder(-1);
+      }
       persistQueue(); closeSheet();
     };
     document.getElementById("actAddQueue").onclick = () => {
-      queue.push(t); persistQueue(); closeSheet();
+      queue.push(t);
+      if (shuffleMode) syncShuffleOrderToCurrentIndex();
+      persistQueue(); closeSheet();
     };
     document.getElementById("actAddPl").onclick = () => { closeSheet(); openPlaylistSheet(trackKey); };
   }
@@ -1497,7 +1619,7 @@
           b.onclick = (e) => {
             e.stopPropagation();
             const tracks = allTracks.filter(t => getArtistName(t) === b.dataset.artistPlay);
-            if (tracks.length) { queue = tracks; playTrackAt(0, true, 0, true); }
+            if (tracks.length) { queue = tracks; if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); }
           };
         });
         return;
@@ -1533,8 +1655,8 @@
             </div>
           </div>` + renderTrackListHtml(albTracks, likes);
         document.getElementById("btnBackToArtistFromAlbum").onclick = () => { openedAlbumName = ""; renderCurrentView(); };
-        document.getElementById("btnPlayAlbumAll").onclick = () => { if (albTracks.length) { queue = albTracks.slice(); playTrackAt(0, true, 0, true); } };
-        document.getElementById("btnShuffleAlbumAll").onclick = () => { if (albTracks.length) { shuffleMode = true; queue = albTracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+        document.getElementById("btnPlayAlbumAll").onclick = () => { if (albTracks.length) { queue = albTracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); } };
+        document.getElementById("btnShuffleAlbumAll").onclick = () => { if (albTracks.length) { shuffleMode = true; syncTransportControlsUi(); queue = albTracks.slice(); rebuildShuffleOrder(-1); playTrackAt(shuffleOrder[0], true, 0, true); } };
         bindListEvents(vc, albTracks);
         return;
       }
@@ -1579,8 +1701,8 @@
       document.getElementById("btnBackArtist").onclick = () => { openedArtistName = ""; openedAlbumName = ""; artistBioExpanded = false; renderCurrentView(); };
       const bioBtn = document.getElementById("btnToggleArtistBio");
       if (bioBtn) bioBtn.onclick = () => { artistBioExpanded = !artistBioExpanded; renderCurrentView(); };
-      document.getElementById("btnPlayArtistAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
-      document.getElementById("btnShuffleArtistAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+      document.getElementById("btnPlayArtistAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); } };
+      document.getElementById("btnShuffleArtistAll").onclick = () => { if (tracks.length) { shuffleMode = true; syncTransportControlsUi(); queue = tracks.slice(); rebuildShuffleOrder(-1); playTrackAt(shuffleOrder[0], true, 0, true); } };
       vc.querySelectorAll("[data-open-album]").forEach(card => {
         card.onclick = () => { openedAlbumName = card.dataset.openAlbum; renderCurrentView(); };
       });
@@ -1588,7 +1710,7 @@
         btn.onclick = (e) => {
           e.stopPropagation();
           const alb = artistAlbums.find(a => a.title === btn.dataset.albumPlay);
-          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); playTrackAt(0, true, 0, true); }
+          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); }
         };
       });
       bindListEvents(vc, tracks);
@@ -1619,7 +1741,7 @@
         btn.onclick = (e) => {
           e.stopPropagation();
           const alb = filteredAlbums.find(item => item.title === btn.dataset.albumCardPlay);
-          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); playTrackAt(0, true, 0, true); }
+          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); }
         };
       });
       return;
@@ -1645,7 +1767,7 @@
             e.stopPropagation();
             const pl = pls.find(p => p.id === b.dataset.plPlay);
             const tracks = (pl?.trackKeys || []).map(k => map.get(k)).filter(Boolean);
-            if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); }
+            if (tracks.length) { queue = tracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); }
           };
         });
         return;
@@ -1678,8 +1800,8 @@
         if (!confirm(`「${pl?.name || "プレイリスト"}」を削除しますか？`)) return;
         savePlaylists(getPlaylists().filter(p => p.id !== openedPlaylistId)); openedPlaylistId = ""; renderCurrentView();
       };
-      document.getElementById("btnPlayPlAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
-      document.getElementById("btnShufflePlAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+      document.getElementById("btnPlayPlAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); } };
+      document.getElementById("btnShufflePlAll").onclick = () => { if (tracks.length) { shuffleMode = true; syncTransportControlsUi(); queue = tracks.slice(); rebuildShuffleOrder(-1); playTrackAt(shuffleOrder[0], true, 0, true); } };
       bindPlaylistTrackEvents(vc, pl, tracks);
       return;
     }
@@ -1757,7 +1879,10 @@
         if (list.length) queue = list.slice();
         let idx = queue.findIndex(t => getTrackKey(t) === k);
         if (idx < 0) { const t = findT(); if (t) { queue.unshift(t); idx = 0; } }
-        if (idx >= 0) playTrackAt(idx, true, 0, true);
+        if (idx >= 0) {
+          if (shuffleMode) rebuildShuffleOrder(idx);
+          playTrackAt(idx, true, 0, true);
+        }
       };
     });
     vc.querySelectorAll("[data-like]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); const s = getLikesSet(), k = b.dataset.like; if (s.has(k)) s.delete(k); else s.add(k); saveLikesSet(s); renderCurrentView(); }; });
@@ -1774,6 +1899,7 @@
     artistsList = json.artists || [];
     albumsList = json.albums || json.albumList || [];
     queue = allTracks.slice();
+    if (shuffleMode) rebuildShuffleOrder(currentIndex);
     renderCurrentView();
     if (queue.length) warmTrack(queue[0], { allowDriveBase64: true });
   }
