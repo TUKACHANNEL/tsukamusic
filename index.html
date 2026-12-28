@@ -74,22 +74,23 @@
   }
   .ytm-chip.is-active { background: var(--chip-active-bg); color: var(--chip-active-text); border-color: var(--chip-active-bg); }
 
-  .main-wrap { max-width: 960px; margin: 0 auto; padding: 12px 14px 116px; }
+  .main-wrap { max-width: 960px; margin: 0 auto; padding: 12px 14px 124px; }
   .search-input {
     width: 100%; padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);
     background: var(--surface-2); color: var(--text); font-size: 14px; outline: none; margin-bottom: 14px;
   }
-  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
-  .section-title { font-size: 16px; font-weight: 900; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 12px; flex-wrap: wrap; }
+  .section-title { font-size: 18px; font-weight: 900; letter-spacing: -0.01em; }
 
-  .track-list { display: flex; flex-direction: column; gap: 6px; }
-  .track-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 10px; background: var(--surface); border: 1px solid transparent; }
+  .track-list { display: flex; flex-direction: column; gap: 4px; }
+  .track-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 10px; background: var(--surface); border: 1px solid transparent; transition: background 0.14s ease; }
   .track-item:hover, .track-item.is-playing { background: var(--surface-2); }
   .track-item.is-playing { border-color: var(--border); }
   .track-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; cursor: pointer; }
   .cover-wrap-rel { position: relative; width: 48px; height: 48px; flex-shrink: 0; }
   .cover-img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; background: var(--surface-2); display: block; }
-  .playing-eq-badge { position: absolute; inset: 0; border-radius: 6px; background: rgba(0,0,0,0.56); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; }
+  .playing-eq-badge { position: absolute; inset: 0; border-radius: 6px; background: rgba(0,0,0,0.62); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
+  .loading-spinner-badge { position: absolute; inset: 0; border-radius: 6px; background: rgba(0,0,0,0.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
   .rank-badge { width: 24px; text-align: center; font-size: 13px; font-weight: 900; color: var(--muted); flex-shrink: 0; }
   .rank-badge.is-top { color: var(--ytm-red); }
   .track-meta { min-width: 0; flex: 1; }
@@ -101,18 +102,35 @@
   .row-icon-btn { border: none; background: transparent; color: var(--muted); font-size: 16px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; }
   .row-icon-btn.is-liked { color: var(--ytm-red); }
 
-  .grid-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  @media (min-width: 640px) { .grid-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .grid-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; }
-  .grid-card-title { font-size: 13px; font-weight: 800; }
+  /* YouTube Music 風アーティスト＆プレイリストグリッド */
+  .ytm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+  @media (min-width: 640px) { .ytm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 16px; } }
+  .ytm-card { cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
+  .ytm-art-box { position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: var(--surface-2); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  .ytm-art-box.is-artist { border-radius: 999px; }
+  .ytm-art-box.is-playlist { border-radius: 10px; }
+  .ytm-art-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ytm-mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; width: 100%; height: 100%; }
+  .ytm-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ytm-card-play {
+    position: absolute; right: 10px; bottom: 10px; width: 40px; height: 40px; border-radius: 999px;
+    border: none; background: rgba(15,15,15,0.88); color: #fff; font-size: 15px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .ytm-card-title { font-size: 14px; font-weight: 800; margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ytm-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .ytm-pl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
-  @media (min-width: 640px) { .ytm-pl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 16px; } }
-  .ytm-pl-card { cursor: pointer; display: flex; flex-direction: column; min-width: 0; }
-  .ytm-pl-art { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--surface-2); }
-  .ytm-pl-name { font-size: 14px; font-weight: 800; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ytm-pl-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  /* 詳細ヘッダー（アーティスト / プレイリスト） */
+  .detail-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 14px 0 18px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  @media (min-width: 640px) { .detail-hero { flex-direction: row; text-align: left; align-items: flex-end; } }
+  .detail-hero-art { width: 168px; height: 168px; flex-shrink: 0; overflow: hidden; background: var(--surface-2); box-shadow: var(--shadow-elevated); }
+  .detail-hero-art.is-artist { border-radius: 999px; }
+  .detail-hero-art.is-playlist { border-radius: 12px; }
+  .detail-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  @media (min-width: 640px) { .detail-actions { justify-content: flex-start; } }
   .ytm-pill-primary { border: none; border-radius: 999px; background: var(--ytm-red); color: #fff; font-size: 13px; font-weight: 800; padding: 9px 20px; cursor: pointer; }
+  .ytm-pill-secondary { border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 800; padding: 9px 18px; cursor: pointer; }
 
   .sheet-backdrop { position: fixed; inset: 0; z-index: 95; background: var(--backdrop-bg); display: none; align-items: flex-end; justify-content: center; }
   .sheet-backdrop.is-open { display: flex; }
@@ -123,7 +141,7 @@
   .sheet-menu-item:hover { background: var(--surface-2); }
 
   .mini-player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 0 8px calc(8px + env(safe-area-inset-bottom)); pointer-events: none; }
-  .mini-inner { pointer-events: auto; overflow: hidden; max-width: 960px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-elevated); }
+  .mini-inner { pointer-events: auto; overflow: hidden; max-width: 960px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-elevated); touch-action: pan-y; }
   .mini-progress-line { height: 3px; background: var(--seek-track-bg); }
   .mini-progress-fill { height: 100%; width: 0%; background: var(--ytm-red); transition: width 0.12s linear; }
   .mini-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; }
@@ -150,6 +168,7 @@
   .fp-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .fp-title { font-size: 20px; font-weight: 900; }
   .fp-artist { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .fp-status { font-size: 11px; color: var(--ytm-red); font-weight: 800; min-height: 16px; }
   .seek-bar { --seek-pct: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--ytm-red) 0%, var(--ytm-red) var(--seek-pct), var(--seek-track-bg) var(--seek-pct), var(--seek-track-bg) 100%); cursor: pointer; }
   .seek-bar::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ytm-red); cursor: pointer; }
   .time-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 6px; }
@@ -213,6 +232,7 @@
       <div style="min-width:0;flex:1;">
         <div class="fp-title" id="fpTitle">曲を選択してください</div>
         <div class="fp-artist" id="fpArtist">TSUKAmusic</div>
+        <div class="fp-status" id="fpStatus"></div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <button type="button" class="fp-action-circle" id="fpLikeBtn">♥</button>
@@ -264,7 +284,7 @@
 </div>
 
 <footer class="mini-player">
-  <div class="mini-inner">
+  <div class="mini-inner" id="miniSwipeArea">
     <div class="mini-progress-line"><div class="mini-progress-fill" id="miniProgressFill"></div></div>
     <div class="mini-row">
       <div class="mini-info" id="miniOpenFull">
@@ -324,10 +344,10 @@
   document.getElementById("btnToggleTheme").onclick = () => applyTheme(document.body.classList.contains("is-dark") ? "light" : "dark");
 
   let allTracks = [], upcomingTracks = [], artistsList = [], queue = [];
-  let currentIndex = -1, currentView = "all", openedPlaylistId = "", searchQuery = "";
+  let currentIndex = -1, currentView = "all", openedPlaylistId = "", openedArtistName = "", searchQuery = "";
   let shuffleMode = false, repeatMode = "all", useYouTubeMode = false;
   let playSeq = 0, countedForCurrentRun = false, lastSavedSec = 0, loadErrorMsg = "", isFetchingCatalog = true;
-  let userYtAccessToken = "", userYtTokenExpiry = 0;
+  let loadingTrackKey = "", userYtAccessToken = "", userYtTokenExpiry = 0;
   let lastPositionSyncMs = 0, nextWarmTimer = null, silentBridgeUrl = "";
 
   const memoryAudioUrlMap = new Map();
@@ -356,6 +376,21 @@
   function savePlaylists(p) { writeJson(LS_PLAYLISTS, p); }
   function persistQueue() { writeJson(LS_QUEUE, queue.map(getTrackKey)); }
   function isBridgePlaying() { return audio.dataset.isBridge === "1"; }
+  function isStaleSeq(seq) { return seq !== playSeq || audio.dataset.activeSeq !== String(seq); }
+
+  function setPlayerStatus(msg = "") {
+    const el = document.getElementById("fpStatus");
+    if (el) el.textContent = msg;
+  }
+  function stopAudioCleanly(keepBridge = false) {
+    audio.pause();
+    if (!keepBridge) {
+      delete audio.dataset.isBridge;
+      audio.loop = false;
+      audio.removeAttribute("src");
+      audio.load();
+    }
+  }
 
   function updateProgress(pct) {
     const p = Math.max(0, Math.min(100, Number(pct) || 0));
@@ -528,7 +563,7 @@
       if (!ok || currentIndex !== currentIdx) return;
       const after = queue[(nextIdx + 1) % queue.length];
       if (after) warmTrack(after, { allowDriveBase64: false });
-    }, 1200);
+    }, 900);
   }
 
   // Media Session
@@ -665,14 +700,17 @@
     const w = document.getElementById("ytEmbedWrap"); w.style.display = "";
     w.innerHTML = `<iframe width="100%" height="230" style="border:0;border-radius:14px;" src="https://www.youtube.com/embed/${encodeURIComponent(vid)}?autoplay=${autoplay ? 1 : 0}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
     updatePlayButtons(Boolean(autoplay));
+    setPlayerStatus("");
+    loadingTrackKey = "";
   }
 
   async function triggerBase64OrYtFallback(track, keyId, ytVid, resumeSec, autoplay, mySeq) {
-    if (mySeq !== playSeq) return;
+    if (isStaleSeq(mySeq)) return;
     if (!audio.dataset.triedBase64 && keyId) {
       audio.dataset.triedBase64 = "1";
+      setPlayerStatus("音源を読み込み中...");
       const json = await fetchGetAudioWithTimeout(keyId, 12000, false);
-      if (mySeq !== playSeq) return;
+      if (isStaleSeq(mySeq)) return;
       const b64 = json && (json.data || json.audioBase64 || json.base64);
       if (json && json.ok && b64) {
         const blob = base64ToBlob(b64, json.mimeType || "audio/mpeg");
@@ -682,31 +720,43 @@
           if ("caches" in window) caches.open(AUDIO_CACHE_NAME).then(c => c.put(`virtual-audio://${keyId}`, new Response(blob))).catch(() => {});
           delete audio.dataset.isBridge; audio.loop = false; resetPlaybackUiForTrackSwitch();
           audio.src = blobUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+          setPlayerStatus(""); loadingTrackKey = ""; renderCurrentView();
           if (autoplay) { updatePlayButtons(true); await audio.play().catch(() => {}); }
+          warmNextTrackForIos(currentIndex);
           return;
         }
       }
       if (json && json.audioUrl && !/drive\.google\.com\/uc/i.test(json.audioUrl)) {
         delete audio.dataset.isBridge; audio.loop = false;
         audio.src = json.audioUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+        setPlayerStatus(""); loadingTrackKey = ""; renderCurrentView();
         if (autoplay) { updatePlayButtons(true); await audio.play().catch(() => {}); }
         return;
       }
     }
-    if (mySeq === playSeq && ytVid && !isEmbedMini) { useYouTubeMode = true; showYt(ytVid, autoplay); }
+    loadingTrackKey = "";
+    setPlayerStatus("");
+    if (!isStaleSeq(mySeq) && ytVid && !isEmbedMini) { useYouTubeMode = true; showYt(ytVid, autoplay); }
     else updatePlayButtons(false);
+    renderCurrentView();
   }
 
   async function playTrackAt(idx, autoplay = true, resumeSec = 0, openModal = false) {
     if (idx < 0 || idx >= queue.length) return;
-    const mySeq = ++playSeq; countedForCurrentRun = false; currentIndex = idx; lastSavedSec = resumeSec || 0;
-    delete audio.dataset.triedBase64; delete audio.dataset.isBridge; audio.loop = false;
-    const t = queue[idx]; persistQueue(); syncSiteHomeLink();
+    const mySeq = ++playSeq;
+    audio.dataset.activeSeq = String(mySeq);
+    countedForCurrentRun = false; currentIndex = idx; lastSavedSec = resumeSec || 0;
+    delete audio.dataset.triedBase64;
+    stopAudioCleanly(false);
+
+    const t = queue[idx];
+    loadingTrackKey = getTrackKey(t);
+    persistQueue(); syncSiteHomeLink();
     applyTrackPresentation(t, { openModal, autoplay, updateHistory: true, resetLyricsScroll: true });
     renderCurrentView();
 
     const ytVid = resolveYouTubeVideoId(t);
-    if (useYouTubeMode && ytVid && !isEmbedMini) { audio.pause(); showYt(ytVid, autoplay); return; }
+    if (useYouTubeMode && ytVid && !isEmbedMini) { showYt(ytVid, autoplay); return; }
     hideYt();
 
     const keyId = getCacheKeyId(t);
@@ -714,29 +764,38 @@
     if (memUrl) {
       putMemoryAudioUrl(keyId, memUrl); audio.src = memUrl;
       if (resumeSec > 0) audio.currentTime = resumeSec;
+      loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
       warmNextTrackForIos(idx); return;
     }
+
     const cachedUrl = await getCachedAudioUrl(keyId);
-    if (mySeq !== playSeq) return;
+    if (isStaleSeq(mySeq)) return;
     if (cachedUrl) {
       audio.src = cachedUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+      loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
       warmNextTrackForIos(idx); return;
     }
+
     const directUrl = String(t.audioUrl || "").trim();
     if (/^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl)) {
       audio.src = directUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+      setPlayerStatus("ストリーミング読込中...");
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => triggerBase64OrYtFallback(t, keyId, ytVid, resumeSec, autoplay, mySeq)); }
       safeCacheAudioUrl(keyId, directUrl); return;
     }
+
     await triggerBase64OrYtFallback(t, keyId, ytVid, resumeSec, autoplay, mySeq);
   }
 
   async function playNextForIosSafe(startIdx, attemptsLeft = 3) {
     if (!queue.length) return;
-    const mySeq = ++playSeq; const track = queue[startIdx]; if (!track) return;
+    const mySeq = ++playSeq;
+    audio.dataset.activeSeq = String(mySeq);
+    const track = queue[startIdx]; if (!track) return;
     currentIndex = startIdx; countedForCurrentRun = false; delete audio.dataset.triedBase64;
+    loadingTrackKey = getTrackKey(track);
     persistQueue(); syncSiteHomeLink();
     applyTrackPresentation(track, { openModal: false, autoplay: true, updateHistory: true, resetLyricsScroll: true });
     renderCurrentView();
@@ -744,26 +803,28 @@
     const keyId = getCacheKeyId(track);
     const memUrl = memoryAudioUrlMap.get(keyId);
     if (memUrl) {
-      delete audio.dataset.isBridge; audio.loop = false; putMemoryAudioUrl(keyId, memUrl);
-      audio.src = memUrl; updatePlayButtons(true); audio.play().catch(() => {});
+      stopAudioCleanly(false); putMemoryAudioUrl(keyId, memUrl);
+      audio.src = memUrl; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+      updatePlayButtons(true); audio.play().catch(() => {});
       warmNextTrackForIos(startIdx); return;
     }
     const directUrl = String(track.audioUrl || "").trim();
     if (/^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl)) {
-      delete audio.dataset.isBridge; audio.loop = false;
-      audio.src = directUrl; updatePlayButtons(true); audio.play().catch(() => {});
+      stopAudioCleanly(false); audio.src = directUrl; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+      updatePlayButtons(true); audio.play().catch(() => {});
       safeCacheAudioUrl(keyId, directUrl); warmNextTrackForIos(startIdx); return;
     }
 
     audio.dataset.isBridge = "1"; audio.loop = true; audio.src = getSilentBridgeUrl();
+    setPlayerStatus("次の曲を先読み中...");
     updatePlayButtons(true); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
     audio.play().catch(() => {});
 
     let blobUrl = await getCachedAudioUrl(keyId);
-    if (mySeq !== playSeq) return;
+    if (isStaleSeq(mySeq)) return;
     if (!blobUrl && keyId) {
       const json = await fetchGetAudioWithTimeout(keyId, IOS_NEXT_FETCH_TIMEOUT_MS, false);
-      if (mySeq !== playSeq) return;
+      if (isStaleSeq(mySeq)) return;
       const b64 = json && (json.data || json.audioBase64 || json.base64);
       if (json && json.ok && b64) {
         const blob = base64ToBlob(b64, json.mimeType || "audio/mpeg");
@@ -773,12 +834,12 @@
         }
       }
     }
-    if (blobUrl && mySeq === playSeq) {
+    if (blobUrl && !isStaleSeq(mySeq)) {
       delete audio.dataset.isBridge; audio.loop = false; resetPlaybackUiForTrackSwitch();
-      audio.src = blobUrl; audio.currentTime = 0; audio.play().catch(() => {});
-      warmNextTrackForIos(startIdx); return;
+      audio.src = blobUrl; audio.currentTime = 0; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+      audio.play().catch(() => {}); warmNextTrackForIos(startIdx); return;
     }
-    delete audio.dataset.isBridge; audio.loop = false;
+    delete audio.dataset.isBridge; audio.loop = false; loadingTrackKey = ""; setPlayerStatus("");
     if (attemptsLeft > 1 && queue.length > 1) { playNextForIosSafe((startIdx + 1) % queue.length, attemptsLeft - 1); return; }
     if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
     updatePlayButtons(false);
@@ -787,23 +848,24 @@
   function recordPlay() {
     if (isBridgePlaying() || countedForCurrentRun || currentIndex < 0 || !queue[currentIndex]) return;
     countedForCurrentRun = true;
-    const t = queue[currentIndex]; t.playCount = (Number(t.playCount) || 0) + 1; renderCurrentView();
+    const t = queue[currentIndex]; t.playCount = (Number(t.playCount) || 0) + 1;
     fetch(`${GAS_API_URL}?action=incrementPlay&id=${encodeURIComponent(getTrackKey(t))}&audioId=${encodeURIComponent(t.audioId || "")}&title=${encodeURIComponent(t.title || "")}&_t=${Date.now()}`).catch(() => {});
   }
 
   audio.addEventListener("loadedmetadata", () => {
     if (isBridgePlaying()) return;
+    loadingTrackKey = ""; setPlayerStatus("");
     const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
     document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime || 0);
     document.getElementById("timeDuration").textContent = formatTime(dur);
     updateProgress(dur > 0 ? ((audio.currentTime || 0) / dur) * 100 : 0);
     syncMediaPositionState(true);
   });
-  audio.addEventListener("playing", () => { warmNextTrackForIos(currentIndex); syncMediaPositionState(true); });
+  audio.addEventListener("playing", () => { loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView(); warmNextTrackForIos(currentIndex); syncMediaPositionState(true); });
   audio.addEventListener("play", () => { updatePlayButtons(true); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; syncMediaPositionState(true); });
   audio.addEventListener("pause", () => { updatePlayButtons(false); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; saveSession(true); });
   audio.addEventListener("error", () => {
-    if (isBridgePlaying()) return;
+    if (isBridgePlaying() || !audio.getAttribute("src")) return;
     const t = queue[currentIndex]; if (!t) return;
     const keyId = getCacheKeyId(t); memoryAudioUrlMap.delete(keyId);
     triggerBase64OrYtFallback(t, keyId, resolveYouTubeVideoId(t), Number(audio.currentTime) || 0, true, playSeq);
@@ -835,6 +897,15 @@
     else playTrackAt(nextIdx, true, 0, false);
   }
 
+  // ミニプレーヤー左右スワイプで曲送り（YTM風）
+  let swipeStartX = 0, swipeStartY = 0;
+  const miniSwipeArea = document.getElementById("miniSwipeArea");
+  miniSwipeArea.addEventListener("touchstart", (e) => { const t = e.touches[0]; swipeStartX = t.clientX; swipeStartY = t.clientY; }, { passive: true });
+  miniSwipeArea.addEventListener("touchend", (e) => {
+    const t = e.changedTouches[0]; const dx = t.clientX - swipeStartX; const dy = t.clientY - swipeStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (dx < 0) playNext(false); else playPrev(); }
+  }, { passive: true });
+
   ["btnPlayPause", "fpPlayPause", "pipPlayBtn"].forEach(id => { document.getElementById(id).onclick = togglePlay; });
   ["btnPrev", "miniPrevBtn"].forEach(id => { document.getElementById(id).onclick = playPrev; });
   ["btnNext", "miniNextBtn"].forEach(id => { document.getElementById(id).onclick = () => playNext(false); });
@@ -852,14 +923,14 @@
     const t = queue[currentIndex]; if (!t) return;
     const ytVid = resolveYouTubeVideoId(t); if (!ytVid) return alert("YouTube ID がありません。");
     useYouTubeMode = !useYouTubeMode;
-    if (useYouTubeMode) { audio.pause(); showYt(ytVid, true); } else { hideYt(); playTrackAt(currentIndex, true, Math.floor(audio.currentTime || 0), false); }
+    if (useYouTubeMode) { stopAudioCleanly(false); showYt(ytVid, true); } else { hideYt(); playTrackAt(currentIndex, true, Math.floor(audio.currentTime || 0), false); }
   };
   document.getElementById("btnSaveOffline").onclick = async () => {
     const t = queue[currentIndex]; if (!t) return;
     const keyId = getCacheKeyId(t);
     const ok = await safeCacheAudioUrl(keyId, t.audioUrl || "");
     if (ok) return alert("オフライン保存しました。");
-    await triggerBase64OrYtFallback(t, keyId, "", 0, false, playSeq);
+    await prefetchGetAudioBase64(keyId);
     alert(memoryAudioUrlMap.has(keyId) ? "オフライン保存しました。" : "オフライン保存できませんでした。");
   };
 
@@ -927,6 +998,36 @@
     document.querySelectorAll("#lyricsBox .lyric-line").forEach(el => el.classList.toggle("is-active", Number(el.dataset.idx) === active));
   }
 
+  function openTrackMenuSheet(trackKey) {
+    const t = allTracks.find(item => getTrackKey(item) === trackKey);
+    if (!t) return;
+    const pls = getPlaylists();
+    const ytVid = resolveYouTubeVideoId(t);
+    openSheet(`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <img src="${escapeAttr(getCoverUrl(t.coverId))}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;">
+        <div style="min-width:0;">
+          <div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(t.artist)}</div>
+        </div>
+      </div>
+      <div class="sheet-menu-list">
+        <button type="button" class="sheet-menu-item" id="actPlayNext"><span>⏭</span><span>次に再生</span></button>
+        <button type="button" class="sheet-menu-item" id="actAddQueue"><span>📥</span><span>キューの末尾に追加</span></button>
+        <button type="button" class="sheet-menu-item" id="actAddPl"><span>＋</span><span>プレイリストに追加</span></button>
+        ${ytVid ? `<a class="sheet-menu-item" href="https://music.youtube.com/watch?v=${encodeURIComponent(ytVid)}" target="_blank" rel="noopener noreferrer"><span>▶</span><span>YouTube Music で開く ↗</span></a>` : ""}
+      </div>
+    `);
+    document.getElementById("actPlayNext").onclick = () => {
+      if (currentIndex >= 0) queue.splice(currentIndex + 1, 0, t); else queue = [t];
+      persistQueue(); closeSheet();
+    };
+    document.getElementById("actAddQueue").onclick = () => {
+      queue.push(t); persistQueue(); closeSheet();
+    };
+    document.getElementById("actAddPl").onclick = () => { closeSheet(); openPlaylistSheet(trackKey); };
+  }
+
   function openPlaylistSheet(trackKey) {
     const pls = getPlaylists();
     openSheet(`<div style="font-weight:900;margin-bottom:10px;">プレイリストに追加</div><div class="sheet-menu-list">${pls.map(p => `<button type="button" class="sheet-menu-item" data-pl="${escapeAttr(p.id)}"><span>${(p.trackKeys || []).includes(trackKey) ? "✓" : "＋"}</span><span>${escapeHtml(p.name)}</span></button>`).join("")}<button type="button" class="sheet-menu-item" id="newPlBtn"><span>＋</span><span>新規プレイリストを作成</span></button></div>`);
@@ -944,42 +1045,128 @@
     };
   }
 
+  function buildPlaylistMosaicHtml(tracks) {
+    const imgs = (tracks || []).slice(0, 4).map(t => `<img src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">`);
+    while (imgs.length < 4) imgs.push(`<img src="${escapeAttr(FALLBACK_COVER)}" alt="">`);
+    return `<div class="ytm-mosaic">${imgs.join("")}</div>`;
+  }
+
   function renderCurrentView() {
     document.querySelectorAll("#navTabs [data-view]").forEach(b => b.classList.toggle("is-active", b.dataset.view === currentView));
     const vc = document.getElementById("viewContainer"), q = searchQuery.trim().toLowerCase(), likes = getLikesSet();
     const err = loadErrorMsg ? `<div class="error-banner">${escapeHtml(loadErrorMsg)} <button type="button" class="icon-btn" onclick="location.reload()">再読み込み</button></div>` : "";
+
     if (currentView === "upcoming") {
       vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">配信予約</h2></div>` + (upcomingTracks.length ? `<div class="track-list">${upcomingTracks.map(t => `<div class="track-item"><div class="track-main"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt=""><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)}</div></div></div></div>`).join("")}</div>` : `<div style="color:var(--muted);font-size:13px;">予約中の楽曲はありません。</div>`);
       return;
     }
+
     if (currentView === "artists") {
-      const names = Array.from(new Set(allTracks.map(t => t.artist).filter(Boolean)));
-      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アーティスト</h2></div><div class="grid-cards">${names.map(n => `<div class="grid-card" data-q="${escapeAttr(n)}"><div class="grid-card-title">${escapeHtml(n)}</div></div>`).join("")}</div>`;
-      vc.querySelectorAll("[data-q]").forEach(c => { c.onclick = () => { searchQuery = c.dataset.q; document.getElementById("searchInput").value = searchQuery; currentView = "all"; renderCurrentView(); }; });
+      if (!openedArtistName) {
+        const artistMap = new Map();
+        allTracks.forEach(t => {
+          const name = (t.artist || "TSUKA CHANNEL").trim();
+          if (!artistMap.has(name)) artistMap.set(name, { name, count: 0, plays: 0, coverId: t.coverId });
+          const entry = artistMap.get(name);
+          entry.count += 1; entry.plays += Number(t.playCount) || 0;
+        });
+        artistsList.forEach(a => {
+          if (a.name && artistMap.has(a.name) && a.coverId) artistMap.get(a.name).coverId = a.coverId;
+        });
+        const list = Array.from(artistMap.values()).filter(a => !q || a.name.toLowerCase().includes(q));
+        vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アーティスト</h2></div><div class="ytm-grid">${list.map(a => `
+          <div class="ytm-card" data-artist="${escapeAttr(a.name)}">
+            <div class="ytm-art-box is-artist">
+              <img src="${escapeAttr(getCoverUrl(a.coverId))}" alt="">
+              <button type="button" class="ytm-card-play" data-artist-play="${escapeAttr(a.name)}" title="再生">▶</button>
+            </div>
+            <div class="ytm-card-title">${escapeHtml(a.name)}</div>
+            <div class="ytm-card-sub">${a.count}曲 · ${a.plays}回再生</div>
+          </div>`).join("")}</div>`;
+        vc.querySelectorAll("[data-artist]").forEach(c => { c.onclick = () => { openedArtistName = c.dataset.artist; renderCurrentView(); }; });
+        vc.querySelectorAll("[data-artist-play]").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const tracks = allTracks.filter(t => (t.artist || "TSUKA CHANNEL").trim() === b.dataset.artistPlay);
+            if (tracks.length) { queue = tracks; playTrackAt(0, true, 0, true); }
+          };
+        });
+        return;
+      }
+      const tracks = allTracks.filter(t => (t.artist || "TSUKA CHANNEL").trim() === openedArtistName);
+      const cover = tracks[0] ? getCoverUrl(tracks[0].coverId) : FALLBACK_COVER;
+      vc.innerHTML = err + `
+        <div class="section-head"><button type="button" class="chip-btn" id="btnBackArtist">← アーティスト一覧</button></div>
+        <div class="detail-hero">
+          <div class="detail-hero-art is-artist"><img src="${escapeAttr(cover)}" alt=""></div>
+          <div>
+            <h2 class="section-title" style="font-size:24px;">${escapeHtml(openedArtistName)}</h2>
+            <div class="track-sub">${tracks.length}曲</div>
+            <div class="detail-actions">
+              <button type="button" class="ytm-pill-primary" id="btnPlayArtistAll">▶ すべて再生</button>
+              <button type="button" class="ytm-pill-secondary" id="btnShuffleArtistAll">⇄ シャッフル</button>
+            </div>
+          </div>
+        </div>` + renderTrackListHtml(tracks, likes);
+      document.getElementById("btnBackArtist").onclick = () => { openedArtistName = ""; renderCurrentView(); };
+      document.getElementById("btnPlayArtistAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
+      document.getElementById("btnShuffleArtistAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+      bindListEvents(vc, tracks);
       return;
     }
+
     if (currentView === "albums") {
       const names = Array.from(new Set(allTracks.map(t => t.album).filter(Boolean)));
-      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アルバム</h2></div><div class="grid-cards">${names.map(n => `<div class="grid-card" data-q="${escapeAttr(n)}"><div class="grid-card-title">${escapeHtml(n)}</div></div>`).join("")}</div>`;
+      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アルバム</h2></div><div class="ytm-grid">${names.map(n => {
+        const tracks = allTracks.filter(t => t.album === n);
+        return `<div class="ytm-card" data-q="${escapeAttr(n)}"><div class="ytm-art-box is-playlist">${buildPlaylistMosaicHtml(tracks)}</div><div class="ytm-card-title">${escapeHtml(n)}</div><div class="ytm-card-sub">${tracks.length}曲</div></div>`;
+      }).join("")}</div>`;
       vc.querySelectorAll("[data-q]").forEach(c => { c.onclick = () => { searchQuery = c.dataset.q; document.getElementById("searchInput").value = searchQuery; currentView = "all"; renderCurrentView(); }; });
       return;
     }
+
     if (currentView === "playlists") {
       const pls = getPlaylists(), map = new Map(allTracks.map(t => [getTrackKey(t), t]));
       if (!openedPlaylistId) {
-        vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">プレイリスト</h2><button type="button" class="ytm-pill-primary" id="btnCreatePl">＋ 新規作成</button></div><div class="ytm-pl-grid">${pls.map(p => `<div class="ytm-pl-card" data-open-pl="${escapeAttr(p.id)}"><div class="ytm-pl-art"></div><div class="ytm-pl-name">${escapeHtml(p.name)}</div><div class="ytm-pl-meta">${(p.trackKeys || []).length}曲</div></div>`).join("")}</div>`;
+        vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">プレイリスト</h2><button type="button" class="ytm-pill-primary" id="btnCreatePl">＋ 新規作成</button></div><div class="ytm-grid">${pls.map(p => {
+          const tracks = (p.trackKeys || []).map(k => map.get(k)).filter(Boolean);
+          return `<div class="ytm-card" data-open-pl="${escapeAttr(p.id)}"><div class="ytm-art-box is-playlist">${buildPlaylistMosaicHtml(tracks)}<button type="button" class="ytm-card-play" data-pl-play="${escapeAttr(p.id)}" title="再生">▶</button></div><div class="ytm-card-title">${escapeHtml(p.name)}</div><div class="ytm-card-sub">${tracks.length}曲</div></div>`;
+        }).join("")}</div>`;
         document.getElementById("btnCreatePl").onclick = () => { const name = prompt("プレイリスト名", "お気に入り"); if (!name) return; const next = getPlaylists(); next.push({ id: "pl_" + Date.now(), name: name.trim(), trackKeys: [] }); savePlaylists(next); renderCurrentView(); };
         vc.querySelectorAll("[data-open-pl]").forEach(c => { c.onclick = () => { openedPlaylistId = c.dataset.openPl; renderCurrentView(); }; });
+        vc.querySelectorAll("[data-pl-play]").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const pl = pls.find(p => p.id === b.dataset.plPlay);
+            const tracks = (pl?.trackKeys || []).map(k => map.get(k)).filter(Boolean);
+            if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); }
+          };
+        });
         return;
       }
       const pl = pls.find(p => p.id === openedPlaylistId);
       const tracks = (pl?.trackKeys || []).map(k => map.get(k)).filter(Boolean);
-      vc.innerHTML = err + `<div class="section-head"><button type="button" class="chip-btn" id="btnBackPl">← 一覧</button><h2 class="section-title">${escapeHtml(pl?.name || "")}</h2><button type="button" class="chip-btn" id="btnDelPl">削除</button></div>` + renderTrackListHtml(tracks, likes);
+      vc.innerHTML = err + `
+        <div class="section-head"><button type="button" class="chip-btn" id="btnBackPl">← 一覧</button><button type="button" class="chip-btn" id="btnDelPl">削除</button></div>
+        <div class="detail-hero">
+          <div class="detail-hero-art is-playlist">${buildPlaylistMosaicHtml(tracks)}</div>
+          <div>
+            <h2 class="section-title" style="font-size:24px;">${escapeHtml(pl?.name || "")}</h2>
+            <div class="track-sub">${tracks.length}曲</div>
+            <div class="detail-actions">
+              <button type="button" class="ytm-pill-primary" id="btnPlayPlAll">▶ すべて再生</button>
+              <button type="button" class="ytm-pill-secondary" id="btnShufflePlAll">⇄ シャッフル</button>
+            </div>
+          </div>
+        </div>` + renderTrackListHtml(tracks, likes);
       document.getElementById("btnBackPl").onclick = () => { openedPlaylistId = ""; renderCurrentView(); };
       document.getElementById("btnDelPl").onclick = () => { savePlaylists(getPlaylists().filter(p => p.id !== openedPlaylistId)); openedPlaylistId = ""; renderCurrentView(); };
+      document.getElementById("btnPlayPlAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
+      document.getElementById("btnShufflePlAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
       bindListEvents(vc, tracks);
       return;
     }
+
     let list = queue.slice(), isRank = false;
     if (currentView === "ranking") { isRank = true; list = allTracks.slice().sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)); }
     else if (currentView === "likes") list = allTracks.filter(t => likes.has(getTrackKey(t)));
@@ -993,8 +1180,9 @@
   function renderTrackListHtml(list, likes, isRank = false, maxP = 1) {
     return `<div class="track-list">${list.map((t, i) => {
       const k = getTrackKey(t), liked = likes.has(k), playing = queue[currentIndex] && getTrackKey(queue[currentIndex]) === k;
+      const isLoading = loadingTrackKey === k;
       const plays = Number(t.playCount) || 0, pct = isRank ? Math.max(4, Math.round((plays / maxP) * 100)) : 0;
-      return `<div class="track-item ${playing ? "is-playing" : ""}">${isRank ? `<div class="rank-badge ${i < 3 ? "is-top" : ""}">${i + 1}</div>` : ""}<div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${playing ? `<div class="playing-eq-badge">▶</div>` : ""}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)} · ${plays}回再生</div>${isRank ? `<div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%"></div></div>` : ""}</div></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-pl="${escapeAttr(k)}">＋</button></div></div>`;
+      return `<div class="track-item ${playing ? "is-playing" : ""}">${isRank ? `<div class="rank-badge ${i < 3 ? "is-top" : ""}">${i + 1}</div>` : ""}<div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${isLoading ? `<div class="loading-spinner-badge">読込</div>` : (playing ? `<div class="playing-eq-badge">▶</div>` : "")}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)} · ${plays}回再生</div>${isRank ? `<div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%"></div></div>` : ""}</div></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-more="${escapeAttr(k)}" title="メニュー">⋯</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -1012,11 +1200,11 @@
       };
     });
     vc.querySelectorAll("[data-like]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); const s = getLikesSet(), k = b.dataset.like; if (s.has(k)) s.delete(k); else s.add(k); saveLikesSet(s); renderCurrentView(); }; });
-    vc.querySelectorAll("[data-pl]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); openPlaylistSheet(b.dataset.pl); }; });
+    vc.querySelectorAll("[data-more]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); openTrackMenuSheet(b.dataset.more); }; });
   }
 
-  document.querySelectorAll("#navTabs [data-view]").forEach(b => { b.onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; currentView = b.dataset.view; renderCurrentView(); }; });
-  document.getElementById("brandHome").onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; searchQuery = ""; document.getElementById("searchInput").value = ""; currentView = "all"; renderCurrentView(); };
+  document.querySelectorAll("#navTabs [data-view]").forEach(b => { b.onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; currentView = b.dataset.view; renderCurrentView(); }; });
+  document.getElementById("brandHome").onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; searchQuery = ""; document.getElementById("searchInput").value = ""; currentView = "all"; renderCurrentView(); };
   document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderCurrentView(); };
 
   function applyCatalog(json) {
@@ -1025,7 +1213,7 @@
     artistsList = json.artists || [];
     queue = allTracks.slice();
     renderCurrentView();
-    if (queue.length) warmTrack(queue[0], { allowDriveBase64: false });
+    if (queue.length) warmTrack(queue[0], { allowDriveBase64: true });
   }
 
   const cached = readJson(LS_CATALOG_CACHE, null);
