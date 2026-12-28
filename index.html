@@ -455,10 +455,19 @@
   function getTrackKey(t) { return String((t && (t.audioId || t.id)) || `${(t && t.title) || ""}_${(t && t.artist) || ""}`); }
   function extractDriveId(raw) { const s = String(raw || "").trim(); const m1 = s.match(/\/d\/([-\w]{15,})/); if (m1) return m1[1]; const m2 = s.match(/[?&]id=([-\w]{15,})/); if (m2) return m2[1]; const m3 = s.match(/[-\w]{15,}/); return m3 ? m3[0] : s; }
   function extractYouTubeId(raw) { const s = String(raw || "").trim(); const m1 = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([-\w]{11})/); if (m1) return m1[1]; return /^[-\w]{11}$/.test(s) ? s : ""; }
-  function resolveYouTubeVideoId(t) { if (!t) return ""; for (const v of [t.youtubeId, t.youtubeUrl, t.audioId, t.audioUrl]) { const id = extractYouTubeId(v); if (id) return id; } return ""; }
+  function resolveYouTubeVideoId(t) {
+    if (!t) return "";
+    const combined = t["youtube / youtubeId"] || t["youtube/youtubeId"] || "";
+    for (const v of [t.youtubeId, t.youtubeUrl, combined, t.audioId, t.audioUrl]) {
+      const id = extractYouTubeId(v);
+      if (id) return id;
+    }
+    return "";
+  }
   function resolveShortsVideoId(t) {
     if (!t) return "";
-    for (const v of [t.shortsId, t.shortsUrl, t.shorts_id, t.shorts_url, t.youtubeShortId, t.shortUrl, t.unlistedShortsUrl, t.youtubeId, t.youtubeUrl]) {
+    const combined = t["youtube / youtubeId"] || t["youtube/youtubeId"] || "";
+    for (const v of [t.shortsId, t.shortsUrl, t.shorts_id, t.shorts_url, t.youtubeShortId, t.shortUrl, t.unlistedShortsUrl, t.youtubeId, t.youtubeUrl, combined]) {
       const id = extractYouTubeId(v);
       if (id) return id;
     }
@@ -480,9 +489,31 @@
     if (!title) return null;
     const artist = String(raw.artist || raw.artistName || raw["アーティスト名"] || raw["アーティスト"] || "").trim();
     const coverId = String(raw.coverId || raw.iconId || raw.imageId || raw.artworkId || raw["ジャケットID"] || raw["カバーID"] || "").trim();
-    const releaseDate = String(raw.releaseDate || raw.releaseAt || raw.publishDate || raw.date || raw["配信日"] || raw["配信日時"] || "").trim();
+    const releaseDate = String(raw.releaseDate || raw.releaseAt || raw.publishDate || raw.date || raw["公開日時YYYY/MM/DD HH:MM"] || raw["配信日"] || raw["配信日時"] || "").trim();
     const releaseYear = String(raw.releaseYear || raw.year || raw["配信年"] || "").trim();
     return { title, artist, coverId, releaseDate, releaseYear };
+  }
+  function getTrackAlbumName(t) {
+    if (!t) return "";
+    const direct = String(t.album || t.albumName || t["アルバム名"] || "").trim();
+    if (direct) return direct;
+    const typeStr = String(t.type || "").trim();
+    const m = typeStr.match(/^(?:album|アルバム)\s*[:：]\s*(.+)$/i);
+    return m ? m[1].trim() : "";
+  }
+  function getTrackReleaseRaw(t) {
+    if (!t) return "";
+    return (
+      t.releaseDate ||
+      t.releaseAt ||
+      t.publishDate ||
+      t.date ||
+      t.scheduledAt ||
+      t["公開日時YYYY/MM/DD HH:MM"] ||
+      t["配信日"] ||
+      t["配信日時"] ||
+      ""
+    );
   }
   function parseDateFlexible(raw) {
     if (!raw) return null;
@@ -499,7 +530,7 @@
     const explicit = String(item.releaseYear || item.year || item["配信年"] || "").trim();
     const yMatch = explicit.match(/\b(19|20)\d{2}\b/);
     if (yMatch) return yMatch[0];
-    const dt = parseDateFlexible(item.releaseDate || item.releaseAt || item.publishDate || item.date || item.scheduledAt || item["配信日"] || item["配信日時"]);
+    const dt = parseDateFlexible(getTrackReleaseRaw(item));
     return dt ? String(dt.getFullYear()) : "";
   }
   function formatReleaseDateTimeLabel(raw) {
@@ -515,7 +546,7 @@
   }
   function getTrackCredits(t) {
     if (!t) return { releaseDateLabel: "未設定", releaseYear: "", lyricist: "未設定", composer: "未設定", arranger: "" };
-    const rawDate = t.releaseDate || t.releaseAt || t.publishDate || t.date || t.scheduledAt || t["配信日"] || t["配信日時"] || "";
+    const rawDate = getTrackReleaseRaw(t);
     const releaseDateLabel = rawDate ? formatReleaseDateTimeLabel(rawDate) : "未設定";
     const releaseYear = extractReleaseYear(t);
     const lyricist = String(t.lyricist || t.lyricsBy || t.writer || t["作詞"] || t["作詞者"] || "").trim() || "未設定";
@@ -547,16 +578,16 @@
     });
 
     allTracks.forEach(t => {
-      const alb = String(t.album || "").trim();
+      const alb = getTrackAlbumName(t);
       if (!alb) return;
       const art = String(t.artist || "TSUKA CHANNEL").trim();
-      const rel = t.releaseDate || t.releaseAt || t.publishDate || t.date || "";
+      const rel = getTrackReleaseRaw(t);
       const yr = extractReleaseYear(t);
       addEntry(alb, art, t.coverId || "", rel, yr);
     });
 
     return Array.from(map.values()).map(a => {
-      const tracks = allTracks.filter(t => String(t.album || "").trim() === a.title && (!target || String(t.artist || "TSUKA CHANNEL").trim() === target));
+      const tracks = allTracks.filter(t => getTrackAlbumName(t) === a.title && (!target || String(t.artist || "TSUKA CHANNEL").trim() === target));
       const year = a.releaseYear || extractReleaseYear(a) || (tracks.map(extractReleaseYear).find(Boolean) || "");
       return { ...a, tracks, year };
     }).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || a.title.localeCompare(b.title, "ja"));
@@ -622,8 +653,7 @@
   function isStaleSeq(seq) { return seq !== playSeq || audio.dataset.activeSeq !== String(seq); }
 
   function parseReleaseDate(track) {
-    const raw = (track && (track.releaseDate || track.releaseAt || track.publishDate || track.date || track.scheduledAt)) || "";
-    return parseDateFlexible(raw);
+    return parseDateFlexible(getTrackReleaseRaw(track));
   }
   function formatReleaseDateLabel(dateObj) {
     if (!dateObj) return "配信日時未定";
@@ -685,10 +715,11 @@
     if (!track) return;
     const credits = getTrackCredits(track);
     const ytVid = resolveYouTubeVideoId(track);
+    const albumName = getTrackAlbumName(track);
     const rows = [
       { label: "曲名", val: track.title || "Untitled" },
       { label: "アーティスト", val: track.artist || "TSUKA CHANNEL" },
-      { label: "アルバム", val: track.album || "シングル / 未設定" },
+      { label: "アルバム", val: albumName || "シングル / 未設定" },
       { label: "配信日時", val: credits.releaseDateLabel },
       { label: "配信年", val: credits.releaseYear ? `${credits.releaseYear}年` : "未設定" },
       { label: "作詞", val: credits.lyricist },
@@ -911,11 +942,12 @@
   function syncMediaSessionMetadata(track) {
     if (!("mediaSession" in navigator) || !track) return;
     const cov = getCoverUrl(track.coverId);
+    const albumName = getTrackAlbumName(track);
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title || "Untitled",
         artist: track.artist || "TSUKA CHANNEL",
-        album: track.album || "TSUKAmusic",
+        album: albumName || "TSUKAmusic",
         artwork: cov ? [{ src: cov, sizes: "512x512", type: "image/jpeg" }] : []
       });
     } catch (_) {}
@@ -1019,7 +1051,8 @@
     ["miniTitle", "fpTitle", "pipTitle"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = title; });
     ["miniArtist", "pipArtist"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = artist; });
     const yr = extractReleaseYear(track);
-    document.getElementById("fpArtist").textContent = `${artist}${track.album ? " · " + track.album : ""}${yr ? " · " + yr : ""} · ${Number(track.playCount) || 0}回再生`;
+    const albumName = getTrackAlbumName(track);
+    document.getElementById("fpArtist").textContent = `${artist}${albumName ? " · " + albumName : ""}${yr ? " · " + yr : ""} · ${Number(track.playCount) || 0}回再生`;
     document.getElementById("fpLikeBtn").classList.toggle("is-liked", getLikesSet().has(getTrackKey(track)));
     const ytVid = resolveYouTubeVideoId(track);
     document.getElementById("btnAddYtMusic").disabled = !ytVid;
@@ -1420,7 +1453,7 @@
     const err = loadErrorMsg ? `<div class="error-banner">${escapeHtml(loadErrorMsg)} <button type="button" class="icon-btn" onclick="location.reload()">再読み込み</button></div>` : "";
 
     if (currentView === "upcoming") {
-      const filteredUpcoming = upcomingTracks.filter(t => !q || `${t.title || ""} ${t.artist || ""} ${t.album || ""}`.toLowerCase().includes(q));
+      const filteredUpcoming = upcomingTracks.filter(t => !q || `${t.title || ""} ${t.artist || ""} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
       vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">配信予約</h2><span style="font-size:12px;color:var(--muted);">タップで限定公開 Shorts 再生</span></div>` + (filteredUpcoming.length
         ? `<div class="ytm-grid">${filteredUpcoming.map((t, idx) => {
             const dt = parseReleaseDate(t);
@@ -1502,7 +1535,7 @@
           artist: openedArtistName,
           coverId: tracks[0]?.coverId || "",
           year: "",
-          tracks: tracks.filter(t => (t.album || "").trim() === openedAlbumName)
+          tracks: tracks.filter(t => getTrackAlbumName(t) === openedAlbumName)
         };
         const albTracks = alb.tracks || [];
         const artHtml = alb.coverId
@@ -1678,7 +1711,7 @@
     if (currentView === "ranking") { isRank = true; list = allTracks.slice().sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)); }
     else if (currentView === "likes") list = allTracks.filter(t => likes.has(getTrackKey(t)));
     else if (currentView === "history") { const hist = readJson(LS_HISTORY, []), map = new Map(allTracks.map(t => [getTrackKey(t), t])); list = hist.map(k => map.get(k)).filter(Boolean); }
-    const filtered = list.filter(t => !q || `${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q));
+    const filtered = list.filter(t => !q || `${t.title} ${t.artist} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
     const maxP = filtered.length ? Math.max(1, ...filtered.map(t => Number(t.playCount) || 0)) : 1;
     vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">${escapeHtml(currentView.toUpperCase())}</h2></div>` + (filtered.length ? renderTrackListHtml(filtered, likes, isRank, maxP) : `<div style="color:var(--muted);font-size:13px;">${isFetchingCatalog ? "データ接続中..." : "楽曲がありません。"}</div>`);
     bindListEvents(vc, filtered);
