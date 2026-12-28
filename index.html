@@ -434,7 +434,6 @@
   let playSeq = 0, countedForCurrentRun = false, lastSavedSec = 0, loadErrorMsg = "", isFetchingCatalog = true;
   let loadingTrackKey = "", userYtAccessToken = "", userYtTokenExpiry = 0;
   let lastPositionSyncMs = 0, nextWarmTimer = null, silentBridgeUrl = "", upcomingCountdownTimer = null;
-  let isSavingPlaylists = false, pendingPlaylistsSync = null;
 
   const memoryAudioUrlMap = new Map();
   const memoryAudioOrder = [];
@@ -605,57 +604,12 @@
       .filter(p => p.id && p.name);
   }
   function getPlaylists() { return normalizePlaylists(readJson(LS_PLAYLISTS, [])); }
-  function savePlaylists(p) {
-    const arr = normalizePlaylists(p);
-    writeJson(LS_PLAYLISTS, arr);
-    syncPlaylistsToSheet(arr);
-  }
-  async function flushPlaylistsSync_() {
-    if (isSavingPlaylists || !pendingPlaylistsSync) return;
-    const payload = pendingPlaylistsSync;
-    pendingPlaylistsSync = null;
-    isSavingPlaylists = true;
-    try {
-      await fetch(`${GAS_API_URL}?action=savePlaylists&_t=${Date.now()}`, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "savePlaylists", playlists: payload })
-      });
-    } catch (_) {}
-    finally {
-      isSavingPlaylists = false;
-      if (pendingPlaylistsSync) flushPlaylistsSync_();
-    }
-  }
-  function syncPlaylistsToSheet(playlists) {
-    if (!GAS_API_URL) return;
-    pendingPlaylistsSync = normalizePlaylists(playlists);
-    flushPlaylistsSync_();
-  }
-  function hydratePlaylistsFromSheet() {
-    if (!GAS_API_URL) return;
-    fetch(`${GAS_API_URL}?action=getPlaylists&_t=${Date.now()}`)
-      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(data => {
-        if (isSavingPlaylists || pendingPlaylistsSync) return;
-        const remote = Array.isArray(data) ? data : (data && data.playlists);
-        if (Array.isArray(remote)) {
-          const normalized = normalizePlaylists(remote);
-          if (normalized.length > 0) {
-            writeJson(LS_PLAYLISTS, normalized);
-            if (currentView === "playlists") renderCurrentView();
-          }
-        }
-      })
-      .catch(() => {});
-  }
+  function savePlaylists(p) { writeJson(LS_PLAYLISTS, normalizePlaylists(p)); }
   function persistQueue() { writeJson(LS_QUEUE, queue.map(getTrackKey)); }
   function isBridgePlaying() { return audio.dataset.isBridge === "1"; }
   function isStaleSeq(seq) { return seq !== playSeq || audio.dataset.activeSeq !== String(seq); }
 
-  function parseReleaseDate(track) {
-    return parseDateFlexible(getTrackReleaseRaw(track));
-  }
+  function parseReleaseDate(track) { return parseDateFlexible(getTrackReleaseRaw(track)); }
   function formatReleaseDateLabel(dateObj) {
     if (!dateObj) return "配信日時未定";
     const pad = (n) => String(n).padStart(2, "0");
@@ -1807,10 +1761,6 @@
     upcomingTracks = json.upcoming || [];
     artistsList = json.artists || [];
     albumsList = json.albums || json.albumList || [];
-    if (Array.isArray(json.playlists) && !isSavingPlaylists && !pendingPlaylistsSync) {
-      const normalized = normalizePlaylists(json.playlists);
-      if (normalized.length > 0) writeJson(LS_PLAYLISTS, normalized);
-    }
     queue = allTracks.slice();
     renderCurrentView();
     if (queue.length) warmTrack(queue[0], { allowDriveBase64: true });
@@ -1818,13 +1768,12 @@
 
   const cached = readJson(LS_CATALOG_CACHE, null);
   if (cached) applyCatalog(cached);
-  hydratePlaylistsFromSheet();
   fetch(`${GAS_API_URL}?action=getAll&_t=${Date.now()}`)
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(json => { isFetchingCatalog = false; loadErrorMsg = ""; writeJson(LS_CATALOG_CACHE, json); applyCatalog(json); })
     .catch(e => { isFetchingCatalog = false; if (!allTracks.length) loadErrorMsg = "読み込み失敗: " + (e?.message || e); renderCurrentView(); });
 
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=113").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=114").catch(() => {});
 })();
 </script>
 </body>
