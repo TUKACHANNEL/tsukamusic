@@ -118,6 +118,7 @@
   }
   .ytm-card-title { font-size: 14px; font-weight: 800; margin-top: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ytm-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ytm-card-bio { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
   .pl-track-reorder { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
   .pl-mini-btn {
@@ -157,6 +158,64 @@
   @media (min-width: 640px) { .detail-actions { justify-content: flex-start; } }
   .ytm-pill-primary { border: none; border-radius: 999px; background: var(--ytm-red); color: #fff; font-size: 13px; font-weight: 800; padding: 9px 20px; cursor: pointer; }
   .ytm-pill-secondary { border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 800; padding: 9px 18px; cursor: pointer; }
+
+  /* YouTube Music 風アーティスト詳細レイアウト */
+  .ytm-artist-hero {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
+    padding: 24px 18px 22px; border-radius: 18px; border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(255, 0, 51, 0.12) 0%, var(--surface) 78%);
+    margin-bottom: 18px; overflow: hidden;
+  }
+  body.is-dark .ytm-artist-hero {
+    background: linear-gradient(180deg, rgba(255, 0, 51, 0.22) 0%, var(--surface) 82%);
+  }
+  @media (min-width: 640px) {
+    .ytm-artist-hero { flex-direction: row; text-align: left; align-items: center; padding: 28px 24px; gap: 24px; }
+  }
+  .ytm-artist-avatar {
+    width: 164px; height: 164px; border-radius: 999px; overflow: hidden; flex-shrink: 0;
+    background: var(--surface-2); border: 3px solid var(--surface); box-shadow: var(--shadow-elevated);
+  }
+  .ytm-artist-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ytm-artist-info { min-width: 0; flex: 1; }
+  .ytm-artist-badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 900;
+    letter-spacing: 0.08em; color: var(--ytm-red); text-transform: uppercase; margin-bottom: 6px;
+  }
+  .ytm-artist-name { font-size: 28px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
+  @media (min-width: 640px) { .ytm-artist-name { font-size: 34px; } }
+  .ytm-artist-stats { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 6px; }
+  .ytm-artist-bio {
+    margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--text);
+    white-space: pre-line; max-width: 62ch;
+  }
+  .ytm-artist-bio.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ytm-bio-toggle {
+    margin-top: 4px; border: none; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 800; cursor: pointer; padding: 0; text-decoration: underline;
+  }
+  .ytm-artist-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 10px; }
+  .ytm-artist-subhead-title { font-size: 16px; font-weight: 900; }
+
+  /* YouTube Music 風 曲詳細シート */
+  .ytm-detail-header {
+    display: flex; align-items: center; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .ytm-detail-cover { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--surface-2); }
+  .ytm-detail-list { display: flex; flex-direction: column; }
+  .ytm-detail-row {
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 11px 4px; border-bottom: 1px solid var(--border);
+  }
+  .ytm-detail-row:last-child { border-bottom: none; }
+  @media (min-width: 520px) {
+    .ytm-detail-row { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 16px; }
+  }
+  .ytm-detail-label { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; flex-shrink: 0; }
+  .ytm-detail-val { font-size: 13px; font-weight: 700; color: var(--text); text-align: left; word-break: break-word; }
+  @media (min-width: 520px) { .ytm-detail-val { text-align: right; } }
 
   .sheet-backdrop { position: fixed; inset: 0; z-index: 95; background: var(--backdrop-bg); display: none; align-items: flex-end; justify-content: center; }
   .sheet-backdrop.is-open { display: flex; }
@@ -278,6 +337,7 @@
       <button type="button" class="ytm-transport-icon is-active" id="btnRepeat" title="リピート">↻<span class="ytm-one-badge">1</span></button>
     </div>
     <div class="fp-sub-actions">
+      <button type="button" class="icon-btn" id="btnTrackDetails">詳細</button>
       <button type="button" class="icon-btn" id="btnAddYtMusic">YT Musicプレイリストに追加</button>
       <a class="icon-btn" id="linkOpenYtPlaylist" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer" style="display:none;">YT Musicで開く ↗</a>
       <button type="button" class="icon-btn" id="btnSaveOffline">オフライン保存</button>
@@ -369,8 +429,9 @@
   applyTheme((() => { try { return localStorage.getItem(LS_THEME); } catch (_) { return null; } })() || "light");
   document.getElementById("btnToggleTheme").onclick = () => applyTheme(document.body.classList.contains("is-dark") ? "light" : "dark");
 
-  let allTracks = [], upcomingTracks = [], artistsList = [], queue = [];
-  let currentIndex = -1, currentView = "all", openedPlaylistId = "", openedArtistName = "", searchQuery = "";
+  let allTracks = [], upcomingTracks = [], artistsList = [], albumsList = [], queue = [];
+  let currentIndex = -1, currentView = "all", openedPlaylistId = "", openedArtistName = "", openedAlbumName = "", searchQuery = "";
+  let artistBioExpanded = false;
   let shuffleMode = false, repeatMode = "all", useYouTubeMode = false;
   let playSeq = 0, countedForCurrentRun = false, lastSavedSec = 0, loadErrorMsg = "", isFetchingCatalog = true;
   let loadingTrackKey = "", userYtAccessToken = "", userYtTokenExpiry = 0;
@@ -405,6 +466,102 @@
   }
   function getCacheKeyId(t) { const d = extractDriveId(t.audioId || t.audioUrl || ""); return d || getTrackKey(t); }
   function getCoverUrl(id) { const c = extractDriveId(id); if (!c) return FALLBACK_COVER; if (c.startsWith("http")) return c; return `https://lh3.googleusercontent.com/d/${encodeURIComponent(c)}=s600`; }
+  function normalizeArtistMeta(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const name = String(raw.name || raw.artist || raw["アーティスト名"] || "").trim();
+    if (!name) return null;
+    const rawCover = raw.coverId || raw.iconId || raw.imageId || raw.avatarId || raw.photoId || raw["アイコン画像ID"] || "";
+    const bio = String(raw.bio || raw.description || raw.intro || raw["紹介文"] || "").trim();
+    return { name, coverId: String(rawCover || "").trim(), bio };
+  }
+  function normalizeAlbumMeta(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const title = String(raw.title || raw.name || raw.album || raw["アルバム名"] || "").trim();
+    if (!title) return null;
+    const artist = String(raw.artist || raw.artistName || raw["アーティスト名"] || raw["アーティスト"] || "").trim();
+    const coverId = String(raw.coverId || raw.iconId || raw.imageId || raw.artworkId || raw["ジャケットID"] || raw["カバーID"] || "").trim();
+    const releaseDate = String(raw.releaseDate || raw.releaseAt || raw.publishDate || raw.date || raw["配信日"] || raw["配信日時"] || "").trim();
+    const releaseYear = String(raw.releaseYear || raw.year || raw["配信年"] || "").trim();
+    return { title, artist, coverId, releaseDate, releaseYear };
+  }
+  function parseDateFlexible(raw) {
+    if (!raw) return null;
+    if (raw instanceof Date) return Number.isFinite(raw.getTime()) ? raw : null;
+    const str = String(raw).trim();
+    if (!str) return null;
+    if (/^\d{4}$/.test(str)) return new Date(Number(str), 0, 1);
+    const normalized = str.replace(/\//g, "-").replace(" ", "T");
+    const ts = Date.parse(normalized);
+    return Number.isFinite(ts) ? new Date(ts) : null;
+  }
+  function extractReleaseYear(item) {
+    if (!item) return "";
+    const explicit = String(item.releaseYear || item.year || item["配信年"] || "").trim();
+    const yMatch = explicit.match(/\b(19|20)\d{2}\b/);
+    if (yMatch) return yMatch[0];
+    const dt = parseDateFlexible(item.releaseDate || item.releaseAt || item.publishDate || item.date || item.scheduledAt || item["配信日"] || item["配信日時"]);
+    return dt ? String(dt.getFullYear()) : "";
+  }
+  function formatReleaseDateTimeLabel(raw) {
+    const dt = parseDateFlexible(raw);
+    if (!dt) return String(raw || "").trim() || "未設定";
+    const str = String(raw || "").trim();
+    const pad = (n) => String(n).padStart(2, "0");
+    const hasTime = /[:T]\d{1,2}:\d{2}/.test(str);
+    if (hasTime) {
+      return `${dt.getFullYear()}/${pad(dt.getMonth() + 1)}/${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    }
+    return `${dt.getFullYear()}/${pad(dt.getMonth() + 1)}/${pad(dt.getDate())}`;
+  }
+  function getTrackCredits(t) {
+    if (!t) return { releaseDateLabel: "未設定", releaseYear: "", lyricist: "未設定", composer: "未設定", arranger: "" };
+    const rawDate = t.releaseDate || t.releaseAt || t.publishDate || t.date || t.scheduledAt || t["配信日"] || t["配信日時"] || "";
+    const releaseDateLabel = rawDate ? formatReleaseDateTimeLabel(rawDate) : "未設定";
+    const releaseYear = extractReleaseYear(t);
+    const lyricist = String(t.lyricist || t.lyricsBy || t.writer || t["作詞"] || t["作詞者"] || "").trim() || "未設定";
+    const composer = String(t.composer || t.musicBy || t["作曲"] || t["作曲者"] || "").trim() || "未設定";
+    const arranger = String(t.arranger || t.arrangementBy || t["編曲"] || t["編曲者"] || "").trim();
+    return { releaseDateLabel, releaseYear, lyricist, composer, arranger };
+  }
+  function getAlbumsForArtist(artistName) {
+    const target = String(artistName || "").trim();
+    const map = new Map();
+    const addEntry = (title, artist, coverId, releaseDate, releaseYear) => {
+      const cleanTitle = String(title || "").trim();
+      if (!cleanTitle) return;
+      const cleanArtist = String(artist || target || "TSUKA CHANNEL").trim();
+      if (target && cleanArtist !== target) return;
+      const key = `${cleanArtist}__${cleanTitle}`;
+      if (!map.has(key)) {
+        map.set(key, { title: cleanTitle, artist: cleanArtist, coverId: coverId || "", releaseDate: releaseDate || "", releaseYear: releaseYear || "" });
+      }
+      const cur = map.get(key);
+      if (coverId && !cur.coverId) cur.coverId = coverId;
+      if (releaseDate && !cur.releaseDate) cur.releaseDate = releaseDate;
+      if (releaseYear && !cur.releaseYear) cur.releaseYear = releaseYear;
+    };
+
+    albumsList.forEach(raw => {
+      const m = normalizeAlbumMeta(raw);
+      if (m) addEntry(m.title, m.artist, m.coverId, m.releaseDate, m.releaseYear);
+    });
+
+    allTracks.forEach(t => {
+      const alb = String(t.album || "").trim();
+      if (!alb) return;
+      const art = String(t.artist || "TSUKA CHANNEL").trim();
+      const rel = t.releaseDate || t.releaseAt || t.publishDate || t.date || "";
+      const yr = extractReleaseYear(t);
+      addEntry(alb, art, t.coverId || "", rel, yr);
+    });
+
+    return Array.from(map.values()).map(a => {
+      const tracks = allTracks.filter(t => String(t.album || "").trim() === a.title && (!target || String(t.artist || "TSUKA CHANNEL").trim() === target));
+      const year = a.releaseYear || extractReleaseYear(a) || (tracks.map(extractReleaseYear).find(Boolean) || "");
+      return { ...a, tracks, year };
+    }).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || a.title.localeCompare(b.title, "ja"));
+  }
+
   function getLikesSet() { return new Set(readJson(LS_LIKES, [])); }
   function saveLikesSet(s) { writeJson(LS_LIKES, Array.from(s)); }
   function normalizePlaylists(raw) {
@@ -466,10 +623,7 @@
 
   function parseReleaseDate(track) {
     const raw = (track && (track.releaseDate || track.releaseAt || track.publishDate || track.date || track.scheduledAt)) || "";
-    if (!raw) return null;
-    const normalized = String(raw).trim().replace(/\//g, "-").replace(" ", "T");
-    const ts = Date.parse(normalized);
-    return Number.isFinite(ts) ? new Date(ts) : null;
+    return parseDateFlexible(raw);
   }
   function formatReleaseDateLabel(dateObj) {
     if (!dateObj) return "配信日時未定";
@@ -524,6 +678,45 @@
       }
     `);
     const closeBtn = document.getElementById("btnCloseShortsSheet");
+    if (closeBtn) closeBtn.onclick = closeSheet;
+  }
+
+  function openTrackDetailsSheet(track) {
+    if (!track) return;
+    const credits = getTrackCredits(track);
+    const ytVid = resolveYouTubeVideoId(track);
+    const rows = [
+      { label: "曲名", val: track.title || "Untitled" },
+      { label: "アーティスト", val: track.artist || "TSUKA CHANNEL" },
+      { label: "アルバム", val: track.album || "シングル / 未設定" },
+      { label: "配信日時", val: credits.releaseDateLabel },
+      { label: "配信年", val: credits.releaseYear ? `${credits.releaseYear}年` : "未設定" },
+      { label: "作詞", val: credits.lyricist },
+      { label: "作曲", val: credits.composer },
+      ...(credits.arranger ? [{ label: "編曲", val: credits.arranger }] : []),
+      { label: "再生回数", val: `${(Number(track.playCount) || 0).toLocaleString()}回` },
+      ...(ytVid ? [{ label: "YouTube ID", val: ytVid }] : [])
+    ];
+    openSheet(`
+      <div class="ytm-detail-header">
+        <img class="ytm-detail-cover" src="${escapeAttr(getCoverUrl(track.coverId))}" alt="">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:10px;font-weight:900;color:var(--ytm-red);letter-spacing:0.06em;">SONG DETAILS</div>
+          <div style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title || "Untitled")}</div>
+          <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.artist || "TSUKA CHANNEL")}</div>
+        </div>
+        <button type="button" class="icon-btn" id="btnCloseDetailsSheet">✕</button>
+      </div>
+      <div class="ytm-detail-list">
+        ${rows.map(r => `
+          <div class="ytm-detail-row">
+            <span class="ytm-detail-label">${escapeHtml(r.label)}</span>
+            <span class="ytm-detail-val">${escapeHtml(r.val)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `);
+    const closeBtn = document.getElementById("btnCloseDetailsSheet");
     if (closeBtn) closeBtn.onclick = closeSheet;
   }
 
@@ -825,7 +1018,8 @@
     const title = track.title || "Untitled", artist = track.artist || "TSUKA CHANNEL";
     ["miniTitle", "fpTitle", "pipTitle"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = title; });
     ["miniArtist", "pipArtist"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = artist; });
-    document.getElementById("fpArtist").textContent = `${artist}${track.album ? " · " + track.album : ""} · ${Number(track.playCount) || 0}回再生`;
+    const yr = extractReleaseYear(track);
+    document.getElementById("fpArtist").textContent = `${artist}${track.album ? " · " + track.album : ""}${yr ? " · " + yr : ""} · ${Number(track.playCount) || 0}回再生`;
     document.getElementById("fpLikeBtn").classList.toggle("is-liked", getLikesSet().has(getTrackKey(track)));
     const ytVid = resolveYouTubeVideoId(track);
     document.getElementById("btnAddYtMusic").disabled = !ytVid;
@@ -1065,6 +1259,11 @@
   document.getElementById("fpBtnPip").onclick = () => document.getElementById("floatPip").classList.toggle("is-open");
   document.getElementById("btnClosePip").onclick = () => document.getElementById("floatPip").classList.remove("is-open");
   document.getElementById("btnOsPip").onclick = openExternalPip;
+  document.getElementById("btnTrackDetails").onclick = () => {
+    const t = queue[currentIndex];
+    if (!t) return alert("再生中の曲がありません。");
+    openTrackDetailsSheet(t);
+  };
   document.getElementById("fpLikeBtn").onclick = () => {
     const t = queue[currentIndex]; if (!t) return;
     const s = getLikesSet(), k = getTrackKey(t);
@@ -1171,12 +1370,14 @@
         </div>
       </div>
       <div class="sheet-menu-list">
+        <button type="button" class="sheet-menu-item" id="actDetail"><span>ℹ</span><span>曲の詳細を表示</span></button>
         <button type="button" class="sheet-menu-item" id="actPlayNext"><span>⏭</span><span>次に再生</span></button>
         <button type="button" class="sheet-menu-item" id="actAddQueue"><span>📥</span><span>キューの末尾に追加</span></button>
         <button type="button" class="sheet-menu-item" id="actAddPl"><span>＋</span><span>プレイリストに追加</span></button>
         ${ytVid ? `<a class="sheet-menu-item" href="https://music.youtube.com/watch?v=${encodeURIComponent(ytVid)}" target="_blank" rel="noopener noreferrer"><span>▶</span><span>YouTube Music で開く ↗</span></a>` : ""}
       </div>
     `);
+    document.getElementById("actDetail").onclick = () => { closeSheet(); openTrackDetailsSheet(t); };
     document.getElementById("actPlayNext").onclick = () => {
       if (currentIndex >= 0) queue.splice(currentIndex + 1, 0, t); else queue = [t];
       persistQueue(); closeSheet();
@@ -1250,18 +1451,27 @@
     }
 
     if (currentView === "artists") {
+      const metaMap = new Map();
+      artistsList.forEach(raw => {
+        const m = normalizeArtistMeta(raw);
+        if (m) metaMap.set(m.name, m);
+      });
+
       if (!openedArtistName) {
         const artistMap = new Map();
         allTracks.forEach(t => {
           const name = (t.artist || "TSUKA CHANNEL").trim();
-          if (!artistMap.has(name)) artistMap.set(name, { name, count: 0, plays: 0, coverId: t.coverId });
+          if (!artistMap.has(name)) artistMap.set(name, { name, count: 0, plays: 0, coverId: t.coverId, bio: "" });
           const entry = artistMap.get(name);
           entry.count += 1; entry.plays += Number(t.playCount) || 0;
         });
-        artistsList.forEach(a => {
-          if (a.name && artistMap.has(a.name) && a.coverId) artistMap.get(a.name).coverId = a.coverId;
+        metaMap.forEach((meta, name) => {
+          if (!artistMap.has(name)) artistMap.set(name, { name, count: 0, plays: 0, coverId: meta.coverId, bio: meta.bio });
+          const entry = artistMap.get(name);
+          if (meta.coverId) entry.coverId = meta.coverId;
+          if (meta.bio) entry.bio = meta.bio;
         });
-        const list = Array.from(artistMap.values()).filter(a => !q || a.name.toLowerCase().includes(q));
+        const list = Array.from(artistMap.values()).filter(a => !q || a.name.toLowerCase().includes(q) || (a.bio || "").toLowerCase().includes(q));
         vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アーティスト</h2></div><div class="ytm-grid">${list.map(a => `
           <div class="ytm-card" data-artist="${escapeAttr(a.name)}">
             <div class="ytm-art-box is-artist">
@@ -1270,8 +1480,9 @@
             </div>
             <div class="ytm-card-title">${escapeHtml(a.name)}</div>
             <div class="ytm-card-sub">${a.count}曲 · ${a.plays}回再生</div>
+            ${a.bio ? `<div class="ytm-card-bio">${escapeHtml(a.bio)}</div>` : ""}
           </div>`).join("")}</div>`;
-        vc.querySelectorAll("[data-artist]").forEach(c => { c.onclick = () => { openedArtistName = c.dataset.artist; renderCurrentView(); }; });
+        vc.querySelectorAll("[data-artist]").forEach(c => { c.onclick = () => { openedArtistName = c.dataset.artist; openedAlbumName = ""; artistBioExpanded = false; renderCurrentView(); }; });
         vc.querySelectorAll("[data-artist-play]").forEach(b => {
           b.onclick = (e) => {
             e.stopPropagation();
@@ -1281,35 +1492,126 @@
         });
         return;
       }
+
       const tracks = allTracks.filter(t => (t.artist || "TSUKA CHANNEL").trim() === openedArtistName);
-      const cover = tracks[0] ? getCoverUrl(tracks[0].coverId) : FALLBACK_COVER;
+      const artistAlbums = getAlbumsForArtist(openedArtistName);
+
+      if (openedAlbumName) {
+        const alb = artistAlbums.find(a => a.title === openedAlbumName) || {
+          title: openedAlbumName,
+          artist: openedArtistName,
+          coverId: tracks[0]?.coverId || "",
+          year: "",
+          tracks: tracks.filter(t => (t.album || "").trim() === openedAlbumName)
+        };
+        const albTracks = alb.tracks || [];
+        const artHtml = alb.coverId
+          ? `<img src="${escapeAttr(getCoverUrl(alb.coverId))}" alt="">`
+          : buildPlaylistMosaicHtml(albTracks);
+        vc.innerHTML = err + `
+          <div class="section-head"><button type="button" class="chip-btn" id="btnBackToArtistFromAlbum">← ${escapeHtml(openedArtistName)}</button></div>
+          <div class="detail-hero">
+            <div class="detail-hero-art is-playlist">${artHtml}</div>
+            <div>
+              <div class="ytm-artist-badge">ALBUM</div>
+              <h2 class="section-title" style="font-size:24px;">${escapeHtml(alb.title)}</h2>
+              <div class="track-sub">${escapeHtml(openedArtistName)}${alb.year ? " · " + escapeHtml(alb.year) + "年" : ""} · ${albTracks.length}曲</div>
+              <div class="detail-actions">
+                <button type="button" class="ytm-pill-primary" id="btnPlayAlbumAll">▶ すべて再生</button>
+                <button type="button" class="ytm-pill-secondary" id="btnShuffleAlbumAll">⇄ シャッフル</button>
+              </div>
+            </div>
+          </div>` + renderTrackListHtml(albTracks, likes);
+        document.getElementById("btnBackToArtistFromAlbum").onclick = () => { openedAlbumName = ""; renderCurrentView(); };
+        document.getElementById("btnPlayAlbumAll").onclick = () => { if (albTracks.length) { queue = albTracks.slice(); playTrackAt(0, true, 0, true); } };
+        document.getElementById("btnShuffleAlbumAll").onclick = () => { if (albTracks.length) { shuffleMode = true; queue = albTracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+        bindListEvents(vc, albTracks);
+        return;
+      }
+
+      const meta = metaMap.get(openedArtistName) || { name: openedArtistName, coverId: "", bio: "" };
+      const cover = getCoverUrl(meta.coverId || (tracks[0] ? tracks[0].coverId : ""));
+      const totalPlays = tracks.reduce((sum, t) => sum + (Number(t.playCount) || 0), 0);
+      const hasBio = Boolean(meta.bio);
+      const showBioToggle = hasBio && (meta.bio.length > 90 || meta.bio.split(/\r?\n/).length > 3);
       vc.innerHTML = err + `
         <div class="section-head"><button type="button" class="chip-btn" id="btnBackArtist">← アーティスト一覧</button></div>
-        <div class="detail-hero">
-          <div class="detail-hero-art is-artist"><img src="${escapeAttr(cover)}" alt=""></div>
-          <div>
-            <h2 class="section-title" style="font-size:24px;">${escapeHtml(openedArtistName)}</h2>
-            <div class="track-sub">${tracks.length}曲</div>
+        <div class="ytm-artist-hero">
+          <div class="ytm-artist-avatar"><img src="${escapeAttr(cover)}" alt="${escapeAttr(openedArtistName)}"></div>
+          <div class="ytm-artist-info">
+            <div class="ytm-artist-badge">● ARTIST</div>
+            <h2 class="ytm-artist-name">${escapeHtml(openedArtistName)}</h2>
+            <div class="ytm-artist-stats">${tracks.length}曲 · ${artistAlbums.length}アルバム · ${totalPlays.toLocaleString()}回再生</div>
+            ${hasBio ? `<p class="ytm-artist-bio ${artistBioExpanded ? "" : "is-clamped"}" id="artistBioText">${escapeHtml(meta.bio)}</p>` : ""}
+            ${showBioToggle ? `<button type="button" class="ytm-bio-toggle" id="btnToggleArtistBio">${artistBioExpanded ? "折りたたむ" : "もっと見る"}</button>` : ""}
             <div class="detail-actions">
               <button type="button" class="ytm-pill-primary" id="btnPlayArtistAll">▶ すべて再生</button>
               <button type="button" class="ytm-pill-secondary" id="btnShuffleArtistAll">⇄ シャッフル</button>
             </div>
           </div>
-        </div>` + renderTrackListHtml(tracks, likes);
-      document.getElementById("btnBackArtist").onclick = () => { openedArtistName = ""; renderCurrentView(); };
+        </div>
+        ${artistAlbums.length ? `
+          <div class="ytm-artist-subhead"><h3 class="ytm-artist-subhead-title">アルバム</h3><span style="font-size:12px;color:var(--muted);">${artistAlbums.length}件</span></div>
+          <div class="ytm-grid" style="margin-bottom:20px;">
+            ${artistAlbums.map(alb => `
+              <div class="ytm-card" data-open-album="${escapeAttr(alb.title)}">
+                <div class="ytm-art-box is-playlist">
+                  ${alb.coverId ? `<img src="${escapeAttr(getCoverUrl(alb.coverId))}" alt="">` : buildPlaylistMosaicHtml(alb.tracks)}
+                  <button type="button" class="ytm-card-play" data-album-play="${escapeAttr(alb.title)}" title="再生">▶</button>
+                </div>
+                <div class="ytm-card-title">${escapeHtml(alb.title)}</div>
+                <div class="ytm-card-sub">${alb.year ? escapeHtml(alb.year) + "年 · " : ""}${alb.tracks.length}曲</div>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+        <div class="ytm-artist-subhead"><h3 class="ytm-artist-subhead-title">人気曲・楽曲一覧</h3></div>` + renderTrackListHtml(tracks, likes);
+      document.getElementById("btnBackArtist").onclick = () => { openedArtistName = ""; openedAlbumName = ""; artistBioExpanded = false; renderCurrentView(); };
+      const bioBtn = document.getElementById("btnToggleArtistBio");
+      if (bioBtn) bioBtn.onclick = () => { artistBioExpanded = !artistBioExpanded; renderCurrentView(); };
       document.getElementById("btnPlayArtistAll").onclick = () => { if (tracks.length) { queue = tracks.slice(); playTrackAt(0, true, 0, true); } };
       document.getElementById("btnShuffleArtistAll").onclick = () => { if (tracks.length) { shuffleMode = true; queue = tracks.slice(); playTrackAt(Math.floor(Math.random() * queue.length), true, 0, true); } };
+      vc.querySelectorAll("[data-open-album]").forEach(card => {
+        card.onclick = () => { openedAlbumName = card.dataset.openAlbum; renderCurrentView(); };
+      });
+      vc.querySelectorAll("[data-album-play]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const alb = artistAlbums.find(a => a.title === btn.dataset.albumPlay);
+          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); playTrackAt(0, true, 0, true); }
+        };
+      });
       bindListEvents(vc, tracks);
       return;
     }
 
     if (currentView === "albums") {
-      const names = Array.from(new Set(allTracks.map(t => t.album).filter(Boolean)));
-      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アルバム</h2></div><div class="ytm-grid">${names.map(n => {
-        const tracks = allTracks.filter(t => t.album === n);
-        return `<div class="ytm-card" data-q="${escapeAttr(n)}"><div class="ytm-art-box is-playlist">${buildPlaylistMosaicHtml(tracks)}</div><div class="ytm-card-title">${escapeHtml(n)}</div><div class="ytm-card-sub">${tracks.length}曲</div></div>`;
-      }).join("")}</div>`;
-      vc.querySelectorAll("[data-q]").forEach(c => { c.onclick = () => { searchQuery = c.dataset.q; document.getElementById("searchInput").value = searchQuery; currentView = "all"; renderCurrentView(); }; });
+      const allAlbums = getAlbumsForArtist("");
+      const filteredAlbums = allAlbums.filter(a => !q || `${a.title} ${a.artist} ${a.year}`.toLowerCase().includes(q));
+      vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">アルバム</h2></div><div class="ytm-grid">${filteredAlbums.map(a => `
+        <div class="ytm-card" data-album-artist="${escapeAttr(a.artist)}" data-album-title="${escapeAttr(a.title)}">
+          <div class="ytm-art-box is-playlist">
+            ${a.coverId ? `<img src="${escapeAttr(getCoverUrl(a.coverId))}" alt="">` : buildPlaylistMosaicHtml(a.tracks)}
+            <button type="button" class="ytm-card-play" data-album-card-play="${escapeAttr(a.title)}" title="再生">▶</button>
+          </div>
+          <div class="ytm-card-title">${escapeHtml(a.title)}</div>
+          <div class="ytm-card-sub">${escapeHtml(a.artist)}${a.year ? " · " + escapeHtml(a.year) + "年" : ""} · ${a.tracks.length}曲</div>
+        </div>`).join("")}</div>`;
+      vc.querySelectorAll("[data-album-title]").forEach(c => {
+        c.onclick = () => {
+          openedArtistName = c.dataset.albumArtist;
+          openedAlbumName = c.dataset.albumTitle;
+          currentView = "artists";
+          renderCurrentView();
+        };
+      });
+      vc.querySelectorAll("[data-album-card-play]").forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const alb = filteredAlbums.find(item => item.title === btn.dataset.albumCardPlay);
+          if (alb && alb.tracks.length) { queue = alb.tracks.slice(); playTrackAt(0, true, 0, true); }
+        };
+      });
       return;
     }
 
@@ -1452,14 +1754,15 @@
     vc.querySelectorAll("[data-more]").forEach(b => { b.onclick = (e) => { e.stopPropagation(); openTrackMenuSheet(b.dataset.more); }; });
   }
 
-  document.querySelectorAll("#navTabs [data-view]").forEach(b => { b.onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; currentView = b.dataset.view; renderCurrentView(); }; });
-  document.getElementById("brandHome").onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; searchQuery = ""; document.getElementById("searchInput").value = ""; currentView = "all"; renderCurrentView(); };
+  document.querySelectorAll("#navTabs [data-view]").forEach(b => { b.onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; openedAlbumName = ""; artistBioExpanded = false; currentView = b.dataset.view; renderCurrentView(); }; });
+  document.getElementById("brandHome").onclick = () => { fullPlayerEl.classList.remove("is-open"); openedPlaylistId = ""; openedArtistName = ""; openedAlbumName = ""; artistBioExpanded = false; searchQuery = ""; document.getElementById("searchInput").value = ""; currentView = "all"; renderCurrentView(); };
   document.getElementById("searchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderCurrentView(); };
 
   function applyCatalog(json) {
     allTracks = Array.isArray(json) ? json : (json.tracks || []);
     upcomingTracks = json.upcoming || [];
     artistsList = json.artists || [];
+    albumsList = json.albums || json.albumList || [];
     if (Array.isArray(json.playlists) && !isSavingPlaylists && !pendingPlaylistsSync) {
       writeJson(LS_PLAYLISTS, normalizePlaylists(json.playlists));
     }
