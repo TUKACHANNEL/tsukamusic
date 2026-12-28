@@ -231,9 +231,24 @@
   .mini-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
   .mini-cover { width: 42px; height: 42px; border-radius: 6px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
   .mini-btns { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-  .ytm-transport-icon { position: relative; width: 38px; height: 38px; border: none; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .ytm-transport-icon {
+    position: relative; width: 42px; height: 42px; border: none; background: transparent;
+    color: var(--muted); border-radius: 50%; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; transition: color 0.15s ease, background 0.15s ease;
+  }
+  .ytm-transport-icon svg { width: 22px; height: 22px; display: block; fill: currentColor; }
+  .ytm-transport-icon::after {
+    content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px; border-radius: 999px; background: transparent;
+  }
   .ytm-transport-icon.is-active { color: var(--text); }
-  .ytm-one-badge { position: absolute; top: 5px; right: 4px; font-size: 9px; font-weight: 900; padding: 1px 2.5px; border-radius: 3px; background: var(--ytm-red); color: #fff; display: none; }
+  .ytm-transport-icon.is-active::after { background: var(--text); }
+  .ytm-transport-icon.is-one { color: var(--ytm-red); }
+  .ytm-transport-icon.is-one::after { background: var(--ytm-red); }
+  .ytm-one-badge {
+    position: absolute; top: 4px; right: 2px; font-size: 9px; font-weight: 900; line-height: 1;
+    padding: 1.5px 3px; border-radius: 4px; background: var(--ytm-red); color: #fff; display: none;
+  }
   .ytm-transport-icon.is-one .ytm-one-badge { display: inline-block; }
   .ytm-skip-btn { width: 38px; height: 38px; border: none; background: transparent; color: var(--text); border-radius: 50%; cursor: pointer; }
   .play-main-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background-color: var(--chip-active-bg) !important; color: var(--chip-active-text) !important; font-size: 14px; font-weight: 900; cursor: pointer; }
@@ -328,11 +343,11 @@
       <div class="time-row"><span id="timeCurrent">0:00</span><span id="timeDuration">0:00</span></div>
     </div>
     <div class="fp-transport">
-      <button type="button" class="ytm-transport-icon" id="btnShuffle" title="シャッフル">⇄</button>
+      <button type="button" class="ytm-transport-icon" id="btnShuffle" title="シャッフル: オフ" aria-label="シャッフル"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
       <button type="button" class="ytm-skip-btn" id="btnPrev" title="前の曲">⏮</button>
       <button type="button" class="fp-play-btn" id="fpPlayPause">▶</button>
       <button type="button" class="ytm-skip-btn" id="btnNext" title="次の曲">⏭</button>
-      <button type="button" class="ytm-transport-icon is-active" id="btnRepeat" title="リピート">↻<span class="ytm-one-badge">1</span></button>
+      <button type="button" class="ytm-transport-icon is-active" id="btnRepeat" title="リピート: 全曲" aria-label="リピート"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span class="ytm-one-badge">1</span></button>
     </div>
     <div class="fp-sub-actions">
       <button type="button" class="icon-btn" id="btnTrackDetails">詳細</button>
@@ -379,11 +394,11 @@
         </div>
       </div>
       <div class="mini-btns">
-        <button type="button" class="ytm-transport-icon" id="miniShuffleBtn" style="width:34px;height:34px;">⇄</button>
+        <button type="button" class="ytm-transport-icon" id="miniShuffleBtn" style="width:36px;height:36px;" title="シャッフル: オフ" aria-label="シャッフル"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
         <button type="button" class="ytm-skip-btn" id="miniPrevBtn" style="width:34px;height:34px;">⏮</button>
         <button type="button" class="play-main-btn" id="btnPlayPause">▶</button>
         <button type="button" class="ytm-skip-btn" id="miniNextBtn" style="width:34px;height:34px;">⏭</button>
-        <button type="button" class="ytm-transport-icon is-active" id="miniRepeatBtn" style="width:34px;height:34px;">↻<span class="ytm-one-badge" style="top:3px;right:2px;">1</span></button>
+        <button type="button" class="ytm-transport-icon is-active" id="miniRepeatBtn" style="width:36px;height:36px;" title="リピート: 全曲" aria-label="リピート"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg><span class="ytm-one-badge" style="top:3px;right:1px;">1</span></button>
       </div>
     </div>
   </div>
@@ -639,15 +654,22 @@
     audio.loop = (!isBridgePlaying() && repeatMode === "one");
   }
   function syncTransportControlsUi() {
+    const shuffleTitle = shuffleMode ? "シャッフル: オン" : "シャッフル: オフ";
     ["btnShuffle", "miniShuffleBtn"].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.classList.toggle("is-active", shuffleMode);
+      if (!el) return;
+      el.classList.toggle("is-active", shuffleMode);
+      el.setAttribute("aria-pressed", String(shuffleMode));
+      el.title = shuffleTitle;
     });
+    const repeatTitle = repeatMode === "one" ? "リピート: 1曲" : (repeatMode === "all" ? "リピート: 全曲" : "リピート: オフ");
     ["btnRepeat", "miniRepeatBtn"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.classList.toggle("is-active", repeatMode === "all" || repeatMode === "one");
+      el.classList.toggle("is-active", repeatMode === "all");
       el.classList.toggle("is-one", repeatMode === "one");
+      el.setAttribute("aria-pressed", String(repeatMode !== "off"));
+      el.title = repeatTitle;
     });
     syncAudioLoopFlag();
   }
@@ -1328,19 +1350,38 @@
     return -1;
   }
 
+  function replayCurrentTrackForRepeatOne() {
+    if (currentIndex < 0 || !queue[currentIndex]) return;
+    countedForCurrentRun = false;
+    syncAudioLoopFlag();
+    if (useYouTubeMode) {
+      const ytVid = resolveYouTubeVideoId(queue[currentIndex]);
+      if (ytVid && !isEmbedMini) { showYt(ytVid, true); return; }
+    }
+    if (audio.getAttribute("src")) {
+      audio.currentTime = 0;
+      resetPlaybackUiForTrackSwitch();
+      updatePlayButtons(true);
+      audio.play().catch(() => playTrackAt(currentIndex, true, 0, false));
+      return;
+    }
+    playTrackAt(currentIndex, true, 0, false);
+  }
+
   function togglePlay() { if (currentIndex < 0 && queue.length) return playTrackAt(0, true, 0, !isEmbedMini); if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
   function playPrev() {
+    if (repeatMode === "one" && currentIndex >= 0) {
+      replayCurrentTrackForRepeatOne();
+      return;
+    }
     if (audio.currentTime > 3) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
     const prevIdx = getPrevQueueIndex();
     if (prevIdx >= 0) playTrackAt(prevIdx, true, 0, false);
   }
   function playNext(fromLockScreen = false) {
     if (!queue.length) return;
-    if (fromLockScreen && repeatMode === "one" && currentIndex >= 0) {
-      countedForCurrentRun = false;
-      audio.loop = true;
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
+    if (repeatMode === "one" && currentIndex >= 0) {
+      replayCurrentTrackForRepeatOne();
       return;
     }
     const nextIdx = getNextQueueIndex(false);
