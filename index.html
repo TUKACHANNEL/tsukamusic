@@ -39,7 +39,7 @@
     --backdrop-bg: rgba(0, 0, 0, 0.72);
     --shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.65);
   }
-- { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; min-height: 100%;
     background: var(--bg); color: var(--text);
@@ -635,6 +635,9 @@
     if (pos >= 0) shufflePos = pos;
     else rebuildShuffleOrder(currentIndex);
   }
+  function syncAudioLoopFlag() {
+    audio.loop = (!isBridgePlaying() && repeatMode === "one");
+  }
   function syncTransportControlsUi() {
     ["btnShuffle", "miniShuffleBtn"].forEach(id => {
       const el = document.getElementById(id);
@@ -646,6 +649,7 @@
       el.classList.toggle("is-active", repeatMode === "all" || repeatMode === "one");
       el.classList.toggle("is-one", repeatMode === "one");
     });
+    syncAudioLoopFlag();
   }
   function persistQueue() {
     writeJson(LS_QUEUE, queue.map(getTrackKey));
@@ -1111,7 +1115,7 @@
           const blobUrl = URL.createObjectURL(blob);
           putMemoryAudioUrl(keyId, blobUrl);
           if ("caches" in window) caches.open(AUDIO_CACHE_NAME).then(c => c.put(`virtual-audio://${keyId}`, new Response(blob))).catch(() => {});
-          delete audio.dataset.isBridge; audio.loop = false; resetPlaybackUiForTrackSwitch();
+          delete audio.dataset.isBridge; syncAudioLoopFlag(); resetPlaybackUiForTrackSwitch();
           audio.src = blobUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
           setPlayerStatus(""); loadingTrackKey = ""; renderCurrentView();
           if (autoplay) { updatePlayButtons(true); await audio.play().catch(() => {}); }
@@ -1120,7 +1124,7 @@
         }
       }
       if (json && json.audioUrl && !/drive\.google\.com\/uc/i.test(json.audioUrl)) {
-        delete audio.dataset.isBridge; audio.loop = false;
+        delete audio.dataset.isBridge; syncAudioLoopFlag();
         audio.src = json.audioUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
         setPlayerStatus(""); loadingTrackKey = ""; renderCurrentView();
         if (autoplay) { updatePlayButtons(true); await audio.play().catch(() => {}); }
@@ -1156,7 +1160,7 @@
     const keyId = getCacheKeyId(t);
     const memUrl = memoryAudioUrlMap.get(keyId);
     if (memUrl) {
-      putMemoryAudioUrl(keyId, memUrl); audio.src = memUrl;
+      putMemoryAudioUrl(keyId, memUrl); audio.src = memUrl; syncAudioLoopFlag();
       if (resumeSec > 0) audio.currentTime = resumeSec;
       loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
@@ -1166,7 +1170,8 @@
     const cachedUrl = await getCachedAudioUrl(keyId);
     if (isStaleSeq(mySeq)) return;
     if (cachedUrl) {
-      audio.src = cachedUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+      audio.src = cachedUrl; syncAudioLoopFlag();
+      if (resumeSec > 0) audio.currentTime = resumeSec;
       loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
       warmNextTrackForIos(idx); return;
@@ -1174,7 +1179,8 @@
 
     const directUrl = String(t.audioUrl || "").trim();
     if (/^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl)) {
-      audio.src = directUrl; if (resumeSec > 0) audio.currentTime = resumeSec;
+      audio.src = directUrl; syncAudioLoopFlag();
+      if (resumeSec > 0) audio.currentTime = resumeSec;
       setPlayerStatus("ストリーミング読込中...");
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => triggerBase64OrYtFallback(t, keyId, ytVid, resumeSec, autoplay, mySeq)); }
       safeCacheAudioUrl(keyId, directUrl); return;
@@ -1199,13 +1205,13 @@
     const memUrl = memoryAudioUrlMap.get(keyId);
     if (memUrl) {
       stopAudioCleanly(false); putMemoryAudioUrl(keyId, memUrl);
-      audio.src = memUrl; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+      audio.src = memUrl; syncAudioLoopFlag(); loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       updatePlayButtons(true); audio.play().catch(() => {});
       warmNextTrackForIos(startIdx); return;
     }
     const directUrl = String(track.audioUrl || "").trim();
     if (/^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl)) {
-      stopAudioCleanly(false); audio.src = directUrl; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+      stopAudioCleanly(false); audio.src = directUrl; syncAudioLoopFlag(); loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       updatePlayButtons(true); audio.play().catch(() => {});
       safeCacheAudioUrl(keyId, directUrl); warmNextTrackForIos(startIdx); return;
     }
@@ -1230,11 +1236,11 @@
       }
     }
     if (blobUrl && !isStaleSeq(mySeq)) {
-      delete audio.dataset.isBridge; audio.loop = false; resetPlaybackUiForTrackSwitch();
+      delete audio.dataset.isBridge; syncAudioLoopFlag(); resetPlaybackUiForTrackSwitch();
       audio.src = blobUrl; audio.currentTime = 0; loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       audio.play().catch(() => {}); warmNextTrackForIos(startIdx); return;
     }
-    delete audio.dataset.isBridge; audio.loop = false; loadingTrackKey = ""; setPlayerStatus("");
+    delete audio.dataset.isBridge; syncAudioLoopFlag(); loadingTrackKey = ""; setPlayerStatus("");
     if (attemptsLeft > 1 && queue.length > 1) {
       const fallbackNext = getNextQueueIndex(false);
       if (fallbackNext >= 0) { playNextForIosSafe(fallbackNext, attemptsLeft - 1); return; }
@@ -1252,6 +1258,7 @@
 
   audio.addEventListener("loadedmetadata", () => {
     if (isBridgePlaying()) return;
+    syncAudioLoopFlag();
     loadingTrackKey = ""; setPlayerStatus("");
     const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
     document.getElementById("timeCurrent").textContent = formatTime(audio.currentTime || 0);
@@ -1280,8 +1287,14 @@
   audio.addEventListener("ended", () => {
     if (isBridgePlaying()) return;
     recordPlay();
-    if (repeatMode === "one") { countedForCurrentRun = false; audio.currentTime = 0; audio.play().catch(() => {}); }
-    else playNext(true);
+    if (repeatMode === "one") {
+      countedForCurrentRun = false;
+      audio.loop = true;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      return;
+    }
+    playNext(true);
   });
   document.getElementById("seekBar").oninput = (e) => { const p = Number(e.target.value) || 0; updateProgress(p); if (audio.duration) audio.currentTime = (p / 100) * audio.duration; };
 
@@ -1323,6 +1336,13 @@
   }
   function playNext(fromLockScreen = false) {
     if (!queue.length) return;
+    if (fromLockScreen && repeatMode === "one" && currentIndex >= 0) {
+      countedForCurrentRun = false;
+      audio.loop = true;
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      return;
+    }
     const nextIdx = getNextQueueIndex(false);
     if (nextIdx < 0) {
       updatePlayButtons(false);
@@ -1537,6 +1557,40 @@
     };
   }
 
+  function openAlbumPlaylistSheet(albumTitle, tracks) {
+    const keys = Array.from(new Set((tracks || []).map(getTrackKey).filter(Boolean)));
+    if (!keys.length) return alert("このアルバムに追加できる曲がありません。");
+    const pls = getPlaylists();
+    openSheet(`
+      <div style="font-weight:900;margin-bottom:4px;">アルバムをプレイリストに追加</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${escapeHtml(albumTitle)}（${keys.length}曲）</div>
+      <div class="sheet-menu-list">
+        ${pls.map(p => {
+          const curKeys = new Set(p.trackKeys || []);
+          const allIncluded = keys.every(k => curKeys.has(k));
+          return `<button type="button" class="sheet-menu-item" data-album-pl="${escapeAttr(p.id)}"><span>${allIncluded ? "✓" : "＋"}</span><span>${escapeHtml(p.name)}（${allIncluded ? "追加済み" : `${keys.length}曲追加`}）</span></button>`;
+        }).join("")}
+        <button type="button" class="sheet-menu-item" id="newAlbumPlBtn"><span>＋</span><span>新規プレイリストを作成して追加</span></button>
+      </div>
+    `);
+    sheetContent.querySelectorAll("[data-album-pl]").forEach(b => {
+      b.onclick = () => {
+        const next = getPlaylists(), target = next.find(p => p.id === b.dataset.albumPl);
+        if (target) {
+          target.trackKeys = Array.from(new Set([...(target.trackKeys || []), ...keys]));
+          savePlaylists(next);
+        }
+        closeSheet(); renderCurrentView();
+      };
+    });
+    document.getElementById("newAlbumPlBtn").onclick = () => {
+      const name = prompt("プレイリスト名", albumTitle || "アルバム"); if (!name || !name.trim()) return;
+      const next = getPlaylists();
+      next.push({ id: "pl_" + Date.now(), name: name.trim(), trackKeys: keys });
+      savePlaylists(next); closeSheet(); renderCurrentView();
+    };
+  }
+
   function buildPlaylistMosaicHtml(tracks) {
     const imgs = (tracks || []).slice(0, 4).map(t => `<img src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">`);
     while (imgs.length < 4) imgs.push(`<img src="${escapeAttr(FALLBACK_COVER)}" alt="">`);
@@ -1651,12 +1705,14 @@
               <div class="detail-actions">
                 <button type="button" class="ytm-pill-primary" id="btnPlayAlbumAll">▶ すべて再生</button>
                 <button type="button" class="ytm-pill-secondary" id="btnShuffleAlbumAll">⇄ シャッフル</button>
+                <button type="button" class="ytm-pill-secondary" id="btnAddAlbumToPl">＋ プレイリストに追加</button>
               </div>
             </div>
           </div>` + renderTrackListHtml(albTracks, likes);
         document.getElementById("btnBackToArtistFromAlbum").onclick = () => { openedAlbumName = ""; renderCurrentView(); };
         document.getElementById("btnPlayAlbumAll").onclick = () => { if (albTracks.length) { queue = albTracks.slice(); if (shuffleMode) rebuildShuffleOrder(0); playTrackAt(0, true, 0, true); } };
         document.getElementById("btnShuffleAlbumAll").onclick = () => { if (albTracks.length) { shuffleMode = true; syncTransportControlsUi(); queue = albTracks.slice(); rebuildShuffleOrder(-1); playTrackAt(shuffleOrder[0], true, 0, true); } };
+        document.getElementById("btnAddAlbumToPl").onclick = () => openAlbumPlaylistSheet(alb.title, albTracks);
         bindListEvents(vc, albTracks);
         return;
       }
