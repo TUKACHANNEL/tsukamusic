@@ -159,7 +159,6 @@
   .ytm-pill-primary { border: none; border-radius: 999px; background: var(--ytm-red); color: #fff; font-size: 13px; font-weight: 800; padding: 9px 20px; cursor: pointer; }
   .ytm-pill-secondary { border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 800; padding: 9px 18px; cursor: pointer; }
 
-  /* YouTube Music 風アーティスト詳細レイアウト */
   .ytm-artist-hero {
     position: relative;
     display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;
@@ -198,7 +197,6 @@
   .ytm-artist-subhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 10px; }
   .ytm-artist-subhead-title { font-size: 16px; font-weight: 900; }
 
-  /* YouTube Music 風 曲詳細シート */
   .ytm-detail-header {
     display: flex; align-items: center; gap: 12px;
     padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
@@ -452,7 +450,8 @@
   function formatTime(sec) { if (!Number.isFinite(sec) || sec < 0) return "0:00"; const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${m}:${s < 10 ? "0" : ""}${s}`; }
   function readJson(k, f) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : f; } catch (_) { return f; } }
   function writeJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
-  function getTrackKey(t) { return String((t && (t.audioId || t.id)) || `${(t && t.title) || ""}_${(t && t.artist) || ""}`); }
+  function getArtistName(t) { return String((t && t.artist) || "TSUKA CHANNEL").trim() || "TSUKA CHANNEL"; }
+  function getTrackKey(t) { return String((t && (t.audioId || t.id)) || `${(t && t.title) || ""}_${getArtistName(t)}`); }
   function extractDriveId(raw) { const s = String(raw || "").trim(); const m1 = s.match(/\/d\/([-\w]{15,})/); if (m1) return m1[1]; const m2 = s.match(/[?&]id=([-\w]{15,})/); if (m2) return m2[1]; const m3 = s.match(/[-\w]{15,}/); return m3 ? m3[0] : s; }
   function extractYouTubeId(raw) { const s = String(raw || "").trim(); const m1 = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([-\w]{11})/); if (m1) return m1[1]; return /^[-\w]{11}$/.test(s) ? s : ""; }
   function resolveYouTubeVideoId(t) {
@@ -580,14 +579,14 @@
     allTracks.forEach(t => {
       const alb = getTrackAlbumName(t);
       if (!alb) return;
-      const art = String(t.artist || "TSUKA CHANNEL").trim();
+      const art = getArtistName(t);
       const rel = getTrackReleaseRaw(t);
       const yr = extractReleaseYear(t);
       addEntry(alb, art, t.coverId || "", rel, yr);
     });
 
     return Array.from(map.values()).map(a => {
-      const tracks = allTracks.filter(t => getTrackAlbumName(t) === a.title && (!target || String(t.artist || "TSUKA CHANNEL").trim() === target));
+      const tracks = allTracks.filter(t => getTrackAlbumName(t) === a.title && (!target || getArtistName(t) === target));
       const year = a.releaseYear || extractReleaseYear(a) || (tracks.map(extractReleaseYear).find(Boolean) || "");
       return { ...a, tracks, year };
     }).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0) || a.title.localeCompare(b.title, "ja"));
@@ -601,7 +600,7 @@
       .map((p, idx) => ({
         id: String((p && p.id) || ("pl_" + (idx + 1))),
         name: String((p && p.name) || "").trim(),
-        trackKeys: Array.isArray(p && p.trackKeys) ? p.trackKeys.map(String) : []
+        trackKeys: Array.isArray(p && p.trackKeys) ? Array.from(new Set(p.trackKeys.map(String))) : []
       }))
       .filter(p => p.id && p.name);
   }
@@ -636,14 +635,16 @@
   function hydratePlaylistsFromSheet() {
     if (!GAS_API_URL) return;
     fetch(`${GAS_API_URL}?action=getPlaylists&_t=${Date.now()}`)
-      .then(r => r.json())
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(data => {
         if (isSavingPlaylists || pendingPlaylistsSync) return;
         const remote = Array.isArray(data) ? data : (data && data.playlists);
         if (Array.isArray(remote)) {
           const normalized = normalizePlaylists(remote);
-          writeJson(LS_PLAYLISTS, normalized);
-          if (currentView === "playlists") renderCurrentView();
+          if (normalized.length > 0) {
+            writeJson(LS_PLAYLISTS, normalized);
+            if (currentView === "playlists") renderCurrentView();
+          }
         }
       })
       .catch(() => {});
@@ -695,7 +696,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
         <div style="min-width:0;">
           <div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title || "Untitled")}</div>
-          <div style="font-size:12px;color:var(--muted);">${escapeHtml(track.artist || "TSUKA CHANNEL")} · ${escapeHtml(relLabel)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(getArtistName(track))} · ${escapeHtml(relLabel)}</div>
         </div>
         <button type="button" class="icon-btn" id="btnCloseShortsSheet">✕</button>
       </div>
@@ -716,9 +717,10 @@
     const credits = getTrackCredits(track);
     const ytVid = resolveYouTubeVideoId(track);
     const albumName = getTrackAlbumName(track);
+    const artist = getArtistName(track);
     const rows = [
       { label: "曲名", val: track.title || "Untitled" },
-      { label: "アーティスト", val: track.artist || "TSUKA CHANNEL" },
+      { label: "アーティスト", val: artist },
       { label: "アルバム", val: albumName || "シングル / 未設定" },
       { label: "配信日時", val: credits.releaseDateLabel },
       { label: "配信年", val: credits.releaseYear ? `${credits.releaseYear}年` : "未設定" },
@@ -734,7 +736,7 @@
         <div style="min-width:0;flex:1;">
           <div style="font-size:10px;font-weight:900;color:var(--ytm-red);letter-spacing:0.06em;">SONG DETAILS</div>
           <div style="font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.title || "Untitled")}</div>
-          <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(track.artist || "TSUKA CHANNEL")}</div>
+          <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(artist)}</div>
         </div>
         <button type="button" class="icon-btn" id="btnCloseDetailsSheet">✕</button>
       </div>
@@ -946,7 +948,7 @@
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title || "Untitled",
-        artist: track.artist || "TSUKA CHANNEL",
+        artist: getArtistName(track),
         album: albumName || "TSUKAmusic",
         artwork: cov ? [{ src: cov, sizes: "512x512", type: "image/jpeg" }] : []
       });
@@ -1003,7 +1005,7 @@
     pipCtx.fillText(String((track && track.title) || "TSUKAmusic").slice(0, 18), 24, 376);
     pipCtx.fillStyle = "#d4d4d4";
     pipCtx.font = "20px 'Noto Sans JP', sans-serif";
-    pipCtx.fillText(String((track && track.artist) || "TSUKA CHANNEL").slice(0, 24), 24, 414);
+    pipCtx.fillText(String((track && getArtistName(track)) || "TSUKA CHANNEL").slice(0, 24), 24, 414);
     const pct = audio.duration ? Math.max(0, Math.min(1, audio.currentTime / audio.duration)) : 0;
     pipCtx.fillStyle = "rgba(255,255,255,0.28)"; pipCtx.fillRect(24, 442, 432, 8);
     pipCtx.fillStyle = "#ff0033"; pipCtx.fillRect(24, 442, 432 * pct, 8);
@@ -1016,6 +1018,11 @@
     drawPipFrame(track); clearInterval(pipDrawTimer);
     pipDrawTimer = setInterval(() => drawPipFrame(queue[currentIndex]), 500);
   }
+  pipVideo.addEventListener("leavepictureinpicture", () => {
+    clearInterval(pipDrawTimer);
+    pipDrawTimer = null;
+    pipVideo.srcObject = null;
+  });
   async function openExternalPip() {
     const track = queue[currentIndex];
     if (!track) return alert("先に曲を再生してください。");
@@ -1036,6 +1043,9 @@
       document.getElementById("floatPip").classList.add("is-open");
       alert("この端末のブラウザは外部PiPに非対応のため、アプリ内小窓とロック画面操作を有効にしました。");
     } catch (_) {
+      clearInterval(pipDrawTimer);
+      pipDrawTimer = null;
+      pipVideo.srcObject = null;
       document.getElementById("floatPip").classList.add("is-open");
       alert("外部PiPを起動できませんでした。アプリ内小窓（またはロック画面の再生操作）をご利用ください。");
     }
@@ -1047,7 +1057,7 @@
     if (openModal && !isEmbedMini) fullPlayerEl.classList.add("is-open");
     const cov = getCoverUrl(track.coverId);
     ["miniCover", "fpCover", "pipCover"].forEach(id => { const el = document.getElementById(id); if (el) el.src = cov; });
-    const title = track.title || "Untitled", artist = track.artist || "TSUKA CHANNEL";
+    const title = track.title || "Untitled", artist = getArtistName(track);
     ["miniTitle", "fpTitle", "pipTitle"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = title; });
     ["miniArtist", "pipArtist"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = artist; });
     const yr = extractReleaseYear(track);
@@ -1394,12 +1404,13 @@
     const t = allTracks.find(item => getTrackKey(item) === trackKey);
     if (!t) return;
     const ytVid = resolveYouTubeVideoId(t);
+    const artist = getArtistName(t);
     openSheet(`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
         <img src="${escapeAttr(getCoverUrl(t.coverId))}" alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover;">
         <div style="min-width:0;">
           <div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.title)}</div>
-          <div style="font-size:12px;color:var(--muted);">${escapeHtml(t.artist)}</div>
+          <div style="font-size:12px;color:var(--muted);">${escapeHtml(artist)}</div>
         </div>
       </div>
       <div class="sheet-menu-list">
@@ -1427,7 +1438,7 @@
     sheetContent.querySelectorAll("[data-pl]").forEach(b => {
       b.onclick = () => {
         const next = getPlaylists(), target = next.find(p => p.id === b.dataset.pl);
-        if (target) { target.trackKeys = target.trackKeys || []; const i = target.trackKeys.indexOf(trackKey); if (i >= 0) target.trackKeys.splice(i, 1); else target.trackKeys.push(trackKey); savePlaylists(next); }
+        if (target) { target.trackKeys = Array.from(new Set(target.trackKeys || [])); const i = target.trackKeys.indexOf(trackKey); if (i >= 0) target.trackKeys.splice(i, 1); else target.trackKeys.push(trackKey); savePlaylists(next); }
         closeSheet(); renderCurrentView();
       };
     });
@@ -1453,7 +1464,7 @@
     const err = loadErrorMsg ? `<div class="error-banner">${escapeHtml(loadErrorMsg)} <button type="button" class="icon-btn" onclick="location.reload()">再読み込み</button></div>` : "";
 
     if (currentView === "upcoming") {
-      const filteredUpcoming = upcomingTracks.filter(t => !q || `${t.title || ""} ${t.artist || ""} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
+      const filteredUpcoming = upcomingTracks.filter(t => !q || `${t.title || ""} ${getArtistName(t)} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
       vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">配信予約</h2><span style="font-size:12px;color:var(--muted);">タップで限定公開 Shorts 再生</span></div>` + (filteredUpcoming.length
         ? `<div class="ytm-grid">${filteredUpcoming.map((t, idx) => {
             const dt = parseReleaseDate(t);
@@ -1468,7 +1479,7 @@
                   ${hasShorts ? `<span class="shorts-badge">SHORTS</span>` : ""}
                 </div>
                 <div class="ytm-card-title">${escapeHtml(t.title || "Untitled")}</div>
-                <div class="ytm-card-sub">${escapeHtml(t.artist || "TSUKA CHANNEL")} · ${escapeHtml(relLabel)}</div>
+                <div class="ytm-card-sub">${escapeHtml(getArtistName(t))} · ${escapeHtml(relLabel)}</div>
                 <div class="upcoming-countdown ${cd.released ? "is-released" : ""}" data-release-ts="${dt ? dt.getTime() : ""}">${escapeHtml(cd.text)}</div>
               </div>`;
           }).join("")}</div>`
@@ -1493,7 +1504,7 @@
       if (!openedArtistName) {
         const artistMap = new Map();
         allTracks.forEach(t => {
-          const name = (t.artist || "TSUKA CHANNEL").trim();
+          const name = getArtistName(t);
           if (!artistMap.has(name)) artistMap.set(name, { name, count: 0, plays: 0, coverId: t.coverId, bio: "" });
           const entry = artistMap.get(name);
           entry.count += 1; entry.plays += Number(t.playCount) || 0;
@@ -1519,14 +1530,14 @@
         vc.querySelectorAll("[data-artist-play]").forEach(b => {
           b.onclick = (e) => {
             e.stopPropagation();
-            const tracks = allTracks.filter(t => (t.artist || "TSUKA CHANNEL").trim() === b.dataset.artistPlay);
+            const tracks = allTracks.filter(t => getArtistName(t) === b.dataset.artistPlay);
             if (tracks.length) { queue = tracks; playTrackAt(0, true, 0, true); }
           };
         });
         return;
       }
 
-      const tracks = allTracks.filter(t => (t.artist || "TSUKA CHANNEL").trim() === openedArtistName);
+      const tracks = allTracks.filter(t => getArtistName(t) === openedArtistName);
       const artistAlbums = getAlbumsForArtist(openedArtistName);
 
       if (openedAlbumName) {
@@ -1711,7 +1722,7 @@
     if (currentView === "ranking") { isRank = true; list = allTracks.slice().sort((a, b) => (Number(b.playCount) || 0) - (Number(a.playCount) || 0)); }
     else if (currentView === "likes") list = allTracks.filter(t => likes.has(getTrackKey(t)));
     else if (currentView === "history") { const hist = readJson(LS_HISTORY, []), map = new Map(allTracks.map(t => [getTrackKey(t), t])); list = hist.map(k => map.get(k)).filter(Boolean); }
-    const filtered = list.filter(t => !q || `${t.title} ${t.artist} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
+    const filtered = list.filter(t => !q || `${t.title} ${getArtistName(t)} ${getTrackAlbumName(t)}`.toLowerCase().includes(q));
     const maxP = filtered.length ? Math.max(1, ...filtered.map(t => Number(t.playCount) || 0)) : 1;
     vc.innerHTML = err + `<div class="section-head"><h2 class="section-title">${escapeHtml(currentView.toUpperCase())}</h2></div>` + (filtered.length ? renderTrackListHtml(filtered, likes, isRank, maxP) : `<div style="color:var(--muted);font-size:13px;">${isFetchingCatalog ? "データ接続中..." : "楽曲がありません。"}</div>`);
     bindListEvents(vc, filtered);
@@ -1723,7 +1734,7 @@
       const t = map.get(k); if (!t) return "";
       const liked = likes.has(k), playing = queue[currentIndex] && getTrackKey(queue[currentIndex]) === k;
       const isLoading = loadingTrackKey === k, plays = Number(t.playCount) || 0;
-      return `<div class="track-item ${playing ? "is-playing" : ""}"><div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${isLoading ? `<div class="loading-spinner-badge">読込</div>` : (playing ? `<div class="playing-eq-badge">▶</div>` : "")}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)} · ${plays}回再生</div></div></div><div class="pl-track-reorder"><button type="button" class="pl-mini-btn" data-move-up="${i}" ${i <= 0 ? "disabled" : ""} title="上へ移動">↑</button><button type="button" class="pl-mini-btn" data-move-down="${i}" ${i >= plKeys.length - 1 ? "disabled" : ""} title="下へ移動">↓</button><button type="button" class="pl-mini-btn is-danger" data-remove-track="${i}" title="削除">✕</button></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-more="${escapeAttr(k)}" title="メニュー">⋯</button></div></div>`;
+      return `<div class="track-item ${playing ? "is-playing" : ""}"><div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${isLoading ? `<div class="loading-spinner-badge">読込</div>` : (playing ? `<div class="playing-eq-badge">▶</div>` : "")}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(getArtistName(t))} · ${plays}回再生</div></div></div><div class="pl-track-reorder"><button type="button" class="pl-mini-btn" data-move-up="${i}" ${i <= 0 ? "disabled" : ""} title="上へ移動">↑</button><button type="button" class="pl-mini-btn" data-move-down="${i}" ${i >= plKeys.length - 1 ? "disabled" : ""} title="下へ移動">↓</button><button type="button" class="pl-mini-btn is-danger" data-remove-track="${i}" title="削除">✕</button></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-more="${escapeAttr(k)}" title="メニュー">⋯</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -1766,7 +1777,7 @@
       const k = getTrackKey(t), liked = likes.has(k), playing = queue[currentIndex] && getTrackKey(queue[currentIndex]) === k;
       const isLoading = loadingTrackKey === k;
       const plays = Number(t.playCount) || 0, pct = isRank ? Math.max(4, Math.round((plays / maxP) * 100)) : 0;
-      return `<div class="track-item ${playing ? "is-playing" : ""}">${isRank ? `<div class="rank-badge ${i < 3 ? "is-top" : ""}">${i + 1}</div>` : ""}<div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${isLoading ? `<div class="loading-spinner-badge">読込</div>` : (playing ? `<div class="playing-eq-badge">▶</div>` : "")}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(t.artist)} · ${plays}回再生</div>${isRank ? `<div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%"></div></div>` : ""}</div></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-more="${escapeAttr(k)}" title="メニュー">⋯</button></div></div>`;
+      return `<div class="track-item ${playing ? "is-playing" : ""}">${isRank ? `<div class="rank-badge ${i < 3 ? "is-top" : ""}">${i + 1}</div>` : ""}<div class="track-main" data-key="${escapeAttr(k)}"><div class="cover-wrap-rel"><img class="cover-img" src="${escapeAttr(getCoverUrl(t.coverId))}" alt="">${isLoading ? `<div class="loading-spinner-badge">読込</div>` : (playing ? `<div class="playing-eq-badge">▶</div>` : "")}</div><div class="track-meta"><div class="track-title">${escapeHtml(t.title)}</div><div class="track-sub">${escapeHtml(getArtistName(t))} · ${plays}回再生</div>${isRank ? `<div class="rank-bar-track"><div class="rank-bar-fill" style="width:${pct}%"></div></div>` : ""}</div></div><div class="track-controls"><button type="button" class="row-icon-btn ${liked ? "is-liked" : ""}" data-like="${escapeAttr(k)}">${liked ? "♥" : "♡"}</button><button type="button" class="row-icon-btn" data-more="${escapeAttr(k)}" title="メニュー">⋯</button></div></div>`;
     }).join("")}</div>`;
   }
 
@@ -1797,7 +1808,8 @@
     artistsList = json.artists || [];
     albumsList = json.albums || json.albumList || [];
     if (Array.isArray(json.playlists) && !isSavingPlaylists && !pendingPlaylistsSync) {
-      writeJson(LS_PLAYLISTS, normalizePlaylists(json.playlists));
+      const normalized = normalizePlaylists(json.playlists);
+      if (normalized.length > 0) writeJson(LS_PLAYLISTS, normalized);
     }
     queue = allTracks.slice();
     renderCurrentView();
@@ -1808,7 +1820,7 @@
   if (cached) applyCatalog(cached);
   hydratePlaylistsFromSheet();
   fetch(`${GAS_API_URL}?action=getAll&_t=${Date.now()}`)
-    .then(r => r.json())
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(json => { isFetchingCatalog = false; loadErrorMsg = ""; writeJson(LS_CATALOG_CACHE, json); applyCatalog(json); })
     .catch(e => { isFetchingCatalog = false; if (!allTracks.length) loadErrorMsg = "読み込み失敗: " + (e?.message || e); renderCurrentView(); });
 
