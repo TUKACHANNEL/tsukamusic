@@ -283,7 +283,6 @@
   .float-pip-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; cursor: move; margin-bottom: 8px; user-select: none; }
   .float-pip-body { display: flex; align-items: center; gap: 8px; }
   .float-pip-body img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
-  .error-banner { padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-size: 12px; margin-bottom: 12px; }
   .pip-bridge-video { position: fixed; width: 2px; height: 2px; opacity: 0.001; pointer-events: none; bottom: 0; right: 0; z-index: -1; }
 </style>
 </head>
@@ -423,8 +422,8 @@
   const LS_CATALOG_CACHE = "tsukamusic_catalog_cache_v1";
   const LS_THEME = "tsukamusic_theme_mode_v1";
   const AUDIO_CACHE_NAME = "tsukamusic-audio-cache-v1";
-  const MAX_MEMORY_AUDIO_URLS = 6;
-  const IOS_NEXT_FETCH_TIMEOUT_MS = 3500;
+  const MAX_MEMORY_AUDIO_URLS = 10;
+  const IOS_NEXT_FETCH_TIMEOUT_MS = 4500;
   const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
   const initParams = new URLSearchParams(location.search);
@@ -917,7 +916,7 @@
     const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
     try {
       const q = prefetch ? "&_prefetch=1" : `&_t=${Date.now()}`;
-      const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(keyId)}${q}`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+      const res = await fetch(`${GAS_API_URL}?action=getAudio&id=${encodeURIComponent(keyId)}${q}`, { cache: "force-cache", signal: ctrl ? ctrl.signal : undefined });
       if (!res.ok) return null;
       return await res.json();
     } catch (_) { return null; }
@@ -929,7 +928,7 @@
     const fk = "b64_" + keyId;
     if (inFlightPreloadMap.has(fk)) return inFlightPreloadMap.get(fk);
     const task = (async () => {
-      const json = await fetchGetAudioWithTimeout(keyId, 12000, true);
+      const json = await fetchGetAudioWithTimeout(keyId, 15000, true);
       const b64 = json && (json.data || json.audioBase64 || json.base64);
       if (!json || !json.ok || !b64) return false;
       const mime = json.mimeType || "audio/mpeg";
@@ -954,6 +953,16 @@
     if (options.allowDriveBase64) return prefetchGetAudioBase64(keyId);
     return false;
   }
+  function warmUpcomingCandidates(tracks, limit = 3) {
+    if (!Array.isArray(tracks) || !tracks.length) return;
+    const run = () => {
+      tracks.slice(0, limit).forEach((t, i) => {
+        setTimeout(() => warmTrack(t, { allowDriveBase64: true }), i * 350);
+      });
+    };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 1200 });
+    else setTimeout(run, 250);
+  }
   function warmNextTrackForIos(currentIdx) {
     clearTimeout(nextWarmTimer);
     if (!queue.length || currentIdx < 0) return;
@@ -972,8 +981,8 @@
         if (nextIdx + 1 < queue.length) afterIdx = nextIdx + 1;
         else if (repeatMode === "all") afterIdx = 0;
       }
-      if (afterIdx >= 0 && queue[afterIdx]) warmTrack(queue[afterIdx], { allowDriveBase64: false });
-    }, 900);
+      if (afterIdx >= 0 && queue[afterIdx]) warmTrack(queue[afterIdx], { allowDriveBase64: true });
+    }, 120);
   }
 
   function syncMediaSessionMetadata(track) {
@@ -1128,7 +1137,7 @@
     if (!audio.dataset.triedBase64 && keyId) {
       audio.dataset.triedBase64 = "1";
       setPlayerStatus("音源を読み込み中...");
-      const json = await fetchGetAudioWithTimeout(keyId, 12000, false);
+      const json = await fetchGetAudioWithTimeout(keyId, 15000, false);
       if (isStaleSeq(mySeq)) return;
       const b64 = json && (json.data || json.audioBase64 || json.base64);
       if (json && json.ok && b64) {
@@ -1189,7 +1198,35 @@
       warmNextTrackForIos(idx); return;
     }
 
-    const cachedUrl = await getCachedAudioUrl(keyId);
+    const directUrl = String(t.audioUrl || "").trim();
+    const hasDirectStream = /^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl);
+    if (hasDirectStream) {
+      audio.src = directUrl; syncAudioLoopFlag();
+      if (resumeSec > 0) audio.currentTime = resumeSec;
+      setPlayerStatus("ストリーミング読込中...");
+      if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
+      safeCacheAudioUrl(keyId, directUrl);
+      warmNextTrackForIos(idx);
+      return;
+    }
+
+    const cachePromise = getCachedAudioUrl(keyId);
+    const inFlightB64 = inFlightPreloadMap.get("b64_" + keyId);
+    if (inFlightB64) {
+      setPlayerStatus("音源を読み込み中...");
+      const ok = await inFlightB64.catch(() => false);
+      if (isStaleSeq(mySeq)) return;
+      const readyUrl = ok ? memoryAudioUrlMap.get(keyId) : await cachePromise;
+      if (readyUrl) {
+        audio.src = readyUrl; syncAudioLoopFlag();
+        if (resumeSec > 0) audio.currentTime = resumeSec;
+        loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
+        if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
+        warmNextTrackForIos(idx); return;
+      }
+    }
+
+    const cachedUrl = await cachePromise;
     if (isStaleSeq(mySeq)) return;
     if (cachedUrl) {
       audio.src = cachedUrl; syncAudioLoopFlag();
@@ -1197,15 +1234,6 @@
       loadingTrackKey = ""; setPlayerStatus(""); renderCurrentView();
       if (autoplay) { updatePlayButtons(true); audio.play().catch(() => {}); }
       warmNextTrackForIos(idx); return;
-    }
-
-    const directUrl = String(t.audioUrl || "").trim();
-    if (/^https?:\/\//i.test(directUrl) && !/drive\.google\.com\/uc/i.test(directUrl)) {
-      audio.src = directUrl; syncAudioLoopFlag();
-      if (resumeSec > 0) audio.currentTime = resumeSec;
-      setPlayerStatus("ストリーミング読込中...");
-      if (autoplay) { updatePlayButtons(true); audio.play().catch(() => triggerBase64OrYtFallback(t, keyId, ytVid, resumeSec, autoplay, mySeq)); }
-      safeCacheAudioUrl(keyId, directUrl); return;
     }
 
     await triggerBase64OrYtFallback(t, keyId, ytVid, resumeSec, autoplay, mySeq);
@@ -1572,6 +1600,7 @@
         if (shuffleMode) rebuildShuffleOrder(-1);
       }
       persistQueue(); closeSheet();
+      warmTrack(t, { allowDriveBase64: true });
     };
     document.getElementById("actAddQueue").onclick = () => {
       queue.push(t);
@@ -1970,8 +1999,8 @@
     vc.querySelectorAll("[data-key]").forEach(el => {
       const k = el.dataset.key;
       const findT = () => allTracks.find(t => getTrackKey(t) === k);
-      el.addEventListener("pointerenter", () => warmTrack(findT()), { passive: true });
-      el.addEventListener("touchstart", () => warmTrack(findT()), { passive: true });
+      el.addEventListener("pointerenter", () => warmTrack(findT(), { allowDriveBase64: true }), { passive: true });
+      el.addEventListener("touchstart", () => warmTrack(findT(), { allowDriveBase64: true }), { passive: true });
       el.onclick = () => {
         if (list.length) queue = list.slice();
         let idx = queue.findIndex(t => getTrackKey(t) === k);
@@ -1998,7 +2027,10 @@
     queue = allTracks.slice();
     if (shuffleMode) rebuildShuffleOrder(currentIndex);
     renderCurrentView();
-    if (queue.length) warmTrack(queue[0], { allowDriveBase64: true });
+    if (queue.length) {
+      warmTrack(queue[0], { allowDriveBase64: true });
+      warmUpcomingCandidates(queue.slice(1, 4), 3);
+    }
   }
 
   const cached = readJson(LS_CATALOG_CACHE, null);
