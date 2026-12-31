@@ -1976,5 +1976,244 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?v=116").catch(() => {});
 })();
 </script>
+<script>
+(() => {
+  const GAS_API_URL = window.TSUKAMUSIC_GAS_URL || (typeof API_URL !== "undefined" ? API_URL : "");
+  const PENDING_PLAYS_KEY = "tsukamusic_pending_plays_v1";
+  const MAX_PLAY_ATTEMPTS = 20;
+
+  let isFlushingPlays = false;
+
+  function createPlayId_() {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return "play_" + crypto.randomUUID();
+    }
+    return "play_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function loadPendingPlays_() {
+    try {
+      const raw = localStorage.getItem(PENDING_PLAYS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function savePendingPlays_(list) {
+    try {
+      localStorage.setItem(PENDING_PLAYS_KEY, JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function buildIncrementPlayUrl_(item) {
+    const url = new URL(GAS_API_URL);
+    url.searchParams.set("action", "incrementPlay");
+    url.searchParams.set("playId", item.playId);
+    if (item.id) url.searchParams.set("id", item.id);
+    if (item.audioId) url.searchParams.set("audioId", item.audioId);
+    if (item.title) url.searchParams.set("title", item.title);
+    return url.toString();
+  }
+
+  window.TSUKAmusicSyncServerPlayCount = function (item, serverPlayCount) {
+    if (!item || typeof serverPlayCount !== "number") return;
+
+    const list = Array.isArray(window.tracks) ? window.tracks : (typeof tracks !== "undefined" ? tracks : []);
+    const target = list.find((t) =>
+      (item.audioId && t.audioId === item.audioId) ||
+      (item.id && (t.id === item.id || t.audioId === item.id)) ||
+      (!item.audioId && !item.id && item.title && t.title === item.title)
+    );
+
+    if (target) {
+      target.playCount = serverPlayCount;
+    }
+
+    if (typeof window.renderPlayCountUI === "function") {
+      window.renderPlayCountUI(target || item, serverPlayCount);
+    }
+    if (typeof window.renderTracks === "function") {
+      window.renderTracks();
+    }
+  };
+
+  async function recordTrackPlay(track, onOptimisticCount) {
+    if (!track) return null;
+    const entry = {
+      playId: createPlayId_(),
+      id: String(track.id || "").trim(),
+      audioId: String(track.audioId || "").trim(),
+      title: String(track.title || "").trim(),
+      createdAt: Date.now(),
+      attempts: 0
+    };
+    const queue = loadPendingPlays_();
+    queue.push(entry);
+    savePendingPlays_(queue);
+
+    if (typeof onOptimisticCount === "function") onOptimisticCount(entry.playId);
+    if (navigator.onLine) await flushPendingPlays(window.TSUKAmusicSyncServerPlayCount);
+    return entry.playId;
+  }
+
+  async function flushPendingPlays(onServerCount) {
+    if (!GAS_API_URL || isFlushingPlays || !navigator.onLine) return;
+    isFlushingPlays = true;
+    try {
+      const queue = loadPendingPlays_();
+      if (queue.length === 0) return;
+
+      const remaining = [];
+      for (let i = 0; i < queue.length; i++) {
+        const item = queue[i];
+        try {
+          const res = await fetch(buildIncrementPlayUrl_(item), {
+            method: "GET",
+            cache: "no-store",
+            credentials: "omit"
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (!data || data.ok !== true) throw new Error((data && data.error) || "failed");
+
+          if (typeof data.playCount === "number" && typeof onServerCount === "function") {
+            onServerCount(item, data.playCount);
+          }
+        } catch (_) {
+          item.attempts = (Number(item.attempts) || 0) + 1;
+          if (item.attempts <= MAX_PLAY_ATTEMPTS) remaining.push(item);
+        }
+      }
+
+      const latest = loadPendingPlays_();
+      const processedIds = new Set(queue.map((q) => q.playId));
+      const newlyAdded = latest.filter((q) => !processedIds.has(q.playId));
+      savePendingPlays_(remaining.concat(newlyAdded));
+    } finally {
+      isFlushingPlays = false;
+    }
+  }
+
+  const syncPlayCounts = () => flushPendingPlays(window.TSUKAmusicSyncServerPlayCount);
+  window.addEventListener("online", syncPlayCounts);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && navigator.onLine) syncPlayCounts();
+  });
+
+  window.TSUKAmusicPlayQueue = { recordTrackPlay, flushPendingPlays };
+
+  const MIN_SEC_TO_COUNT = 20;
+  const RATIO_TO_COUNT = 0.4;
+  const MIN_TRACK_DURATION_SEC = 15;
+  const MAX_TIME_DELTA_SEC = 2.0;
+  const LOOP_REWIND_TOLERANCE_SEC = 0.8;
+
+  let currentTrack = null;
+  let sessionId = 0;
+  let countedSessionId = 0;
+  let accumulatedSec = 0;
+  let lastObservedTime = null;
+  let preSeekTime = null;
+  let isSeeking = false;
+  let wasSeekBackward = false;
+  let seekReleaseTimer = null;
+  let sessionCounter = 0;
+
+  function startNewPlaySession(track, { resetCounted = true } = {}) {
+    if (track) currentTrack = track;
+    sessionCounter += 1;
+    sessionId = sessionCounter;
+    if (resetCounted) countedSessionId = 0;
+    accumulatedSec = 0;
+    lastObservedTime = null;
+    preSeekTime = null;
+    wasSeekBackward = false;
+    if (seekReleaseTimer) {
+      clearTimeout(seekReleaseTimer);
+      seekReleaseTimer = null;
+    }
+  }
+
+  function isEligibleDuration(audioEl) {
+    const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    return !(duration > 0 && duration < MIN_TRACK_DURATION_SEC);
+  }
+
+  function tryCommitPlay(audioEl, onOptimisticCount) {
+    if (!currentTrack || !audioEl) return;
+    if (countedSessionId === sessionId) return;
+    if (!isEligibleDuration(audioEl)) return;
+
+    const duration = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
+    const threshold = duration > 0
+      ? Math.min(MIN_SEC_TO_COUNT, duration * RATIO_TO_COUNT)
+      : MIN_SEC_TO_COUNT;
+
+    if (!audioEl.ended && accumulatedSec < threshold) return;
+
+    countedSessionId = sessionId;
+    const activeSession = sessionId;
+    const snapshot = currentTrack;
+
+    recordTrackPlay(snapshot, () => {
+      if (countedSessionId !== activeSession) return;
+      snapshot.playCount = (Number(snapshot.playCount) || 0) + 1;
+      if (typeof onOptimisticCount === "function") onOptimisticCount(snapshot);
+    });
+  }
+
+  function bindAudioPlayCount(audioEl, { getCurrentTrack, onOptimisticCount }) {
+    audioEl.addEventListener("loadstart", () => startNewPlaySession(getCurrentTrack(), { resetCounted: true }));
+    audioEl.addEventListener("seeking", () => {
+      preSeekTime = Number.isFinite(lastObservedTime)
+        ? lastObservedTime
+        : (Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : null);
+      isSeeking = true;
+      if (seekReleaseTimer) { clearTimeout(seekReleaseTimer); seekReleaseTimer = null; }
+    });
+    audioEl.addEventListener("seeked", () => {
+      const targetTime = Number.isFinite(audioEl.currentTime) ? audioEl.currentTime : null;
+      wasSeekBackward = preSeekTime !== null && targetTime !== null && targetTime + LOOP_REWIND_TOLERANCE_SEC < preSeekTime;
+      isSeeking = false;
+      lastObservedTime = targetTime;
+      preSeekTime = null;
+      seekReleaseTimer = setTimeout(() => { wasSeekBackward = false; seekReleaseTimer = null; }, 50);
+    });
+    audioEl.addEventListener("timeupdate", () => {
+      if (isSeeking || audioEl.paused) return;
+      const nowTime = audioEl.currentTime;
+      if (!Number.isFinite(nowTime)) return;
+      currentTrack = getCurrentTrack() || currentTrack;
+
+      if (!wasSeekBackward && lastObservedTime !== null && nowTime + LOOP_REWIND_TOLERANCE_SEC < lastObservedTime) {
+        tryCommitPlay(audioEl, onOptimisticCount);
+        if (audioEl.loop) startNewPlaySession(currentTrack, { resetCounted: true });
+        lastObservedTime = nowTime;
+        return;
+      }
+
+      if (lastObservedTime !== null) {
+        const delta = nowTime - lastObservedTime;
+        if (delta > 0 && delta <= MAX_TIME_DELTA_SEC) accumulatedSec += delta;
+      }
+      lastObservedTime = nowTime;
+      wasSeekBackward = false;
+      tryCommitPlay(audioEl, onOptimisticCount);
+    });
+    audioEl.addEventListener("ended", () => {
+      currentTrack = getCurrentTrack() || currentTrack;
+      tryCommitPlay(audioEl, onOptimisticCount);
+      if (audioEl.loop) startNewPlaySession(currentTrack, { resetCounted: true });
+    });
+  }
+
+  window.TSUKAmusicPlayTracker = {
+    bind: bindAudioPlayCount,
+    onTrackChanged: (track) => startNewPlaySession(track, { resetCounted: true })
+  };
+})();
+</script>
 </body>
 </html>
